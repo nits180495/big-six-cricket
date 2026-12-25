@@ -1,0 +1,61 @@
+const bat=new Fig("bat"),non=new Fig("bat"),bwl=new Fig("fld"),ump=new Fig("ump"),kp=new Fig("kp"),fld=Array.from({length:9},()=>new Fig("fld")),all=[bat,non,bwl,ump,kp,...fld];
+const mkStumps=z=>{const g=new THREE.Group();g.position.z=z;W.add(g);const a=[-.11,0,.11].map(x=>{const o=add(stick,mat("#f2c25e"),x,.36,0,g);o.scale.set(.022,.72,.022);o.castShadow=true;return o});const b=[-.055,.055].map(x=>{const o=add(stick,mat("#d3231b"),x,.735,0,g);o.scale.set(.016,.1,.016);o.rotation.z=Math.PI/2;return o});return[...a,...b]};
+const stumps=mkStumps(0),stumps2=mkStumps(18),allSt=[...stumps,...stumps2];
+const resetStumps=()=>[stumps,stumps2].forEach(l=>l.forEach((o,i)=>{o.position.set(i<3?(i-1)*.11:(i-3.5)*.11,i<3?.36:.735,0);o.rotation.set(0,0,i<3?0:Math.PI/2);o.userData=null}));
+/* red leather ball with a stitched seam that you can see turning */
+const ballT=tex(256,128,(g,w,h)=>{g.fillStyle="#b3121b";g.fillRect(0,0,w,h);for(let i=0;i<500;i++){g.fillStyle=i%2?"#c41c26":"#9f0e16";g.fillRect(rnd(w),rnd(h),3,2)}g.fillStyle="#7d0a10";g.fillRect(0,h/2-1,w,2);g.fillStyle="#fff6e4";for(const y of[-9,-5,3,7])for(let x=0;x<w;x+=5)g.fillRect(x,h/2+y,3,2.4)});
+const ball=add(new THREE.SphereGeometry(1,28,20),new THREE.MeshStandardMaterial({map:ballT,roughness:.38,emissive:"#45060a"}),0,0,0,W);ball.castShadow=true;const bsh=add(new THREE.CircleGeometry(1,18),blobM.clone(),0,.03,0,W);bsh.rotation.x=-Math.PI/2;bsh.material.opacity=.45;
+/* tapering ribbon behind the ball, and dust where it lands */
+const TN=32,tailG=new THREE.BufferGeometry(),tailP=new Float32Array(TN*6),tailC=new Float32Array(TN*8);{const I=[];for(let i=0;i<TN;i++)for(const k of[0,1])tailC.set([1,1,1,(1-i/(TN-1))**1.6],(i*2+k)*4);for(let i=0;i<TN-1;i++)I.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2);tailG.setAttribute("position",new THREE.BufferAttribute(tailP,3));tailG.setAttribute("color",new THREE.BufferAttribute(tailC,4));tailG.setIndex(I)}
+const tail=add(tailG,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:1,toneMapped:false,depthWrite:false,side:THREE.DoubleSide}),0,0,0,W);tail.frustumCulled=false;tail.visible=false;let hist=[];
+const dust=Array.from({length:12},()=>{const o=add(new THREE.SphereGeometry(1,7,5),new THREE.MeshBasicMaterial({color:"#d9c39a",transparent:true,opacity:0,depthWrite:false}),0,0,0,W);o.visible=false;o.userData={v:V(0,0,0),t:0};return o});
+const puff=(x,z,k=1,c="#d9c39a")=>dust.forEach(o=>{o.visible=true;o.material.color.set(c);o.position.set(x,.04,z);o.userData.v.set(rnd(-.7,.7)*k,rnd(.4,1.3)*k,rnd(-1,.5)*k);o.userData.t=.45;o.userData.k=k});
+/* where the ball will land: a red target, with a pointer above it while you aim */
+const mark=add(new THREE.PlaneGeometry(.86,.86),new THREE.MeshBasicMaterial({map:tex(256,256,g=>{g.clearRect(0,0,256,256);g.translate(128,128);const c=(r,w,s)=>{g.lineWidth=w;g.strokeStyle=s;g.beginPath();g.arc(0,0,r,0,7);g.stroke()};g.fillStyle="#f0101a59";g.beginPath();g.arc(0,0,92,0,7);g.fill();c(92,34,"#fff");c(92,22,"#ee0f1a");c(48,14,"#fff");c(48,8,"#ee0f1a");for(let i=0;i<4;i++){g.fillStyle="#fff";g.fillRect(-9,-127,18,40);g.fillStyle="#ee0f1a";g.fillRect(-5,-123,10,34);g.rotate(Math.PI/2)}g.fillStyle="#fff";g.beginPath();g.arc(0,0,22,0,7);g.fill();g.fillStyle="#ee0f1a";g.beginPath();g.arc(0,0,16,0,7);g.fill()}),transparent:true,depthWrite:false,toneMapped:false,fog:false}),0,.035,5,W);
+const markP=add(new THREE.ConeGeometry(.13,.34,16),new THREE.MeshBasicMaterial({color:new THREE.Color("#ee0f1a").convertSRGBToLinear(),toneMapped:false,fog:false}),0,0,.6,mark);markP.rotation.x=-Math.PI/2;mark.rotation.x=-Math.PI/2;mark.visible=false;
+const confetti=Array.from({length:70},()=>{const o=add(new THREE.PlaneGeometry(.45,.7),new THREE.MeshBasicMaterial({color:pick(["#d3231b","#ffc629","#fffaf0","#0e9a8a"]),side:THREE.DoubleSide}),0,0,0,W);o.visible=false;o.userData={v:V(0,0,0)};return o});
+
+/* rules: a delivery, a stroke, and where it goes */
+const isSpin=k=>/spin/.test(k),BASE={fast:.86,swing:.95,medium:1.04,"off spin":1.3,"leg spin":1.26};
+/* bowlers' options: [name, pace factor, break after pitching, swing in the air] */
+const BALLS={fast:[["Express",.94,0,0],["Outswing",1,0,1.4],["Inswing",1,0,-1.4],["Slower ball",1.3,0,0]],swing:[["Outswing",1,0,1.7],["Inswing",1,0,-1.7],["Seam up",.95,.08,0],["Slower ball",1.27,0,0]],medium:[["Off cutter",1,-.22,0],["Leg cutter",1,.22,0],["Quicker ball",.88,0,0],["Slower ball",1.24,0,0]],"off spin":[["Off break",1,-.42,0],["Carrom ball",1,.34,0],["Arm ball",.86,0,-.6],["Flighted",1.16,-.55,0]],"leg spin":[["Leg break",1,.42,0],["Googly",1,-.4,0],["Flipper",.84,.05,0],["Flighted",1.16,.55,0]]};
+const lerpT=(t,x)=>{if(x<=t[0][0])return t[0][1];for(let i=1;i<t.length;i++)if(x<=t[i][0])return mix(t[i-1][1],t[i][1],(x-t[i-1][0])/(t[i][0]-t[i-1][0]));return t[t.length-1][1]};
+/* the ball leaves the hand at RZ and reaches the stumps, at 0, after PAST of its time to the bat */
+const RZ=17.1,PAST=1+1.1/(RZ-1.1);
+/* a ball aimed at pitch spot (xb,zb) */
+const aimed=(kind,type,xb,zb,skill)=>{const[n,pf,dv0,sw,ex={}]=type,dv=ex.r&&Math.random()<.5?-dv0:dv0,l=zb<2.4?"yorker":zb<5?"full":zb<7.7?"good":"short",sb=(RZ-zb)/(RZ-1.1),x0=.34,k=.7+skill/200,cm_=cdMod(isSpin(kind)),dev=(dv*cm_.turn+rnd(-1,1)*cm_.rd)*k*(l==="yorker"?.2:1);
+ return{kind,len:l,name:n,fool:ex.f||1,zb,xb,x0,sb,tb:sb/(sb+(1-sb)/.86),loop:isSpin(kind)?.75+(pf>1.1?.45:pf<.95?-.4:0):pf>1.15?.45:.05,sw:sw*k*cm_.sw,hc:cm_.hc*(ex.h||1)*lerpT([[1.4,.1],[2.4,.24],[4,.5],[6.5,.84],[9,1.28],[10,1.5]],zb),D:cm_.D*BASE[kind]*pf*(1.12-skill*.0016),xc:x0+(xb+dev-x0)/sb}};
+/* how hard the game plays: [level, name, what changes, shift for modes that get harder by themselves] */
+const DIFFS=[[-3,"Beginner","Slow bowling, lots of time and few edges",-4],[1,"Easy","Extra time to play your shots",-2],[4,"Medium","A fair fight",0],[8,"Hard","Less time, better bowling and more edges",2],[11,"Expert","A tight timing window and sharp fielders",4],[14,"Legend","Almost no margin. A bad shot usually finds the edge",6]];
+const diffSel=(id,v,rel)=>{const i=Math.max(0,rel?v:DIFFS.findIndex(x=>x[0]===v));return`<label for="${id}">Difficulty<select id="${id}" data-diff="1">${DIFFS.map((x,k)=>`<option value="${rel?k:x[0]}" ${k===i?"selected":""}>${x[1]}</option>`).join("")}</select></label><p class="dn">${DIFFS[i][2]}.</p>`};
+document.addEventListener("change",e=>{if(e.target.dataset?.diff)e.target.closest("label").nextElementSibling.textContent=DIFFS[e.target.selectedIndex][2]+"."});
+/* edges: how likely a mistimed ball finds one, and where it flies. Angles run 0 down the ground, 90 off side, 180 behind */
+const edgeK=()=>!M?1:mineBats()?.6+lvNow()*.06:1.2-M.lv*.035;
+const nick=(d,shot,ground,thin)=>{const E=(edge,s,l,t)=>({q:.1,edge,v:pol(s,l,t)});
+ if(!thin&&shot&&shot!==9&&!ground&&d.len==="short"&&Math.random()<.75)return E("top",rnd(13,20),rnd(50,70),rnd(95,265));
+ if(Math.random()<cl(.52+(d.xc-.05)*1.5,.2,.88)){const f_=Math.random();return E("outside",rnd(18,26),ground?rnd(1,9):rnd(4,15),thin||f_<.45?rnd(170,183):f_<.8?rnd(157,172):rnd(138,158))}
+ if(Math.abs(d.xc)<.3&&d.hc<.85&&Math.random()<.4)return{q:.1,edge:"on",on:1,miss:1};return E("inside",rnd(14,23),rnd(-3,8),rnd(187,222))};
+/* what the computer sends down */
+const deliver=(kind,lv,slow=1,p=null)=>{const tr=p&&p.id!=="me"?traits(p):null,spin=isSpin(kind),sk=48+lv*5,r=Math.random();let l=r<.1+lv*.013?"yorker":r<.38?"full":r<.76||spin?"good":"short";if(tr&&Math.random()<.1&&!(spin&&tr.loose==="short"))l=tr.loose;
+ const zb={yorker:1.75,full:rnd(3.2,4.6),good:rnd(5.4,7.2),short:rnd(8,9.4)}[l],xb_=tr?xbOf(p):[],sp_=xb_.length&&Math.random()<.2,ty=sp_?asBall(pick(xb_)):tr&&Math.random()<.3?BALLS[kind][tr.fav]:pick(BALLS[kind].slice(0,lv>3||Math.random()<.4?4:2)),d=aimed(kind,ty,0,zb,sk),xc=rnd(-.3,.6);d.xb+=(xc-d.xc)*d.sb;d.xc=xc;d.D*=slow*(1.06-lv*.008)*(lv<1?1+(1-lv)*.035:1);if(sp_)return d;if(l==="yorker")d.name="Toe-crusher";if(l==="short")d.name="Bouncer";return d};
+const where=(d,t)=>{const s=t/d.D;if(s<d.tb){const u=s/d.tb;return[mix(d.x0,d.xb,u)+d.sw*.72*(u*u*u-u),2.08+d.loop*u-(2.044+d.loop)*u*u,RZ-(RZ-1.1)*d.sb*u]}
+ const u=(s-d.tb)/(1-d.tb),tp=(1-d.tb)*d.D,q=u*tp,vy=(d.hc-.036+4.9*tp*tp)/tp;let y=.036+vy*q-4.9*q*q;if(u>1&&vy>6)y=d.hc+(q-tp)*1.2;return[mix(d.xb,d.xc,Math.min(u,1+(s-1)/(1-Math.min(d.tb,.8)))),Math.max(.036,y),mix(RZ-(RZ-1.1)*d.sb,1.1,u)]};
+const timing=a=>a<.02?1:a<.06?mix(.96,.6,(a-.02)/.04):a<.12?mix(.6,.25,(a-.06)/.06):a<.18?.15:0;
+const stroke=(shot,e,d,win,ground,pw=67,dir=null,mv=null)=>{const ft=mv&&suits(mv,d);const a_=Math.abs(e)/win;let q=timing(a_);if(Math.abs(d.xc)>1.05)return{miss:1,q:0};if(!q)return a_<.24&&Math.random()<.22*edgeK()?nick(d,shot,ground,1):{miss:1,q:0};
+ const pe=(a_<.045?0:a_<.08?.05:a_<.12?.17:.42)*(ground?.75:1)*(1+Math.abs(d.sw)*.15+(shot<0&&d.xc>.35||shot>0&&d.xc<-.05?.5:0))*edgeK()*(mv?ft?1.6:2:1);if(Math.random()<pe*(shot===9?.3:1))return nick(d,shot,ground,shot===9);
+ if(shot===9)return{q,v:[rnd(-1,1.5),.4,rnd(2,5)],block:1};
+ const x=d.xc,fit=mv?(ft?1:.5):shot<0?1-cl((x-.18)/.45)*.45:shot>0?1-cl((.12-x)/.4)*.45:1-cl(Math.abs(x-.12)-.2)*.6-(d.len==="short"?.25:0);q*=fit*(d.len==="yorker"?(mv?ft?1:.6:shot?.68:.84):1);
+ let th=mv?mv.d:shot<0?(d.len==="short"?-78:d.len==="good"?-58:-36):shot>0?(d.len==="short"?82:d.len==="good"?58:36):0;if(dir!==null&&!mv){/* aimed shots: go where you point, at a cost if the ball is not there to be hit that way */q*=1-cl((Math.abs(dir-th)-40)/90)*.35;th=mix(th,dir,.85)}th+=e/win*230+rnd(-13,13);let sp,lo;const r=Math.random();
+ if(q>=.9){if(ground){sp=rnd(33,42);lo=rnd(1,6)}else{sp=rnd(34,40);lo=rnd(29,39)}}
+ else if(q>=.6){if(ground){sp=rnd(25,37);lo=rnd(1,6)}else if(r<.62){sp=rnd(25,33);lo=rnd(3,9)}else{sp=rnd(26,33);lo=rnd(23,36)}}
+ else if(q>=.3){if(ground||r<.6){sp=rnd(14,26);lo=rnd(1,6)}else{sp=rnd(17,25);lo=rnd(30,52)}}
+ else{if(r<(ground?.11:.47)){sp=rnd(13,21);lo=rnd(45,66)}else{sp=rnd(5,11);lo=2}}
+ if(q>=.6)sp*=.92+pw*.0012;if(mv)sp*=mv.k;return{q,v:pol(sp,lo,th)}};
+const pol=(s,l,t)=>{l*=Math.PI/180;t*=Math.PI/180;return[s*Math.cos(l)*Math.sin(t),s*Math.sin(l),s*Math.cos(l)*Math.cos(t)]};
+const path=(p,v)=>{const wd=cdWind(),fr=cdWet()?5.6:4;let[x,y,z]=p,[a,b,c]=v,bn=0;const o=[],dt=.02;for(let t=0;t<9;t+=dt){o.push([x,y,z,bn]);const s=Math.hypot(a,b,c),k=1-.0055*s*dt;a*=k;b=b*k-9.8*dt;c*=k;if(y>1.5){a+=wd[0]*dt;c+=wd[1]*dt}x+=a*dt;y+=b*dt;z+=c*dt;if(y<.05&&b<0){y=.05;const h=Math.hypot(a,c);if(b<-1){const f=bn?.93:.8;a*=f;c*=f;b*=-.42}else{b=0;const f=h>.05?Math.max(0,h-fr*dt)/h:0;a*=f;c*=f}bn++}if(o.length>10&&Math.hypot(a,c)<.05&&y<.06)break}return o};
+const resolve=(p,s,field,lv,man)=>{const up_=kpz[1]>-3,pts=path(p,s.v),men=[...field,["the keeper",...kpz],["the bowler",bwl.g.position.x,bwl.g.position.z-.5]];let rope=pts.findIndex(q=>Math.hypot(q[0],q[2]-9)>=R);
+ let hit=null,skip=new Set();const lim=rope<0?pts.length:rope;
+ for(let i=3;i<lim&&!hit;i++){const q=pts[i],t=i*.02;if(q[1]>2.35)continue;for(let k=0;k<men.length;k++){if(skip.has(k)||i<8&&k!==9)continue;const m=men[k],react=k===9?.12:k===10?.5:.38,tq=Math.max(0,t-react),run_=(tq-.36*(1-Math.exp(-tq/.36)))*((k===9?5.9:6.7)+lv*.1),reach=k===9?(up_?.7:1.5)+(t<1.2?Math.min(.35,run_):run_):1+run_;if(Math.hypot(q[0]-m[1],q[2]-m[2])<=reach){if(!q[3]&&q[1]>.12){const ok=man?k===9||t>=1||Math.random()<.85:Math.random()<Math.min(.97,(t<1?k===9?up_?.6:.84:.58:.8)+lv*.014-(cdWet()?.07:0));if(ok){hit={i,k,c:1};break}if(s.edge&&t<=1.2){hit={i:i+1,k,drop:1};break}skip.add(k);if(t>1.2){hit={i:Math.min(i+20,lim-1),k,drop:1};break}continue}hit={i,k};break}}}
+ if(!hit){if(rope>=0)return{pts,end:rope,runs:pts[rope][3]?4:6};/* it stops before anyone gets there: the nearest player runs over and picks it up */const q=pts[pts.length-1],l=men.map((m,k)=>[Math.hypot(q[0]-m[1],q[2]-m[2])+(k>8?6:0),k]).sort((x,y)=>x[0]-y[0])[0],n=(.45+Math.max(0,l[0]-1)/(5.6+lv*.1))/.02;while(pts.length<n)pts.push(q.slice());hit={i:pts.length-1,k:l[1]}}
+ const h=pts[hit.i],near=Math.min(Math.hypot(h[0],h[2]),Math.hypot(h[0],h[2]-18)),tt=hit.i*.02+near/25+.5,dr=s.block||hit.k===9?0:cl(Math.floor((tt-.05)/2.55),0,3);return{pts,dr,end:hit.i,k:hit.k,by:men[hit.k][0],out:!!hit.c,drop:hit.drop,runs:hit.c?0:dr}};
+

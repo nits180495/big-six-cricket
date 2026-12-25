@@ -1,0 +1,73 @@
+/* Players: skeleton, poses and joints. Units are metres. In a player's own space they face +z, up is +y and their left side is -x.
+   One place works out every joint; drawing, planning and checking all use it. */
+const srgb=c=>new THREE.Color(c).convertSRGBToLinear(),PI=Math.PI;
+let clock=0,DT=.016;
+/* bone positions in the drawing pose. x is mirrored for the two sides; side -1 is left */
+const J={hip:[0,.94,0],neck:[0,1.5,-.01],sh:[.21,1.428,-.025],el:[.416,1.23,-.019],wr:[.588,1.046,.081],hj:[.088,.895,0],kn:[.109,.497,.016],an:[.117,.102,-.015],head:[0,1.587,.008]},sx=(a,s)=>[a[0]*s,a[1],a[2]];
+const gap=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]),LEN={ua:gap(J.sh,J.el),fa:gap(J.el,J.wr),th:gap(J.hj,J.kn),sh:gap(J.kn,J.an),to:J.neck[1]-J.hip[1]};
+/* how each hand sits in the drawing pose: a = towards the thumb, f = towards the fingertips, n = out of the palm */
+const HAND={};for(const s of[-1,1]){const a=V(-.0862*s,.21746,.97226).normalize(),f=V(.58225*s,-.78089,.22627);f.addScaledVector(a,-f.dot(a)).normalize();HAND[s]={a,f,n:a.clone().cross(f).multiplyScalar(-s),q:new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(a,f,a.clone().cross(f))).invert()}}
+/* turn a hand so its thumb side points along a and its fingers along f */
+const handQ=(s,a,f)=>{const F=f.clone().addScaledVector(a,-f.dot(a)).normalize();return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(a,F,a.clone().cross(F))).multiply(HAND[s].q)};
+
+/* default pose; every pose is this plus changes. yaw = [pelvis, chest, head], nod = head pitch, fy = foot yaws, eL/eR = which way elbows point.
+   tip = bat's toe end, fc = the way its face looks. cup = [how far both hands are cupped to catch, ball held, 0 palms up .. 1 fingers up], cc = the spot they cup.
+   heel = heel lift left and right, then how far the bottom hand has rolled on the handle. wr = how far each hand is rolled, then 1 for both hands on the bat, 0 for the right only.
+   fg = how far the fingers are closed, left and right, then 1 for a raised first finger on the right hand */
+const P0={hip:[0,.93,0],neck:[0,1.47,.01],yaw:[0,0,0],nod:[0,0,0],fL:[-.13,0,.02],fR:[.13,0,-.02],fy:[-.2,.2,0],hL:[-.29,.8,.08],hR:[.29,.8,.08],eL:[-.6,-.3,-.7],eR:[.6,-.3,-.7],tip:[.4,.1,.4],cup:[0,0,0],cc:[0,1.2,.4],fc:[0,0,0],heel:[0,0,0],wr:[0,0,1],fg:[.35,.35,0]};
+const Z3=[0,0,0],KEYS=Object.keys(P0),pose=(o,b=P0)=>({...b,...o}),blend=(a,b,t)=>{const o={};for(const k of KEYS){const x=a[k]||P0[k],y=b[k]||P0[k];o[k]=[mix(x[0],y[0],t),mix(x[1],y[1],t),mix(x[2],y[2],t)]}return o},sm01=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
+/* smooth curve through keyframes [[time,pose],...] that never overshoots a turning point */
+const clip=(K,t)=>{const n=K.length-1;if(t<=K[0][0])return{...K[0][1]};if(t>=K[n][0])return{...K[n][1]};let i=0;while(t>=K[i+1][0])i++;const[a,A]=K[i],[b,B]=K[i+1],h=b-a,u=(t-a)/h,P=K[i-1]||K[i],Q=K[i+2]||K[i+1],u2=u*u,u3=u2*u,h0=2*u3-3*u2+1,h1=u3-2*u2+u,h2=-2*u3+3*u2,h3=u3-u2,o={};
+ for(const k of KEYS){const r=o[k]=[0,0,0];for(let j=0;j<3;j++){const x=A[k][j],y=B[k][j],s=(y-x)/h,s0=i?(x-P[1][k][j])/(a-P[0]):0,s1=i+2<=n?(Q[1][k][j]-y)/(Q[0]-b):0,m0=!i||s*s0<=0?0:Math.sign(s)*Math.min(Math.abs(s+s0)/2,3*Math.abs(s),3*Math.abs(s0)),m1=i+2>n||s*s1<=0?0:Math.sign(s)*Math.min(Math.abs(s+s1)/2,3*Math.abs(s),3*Math.abs(s1));r[j]=h0*x+h1*h*m0+h2*y+h3*h*m1}}return o};
+const v1=V(0,0,0),v2=V(0,0,0),v3=V(0,0,0),mB=new THREE.Matrix4();
+const basis=(y,z)=>{const X=v1.crossVectors(y,z).normalize(),Z=v2.crossVectors(X,y).normalize();mB.makeBasis(X,y,Z);return new THREE.Quaternion().setFromRotationMatrix(mB)};
+const bindQ=(a,b,z)=>basis(V(b[0]-a[0],b[1]-a[1],b[2]-a[2]).normalize(),z).invert();
+const BQ={};for(const s of[-1,1])BQ[s]={ua:bindQ(sx(J.sh,s),sx(J.el,s),V(0,0,-1)),fa:bindQ(sx(J.el,s),sx(J.wr,s),V(0,0,-1)),th:bindQ(sx(J.hj,s),sx(J.kn,s),V(0,0,1)),sh:bindQ(sx(J.kn,s),sx(J.an,s),V(0,0,1))};
+
+const RIG=(()=>{const add=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],len=a=>Math.hypot(a[0],a[1],a[2]),nm=a=>{const l=len(a)||1;return[a[0]/l,a[1]/l,a[2]/l]},neg=a=>[-a[0],-a[1],-a[2]],lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t],perp=(a,d)=>add(a,d,-dot(a,d)),UPV=[0,1,0];
+ /* a body frame: turned by y about its own length, then tipped the shortest way from upright to "up", so lying down and leaning both work */
+ const fr=(up,y)=>{const s=Math.sin(y),c=Math.cos(y),[a,b,d]=up,k=1/(1+Math.max(-.98,b)),T=v=>[v[0]*(1-a*a*k)-v[2]*a*d*k,-a*v[0]-d*v[2],-v[0]*a*d*k+v[2]*(1-d*d*k)];return[T([c,0,-s]),up,T([s,0,c])]},mul=(F,v)=>[F[0][0]*v[0]+F[1][0]*v[1]+F[2][0]*v[2],F[0][1]*v[0]+F[1][1]*v[1]+F[2][1]*v[2],F[0][2]*v[0]+F[1][2]*v[1]+F[2][2]*v[2]],inv=(F,v)=>[dot(F[0],v),dot(F[1],v),dot(F[2],v)];
+ const GAP=.108,/* from the wrist joint to the middle of the fist, in the hand's own axes: along the handle, along the fingers, out of the palm */WO=[.05,.066,.022],GR=[.55,.55],REACH=LEN.ua+LEN.fa-.006,FOOT={y:.1,bz:.115,by:.072},PALM=.075;
+ const D0=nm([.58,.8,.12]),E2=nm(add([1,0,0],D0,-D0[0])),E3=cr(D0,E2);/* forearm direction when a gripping wrist is relaxed, then the two ways it bends */if(E3[2]<0)E3.forEach((v,i)=>E3[i]=-v);
+ /* grip: the V of thumb and first finger sits between the bat's spine and its off edge; g turns it round the handle */
+ const hand=(s,a,fc,g)=>{const X=cr(neg(a),fc),c=Math.cos(g),q=Math.sin(g),f=add([-X[0]*c,-X[1]*c,-X[2]*c],fc,q),n=add([X[0]*q,X[1]*q,X[2]*q],fc,c);return{a,f,n:s>0?n:neg(n)}},inHand=(h,v)=>add(add([h.a[0]*v[0],h.a[1]*v[0],h.a[2]*v[0]],h.f,v[1]),h.n,v[2]);
+ const body=p=>{const H=p.hip,up=nm(sub(p.neck,H)),N=add(H,up,LEN.to),uP=nm(lerp(up,UPV,.45*cl(up[1]*1.5))),Fp=fr(uP,p.yaw[0]),Fc=fr(up,p.yaw[1]),us=nm(add(uP,up)),Fs=fr(us,(p.yaw[0]+p.yaw[1])/2),SP=lerp(add(H,uP,.26),add(N,up,-.3),.5);return{H,N,up,Fp,Fc,Fs,SP,S0:[-1,1].map(s=>add(N,mul(Fc,[s*.2,-.072,-.012])))}};
+ const bat=p=>{const d=nm(sub(p.tip,p.hR));let f=perp(p.fc||Z3,d);if(len(f)<.05)f=perp([Math.sin(p.nod[1]),0,Math.cos(p.nod[1])],d);if(len(f)<.05)f=perp([1,0,0],d);return{G:p.hR,d,f:nm(f)}};
+ /* shoulder girdle: the shoulder itself travels towards a far reach */
+ const girdle=(S0,W)=>{const d=sub(W,S0),L=len(d)||1,k=cl((L-.78*REACH)/(.27*REACH));return add(S0,d,.07*k*k*(3-2*k)/L)};
+ const elbow=(S,W,pole,l1,l2)=>{let d=sub(W,S),L=len(d)||.001,D=Math.min(L,l1+l2-.004);d=nm(d);const x=(l1*l1-l2*l2+D*D)/(2*D),h=Math.sqrt(Math.max(0,l1*l1-x*x));let pp=perp(pole,d);if(len(pp)<1e-3)pp=perp([0,0,1],d);pp=nm(pp);return{S,E:add(add(S,d,x),pp,h),W:add(S,d,D),pp,miss:L-D}};
+ const rotY=(v,a)=>{const c=Math.cos(a),s=Math.sin(a);return[v[0]*c+v[2]*s,v[1],-v[0]*s+v[2]*c]};
+ /* an arm holding the bat */
+ const arm=(p,B,b,i)=>{const s=i?1:-1,h=hand(s,b.d,b.f,GR[i]+(i&&p.heel?p.heel[2]:0)),g=add(b.G,b.d,i?0:-GAP),W=sub(g,inHand(h,WO)),S=girdle(B.S0[i],W),A=elbow(S,W,rotY(i?p.eR:p.eL,p.yaw[1]),LEN.ua,LEN.fa);A.h=h;A.g=g;A.s=s;return A};
+ /* never bend a wrist further than about 65 degrees */
+ const easeWrist=(h,d,m=1.13)=>{const c=dot(h.f,d);if(c>=Math.cos(m))return h;const o=nm(perp(h.f,d)),f=add([d[0]*Math.cos(m),d[1]*Math.cos(m),d[2]*Math.cos(m)],o,Math.sin(m)),n=nm(perp(h.n,f));return{f,n,a:cr(f,n)}};
+ /* keep an elbow and forearm outside the ribs */
+ const clear=(B,A,pole,l1,l2)=>{for(let k=0;k<4;k++){const v=inTorso(B,A.E,.05)||inTorso(B,lerp(A.E,A.W,.45),.045);if(!v)break;pole=add(nm(pole),v,9+k*8);A=elbow(A.S,A.W,pole,l1,l2)}return A};
+ /* a free arm: the palm goes to its target and the hand follows the forearm, thumb up, rolled by wr */
+ const armFree=(p,B,i)=>{const s=i?1:-1,T=i?p.hR:p.hL,S0=B.S0[i],pole=mul(B.Fc,i?p.eR:p.eL),W0=sub(T,(d=>[d[0]*PALM,d[1]*PALM,d[2]*PALM])(nm(sub(T,S0)))),hands=A=>{const d=nm(sub(A.W,A.E)),po=nm(perp(A.pp,d)),m0=cr(po,d),m=s>0?m0:neg(m0),r=(p.wr[i]||0),n=add([m[0]*Math.cos(r),m[1]*Math.cos(r),m[2]*Math.cos(r)],po,-Math.sin(r)),x=cr(d,n);return{f:d,n,a:s>0?neg(x):x}};
+  let S=girdle(S0,W0),A=clear(B,elbow(S,W0,pole,LEN.ua,LEN.fa),pole,LEN.ua,LEN.fa),h=hands(A);const cw=p.cup[0];
+  if(cw>.01){/* two hands to a catch: palms up with little fingers together when low, palms out with thumbs together when high */const C=p.cc,q=cl(p.cup[2]),hb=p.cup[1],mid=add(B.N,[0,-.05,0]),dd=sub(C,mid),L=len(dd),mx=REACH+PALM+.02,c=L>mx?add(mid,dd,mx/L):C,yw=p.yaw[1],low=cl((.6-C[1])/.4),ph=mix(-.2-low*.45,1.75,q),f=rotY([0,Math.sin(ph),Math.cos(ph)],yw),u=rotY([0,Math.cos(ph),-Math.sin(ph)],yw),X=rotY([-s,0,0],yw),n=nm(add([u[0]*Math.cos(PI*q),u[1]*Math.cos(PI*q),u[2]*Math.cos(PI*q)],X,Math.sin(PI*q)+.25)),n2=nm(perp(n,f)),x=cr(f,n2);let k={f,n:n2,a:s>0?neg(x):x};
+   const side=rotY([s*mix(.05,.03,hb),0,0],yw),at=k=>add(add(add(c,side),k.f,-PALM),k.n,-.036),pc=nm(add(mul(B.Fc,[s*.75,-.85,-.15]),[0,0,0]));let W1=at(k);for(let j=0;j<2;j++){const S1=girdle(S0,W1),E=elbow(S1,W1,pc,LEN.ua,LEN.fa);k=easeWrist(k,nm(sub(E.W,E.E)));W1=at(k)}
+   const W2=lerp(W0,W1,cw),S2=girdle(S0,W2),pl=lerp(nm(pole),pc,cw);A=clear(B,elbow(S2,W2,pl,LEN.ua,LEN.fa),pl,LEN.ua,LEN.fa);h=hands(A);const f2=nm(lerp(h.f,k.f,cw)),n3=nm(perp(lerp(h.n,k.n,cw),f2)),x2=cr(f2,n3);h=easeWrist({f:f2,n:n3,a:s>0?neg(x2):x2},nm(sub(A.W,A.E)));if(dot(cr(h.f,h.n),h.a)*s>0)h.a=neg(h.a)}
+  A.h=h;A.s=s;A.g=add(add(A.W,h.f,PALM),h.n,.036);A.free=1;return A};
+ /* one hand on the bat: the wrist picks the easiest way to hold it */
+ const armOne=(p,B,b)=>{const pole=mul(B.Fc,p.eR);let f=nm(perp(nm(sub(b.G,B.S0[1])),b.d)),A;for(let k=0;k<3;k++){const x=cr(b.d,f),h={a:b.d,f,n:x[0]||x[1]||x[2]?neg(x):x},W=sub(b.G,inHand(h,WO)),S=girdle(B.S0[1],W);A=clear(B,elbow(S,W,pole,LEN.ua,LEN.fa),pole,LEN.ua,LEN.fa);A.h=h;f=nm(perp(nm(sub(A.W,A.E)),b.d))}A.g=b.G;A.s=1;/* the way the face looks follows from the hand */const g=GR[1],n0=A.h.n;b.f=nm(add([A.h.f[0]*Math.sin(g),A.h.f[1]*Math.sin(g),A.h.f[2]*Math.sin(g)],n0,Math.cos(g)));return A};
+ const mixArm=(B,A,F,w,p,i)=>{if(w>.995)return A;if(w<.005)return F;const W=lerp(F.W,A.W,w),S=girdle(B.S0[i],W),R=elbow(S,W,lerp(F.pp,A.pp,w),LEN.ua,LEN.fa),f=nm(lerp(F.h.f,A.h.f,w)),n=nm(perp(lerp(F.h.n,A.h.n,w),f)),x=cr(f,n);R.h={f,n,a:i?neg(x):x};R.g=lerp(F.g,A.g,w);R.s=i?1:-1;return R};
+ const leg=(p,B,i)=>{const s=i?1:-1,ft=i?p.fR:p.fL,yw=p.fy[i],fo=[Math.sin(yw),0,Math.cos(yw)],hj=add(B.H,mul(B.Fp,[s*J.hj[0],J.hj[1]-J.hip[1],0])),pt=cl(ft[1]*2.4,0,.55),mx=LEN.th+LEN.sh-.004,ball=add([ft[0],ft[1]+FOOT.y-FOOT.by,ft[2]],fo,FOOT.bz-.018),ank=h=>{const a=h+pt,z=-FOOT.bz*Math.cos(a)+FOOT.by*Math.sin(a),y=FOOT.bz*Math.sin(a)+FOOT.by*Math.cos(a);return add(add(ball,fo,z),UPV,y)};let h=p.heel?p.heel[i]:0;/* on tiptoe when the leg can't reach */if(len(sub(ank(h),hj))>mx){let a=h,b=Math.max(h,1.15);for(let n=0;n<9;n++){const m=(a+b)/2;len(sub(ank(m),hj))>mx?a=m:b=m}h=b}const A=ank(h),K=elbow(hj,A,add(fo,mul(B.Fp,[s*.16,0,0])),LEN.th,LEN.sh);K.heel=h;K.pt=pt;K.ball=ball;K.yw=yw;K.fo=fo;return K};
+ const solve=(p,free)=>{const B=body(p);let b=null,arms;if(free)arms=[armFree(p,B,0),armFree(p,B,1)];else{b=bat(p);const two=p.wr?p.wr[2]:1;if(two>.995)arms=[arm(p,B,b,0),arm(p,B,b,1)];else{const b1={...b},o=armOne(p,B,b1),g=arm(p,B,b,1);arms=[mixArm(B,arm(p,B,b,0),armFree(p,B,0),two,p,0),mixArm(B,g,o,two,p,1)];b.f=nm(perp(lerp(b1.f,b.f,two),b.d))}}return{B,b,arms,legs:[leg(p,B,0),leg(p,B,1)]}};
+ /* joint readings in degrees, the way a physio would give them */
+ const DG=180/PI,wrist=A=>{const d=nm(sub(A.W,A.E)),v=[dot(d,A.h.a),dot(d,A.h.f),dot(d,A.h.n)],q=A.free?[0,1,0]:D0,e3=A.free?[0,0,1]:E3,e2=A.free?[1,0,0]:E2,x=dot(v,q);return{ext:Math.atan2(dot(v,e3),x)*DG,uln:Math.atan2(dot(v,e2),x)*DG}},twist=A=>{const d=nm(sub(A.W,A.E)),po=nm(perp(A.pp,d)),m=cr(po,d);return Math.atan2(dot(A.h.n,po),dot(A.h.n,A.s>0?m:neg(m)))*DG},ang=(a,b,c)=>Math.acos(cl(dot(nm(sub(a,b)),nm(sub(c,b))),-1,1))*DG;
+ const upper=(A,B)=>{const u=inv(B.Fc,nm(sub(A.E,A.S)));return[u[0]*A.s,u[1],u[2]]};
+ /* shapes for "is anything inside anything": where a point is inside the body, and which way is out */
+ const TOR=[[-.1,.15,.12],[.02,.172,.134],[.1,.172,.132],[.2,.176,.134],[.33,.2,.146],[.43,.21,.148],[.5,.175,.128],[.56,.1,.1]];
+ const inTorso=(B,q,r)=>{const L=LEN.to,v0=sub(q,B.H),y=dot(v0,B.up);if(y<-.1||y>.58)return null;const u=cl(y/L),F=u<.5?B.Fp:B.Fc,c=lerp(lerp(B.H,B.SP,cl(u*2)),B.N,cl(u*2-1)),v=sub(q,c),x=dot(v,F[0]),z=dot(v,F[2]);let i=0;while(i<TOR.length-2&&y>TOR[i+1][0])i++;const w=cl((y-TOR[i][0])/(TOR[i+1][0]-TOR[i][0])),rx=mix(TOR[i][1],TOR[i+1][1],w)+r,rz=mix(TOR[i][2],TOR[i+1][2],w)+r,e=Math.hypot(x/rx,z/rz);if(e>=1)return null;const g=nm(add([F[0][0]*x/rx/rx,F[0][1]*x/rx/rx,F[0][2]*x/rx/rx],F[2],z/rz/rz)),k=(1-e)*Math.min(rx,rz);return[g[0]*k,g[1]*k,g[2]*k]};
+ const inCap=(a,b,R,q,r)=>{const d=sub(b,a),t=cl(dot(sub(q,a),d)/(dot(d,d)||1)),v=sub(q,add(a,d,t)),l=len(v),k=R+r-l;if(k<=0)return null;const n=l>1e-4?nm(v):[1,0,0];return[n[0]*k,n[1]*k,n[2]*k]};
+ const headC=B=>add(add(B.N,mul(B.Fc,[0,.087,.018])),nm(lerp(B.up,UPV,.8)),.14);
+ const prims=(R,o={})=>{const{B,arms,legs}=R,l=[["torso",(q,r)=>inTorso(B,q,r)],["head",(q,r)=>inCap(headC(B),headC(B),.186,q,r)],["neck",(q,r)=>inCap(B.N,headC(B),.07,q,r)]];legs.forEach((g,i)=>{const S="LR"[i],fw=nm(perp(g.pp,sub(g.W,g.E)));l.push([S+" thigh",(q,r)=>inCap(add(g.S,sub(g.E,g.S),.12),g.E,.09,q,r)],[S+" pad",(q,r)=>inCap(add(add(g.E,fw,.035),sub(g.E,g.W),.32),add(g.W,fw,.03),.088,q,r)])});if(!o.noArms)arms.forEach((a,i)=>{const S="LR"[i];l.push([S+" upper arm",(q,r)=>inCap(a.S,a.E,.07,q,r)],[S+" forearm",(q,r)=>inCap(a.E,add(a.E,sub(a.W,a.E),.6),.055,q,r)])});return l};
+ return{add,sub,dot,cr,len,nm,neg,lerp,perp,fr,mul,inv,GAP,WO,GR,REACH,FOOT,PALM,hand,inHand,body,bat,girdle,elbow,rotY,arm,armFree,leg,solve,wrist,twist,ang,upper,inTorso,inCap,headC,prims,DG,D0,E2,E3}})();
+
+/* who people are */
+const SKIN=["#dfa982","#d29a6c","#b5743f","#965c34","#70432a","#4f3021"],PALE={AUS:1,ENG:1,NZ:1,SA:1},DARK={WI:1};
+const FACES=[["a16","a11","s02","a08"],["a08","a10","s02"],["a10","s03","a17","a08"],["s03","a17","a04","a10"],["a12","a04","s03"],["a12"]];const hash=s=>{let h=7;for(const c of String(s))h=h*31+c.charCodeAt(0)>>>0;return h};
+const jersey=(cx,num,name,short,col)=>{const f="'Barlow Condensed','Arial Narrow',Arial,sans-serif";cx.clearRect(0,0,512,256);cx.fillStyle=col;cx.textAlign="center";cx.font="bold 84px "+f;cx.fillText(short,128,120,210);cx.font="bold 44px "+f;cx.fillText(name.toUpperCase(),384,54,236);cx.font="bold 168px "+f;cx.fillText(num,384,206,220)};
+const lum=c=>{const k=new THREE.Color(c);return k.r*.3+k.g*.59+k.b*.11};
