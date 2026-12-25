@@ -4,7 +4,7 @@
    Both phones in a two-player match work these out from the same results, so nothing here may be random. */
 const TIRE={fast:.028,swing:.024,medium:.02,"off spin":.014,"leg spin":.014};
 /* the skill: 50 to 96. Better stamina means tiring more slowly */
-const staR=p=>p.id==="me"?skill("sta"):cl(56+hash(p.n+"lungs")%30+(p.role==="AR"?8:p.role==="BWL"?5:0),50,96),staM=p=>1+(75-staR(p))*.0125;
+const staR=p=>p.id==="me"?skill("sta"):cl(56+hash(p.n+"lungs")%30+(p.role==="AR"?8:p.role==="BWL"?5:0),50,96),staM=(p,bw)=>(1+(75-staR(p))*.0125)*(bw&&p.id==="me"&&has("lung")?.7:1);
 /* short matches are played flat out, so they tire people faster ball for ball. Hot afternoons are harder work than cool nights */
 const legK=()=>(M.overs?cl(Math.sqrt(20/M.overs),1,2.2):.8)*(!M.cd?1:M.cd.t===2?.92:M.cd.t===0&&M.cd.w===0?1.12:1);
 /* the first bit of tiredness costs nothing. After that it goes from 0 to 1 */
@@ -16,15 +16,15 @@ const mercy=()=>cl(.55+.11*M.lv,.5,1.15);
 
 /* how sure of themselves a player is before the first ball: how the last few matches went */
 const formMe=()=>{const l=C?(C.log||[]).slice(0,3):[];return l.length?cl(.5+(l.reduce((a,x)=>a+x.rt,0)/l.length-5.5)*.05,.3,.75):.5};
-const form=(p,bowl)=>{if(isDu())return .5;if(p.id==="me")return formMe();
+const form=(p,bowl)=>{if(isDu())return .5;if(p.id==="me")return cl(formMe()+(!bowl&&has("start")?.15:0),.3,.85);
  const s=M.overs&&/league|cup|career/.test(M.mode)?seasonOf(p):null;if(!s||bowl&&p.bowl<45||!bowl&&p.bat<45)return .5;const x=bowl?s.w/s.m/(.07*M.overs):s.r/s.m/(1.3*M.overs*p.bat/85);return cl(.5+(cl(x,.3,2)-1)*.14,.35,.68)};
 /* the start of an innings. Whoever batted has tired legs when it is time to bowl, and the bowlers have when they bat */
 const fresh=()=>{const I=M.I,p=M.inn[0],w=wx();if(M.mode==="nets")return;I.bats.forEach((q,i)=>{q.t=p?.bt?(p.bt[i]||0)*.75:0;q.c=form(bx()[i],0)});I.bt=w.map((_,i)=>p?(p.bats[i]?.t||0)*.75:0);I.bc=w.map(x=>form(x,1))};
 /* what one ball takes out of everybody, and what it does for their confidence. Called with the result, before the ends change */
 const work=(I,r,out,extra,ro,how)=>{if(!M||I!==M.I||M.mode==="nets")return;const w=wx(),b=bx(),j=I.cur;if(!I.bt){I.bt=w.map(()=>0);I.bc=w.map(()=>.5);I.bats.forEach(q=>{q.t=q.t||0;q.c=q.c||.5})}
- const k=legK(),A=I.bats[I.a],Z=I.bats[I.z],ran=extra==="wd"?0:extra==="nb"?r-1:r,bd=ran===4||ran===6,legs=bd?0:ran,tired=(q,p,x)=>{q.t=cl(q.t+x*k*staM(p),0,.85)},/* the nearer to either end, the less it moves */go=(c,x)=>cl(c+x*2*(x>0?1-c:c),.05,1),sure=(q,x)=>{q.c=go(q.c,x)},ball=x=>{I.bc[j]=go(I.bc[j],x)};
+ const k=legK(),A=I.bats[I.a],Z=I.bats[I.z],ran=extra==="wd"?0:extra==="nb"?r-1:r,bd=ran===4||ran===6,legs=bd?0:ran,tired=(q,p,x)=>{q.t=cl(q.t+x*k*staM(p),0,.85)},/* the nearer to either end, the less it moves */go=(c,x)=>cl(c+x*2*(x>0?1-c:c),.05,1),/* temperament: a bad ball knocks a calm player less */sure=(q,x)=>{q.c=go(q.c,x<0&&q.id==="me"?x*cl(1-(skill("tem")-56)*.014,.45,1.15):x)},ball=x=>{I.bc[j]=go(I.bc[j],x)};
  tired(A,b[I.a],(extra?0:.0055)+(bd?.008:0)+legs*.0125);if(Z)tired(Z,b[I.z],legs*.0125);
- I.bt=I.bt.map((t,i)=>i===j?cl(t+TIRE[w[i].k]*k*staM(w[i]),0,.85):Math.max(0,t-.002*k));I.bats.forEach((q,i)=>{if(i!==I.a&&i!==I.z)q.t=Math.max(0,q.t-.002*k)});
+ I.bt=I.bt.map((t,i)=>i===j?cl(t+TIRE[w[i].k]*k*staM(w[i],1),0,.85):Math.max(0,t-.002*k));I.bats.forEach((q,i)=>{if(i!==I.a&&i!==I.z)q.t=Math.max(0,q.t-.002*k)});
  if(!extra&&(I.balls+1)%6===0){[A,Z].forEach(q=>{if(q)q.t=Math.max(0,q.t-.01*k)});const o=(I.ov[I.balls/6|0]||0)+r;ball(o<=4?.05:o>=12?-.06:0);if(drinksAt(I.balls+1)){I.bt=I.bt.map(t=>Math.max(0,t-.1));I.bats.forEach(q=>{q.t=Math.max(0,q.t-.1)})}}
  sure(A,ran===6?.13:ran===4?.09:ran>0?.03:extra?0:-.03);if([50,100].some(x=>A.r<x&&A.r+ran>=x))sure(A,.15);if(how==="Missed")sure(A,-.04);if(how==="Dropped!")sure(A,-.07);
  ball(extra?-.05:ran===6?-.11:ran===4?-.07:ran?0:.03);if(how==="Missed")ball(.03);if(how==="Dropped!")ball(-.03);if(out){ball(out==="run out"?.04:.17);const s=ro&&!ro.st?A:Z;if(s)sure(s,-.05)}};
@@ -32,7 +32,7 @@ const drinksAt=n=>M.overs>=10&&n===M.overs*3;
 
 /* ---- what it does to the cricket ---- */
 /* batters: room for a mistimed shot, power, and legs between the wickets */
-/* a tired bowler is easier to time, and one full of confidence is harder */const foe=()=>{const f=bowF();return 1+f.d*.2-(f.c-.5)*.17},fitWin=()=>{const f=batF();return(1+(f.c-.5)*.24)*(1-.22*f.d*mercy())*foe()},fitPow=()=>{const f=batF(),p=bx()[M.I.a].pow??67;return p+(f.c-.5)*24-f.d*75*(mineBats()?mercy():1)},runT=()=>1+.07*(batF().d+batF(M.I.z).d);
+/* a tired bowler is easier to time, and one full of confidence is harder */const foe=()=>{const f=bowF();return(1+f.d*.2-(f.c-.5)*.17)*hFoe()},fitWin=()=>{const f=batF();return(1+(f.c-.5)*.24)*(1-.22*f.d*mercy())*foe()},fitPow=()=>{const f=batF(),p=bx()[M.I.a].pow??67;return p+hPow()+(f.c-.5)*24-f.d*75*(mineBats()?mercy():1)},/* a career player's own speed counts whichever end they are at */runT=()=>{const I=M.I,me=M.mode==="career"&&[I.a,I.z].some(i=>bx()[i]?.id==="me");return(1+.07*(batF().d+batF(I.z).d))*(me?cl(1-(skill("spd")-55)*.0035,.85,1.06)*hRun():1)};
 /* bowlers: pace, movement and control */
 const fitGreen=()=>{const f=bowF();return(1+(f.c-.5)*.3)*(1-.36*f.d*mercy())},fitBowl=()=>{const f=bowF();return(f.c-.5)*14-f.d*26*mercy()},fitLoose=()=>bowF().d*.16*mercy(),fitLv=()=>{const f=bowF();return(f.c-.5)*2.4-f.d*3.2};
 const fitSim=(p,f)=>p+(f.c-.5)*16-f.d*14;

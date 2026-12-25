@@ -8,12 +8,12 @@ const ICN=(()=>{const s=(d,x="")=>`<g fill='none' stroke='#000' stroke-width='2.
 const onC=c=>{const h=c.replace("#",""),n=[0,2,4].map(i=>parseInt(h.length===3?h[i/2]+h[i/2]:h.slice(i,i+2),16));return(n[0]*.299+n[1]*.587+n[2]*.114)>150?"#1b0a0e":"#fff"},
  badge=t=>`<i class="tb" style="background:${t.color};color:${onC(t.color)}">${t.short}</i>`;
 /* full-screen pages get one header: the back arrow presses whatever Back means on that page */
-const PAGES={tour:"World tour",quick:"Quick match",help:"How to play",controls:"Settings",fieldp:"",cup:"",rec:"",scard:"",plist:"",career:"",club:"",prof:"Player profile",duelp:"Two players"};
+const PAGES={tour:"World tour",quick:"Quick match",teamp:"Pick your team",help:"How to play",controls:"Settings",fieldp:"",cup:"",rec:"",scard:"",plist:"",career:"",club:"",prof:"Player profile",duelp:"Two players"};
 const backOf=s=>s==="controls"?$("cback"):s==="fieldp"?$("fback"):s==="scard"?$("scback"):s==="prof"?$("pfback"):s==="duelp"?$("dback"):document.querySelector(`#${s} [data-c="list"]`)||document.querySelector(`#${s} [data-go="menu"]`);
 let hdrK="";const hdrUi=()=>{const on=scr in PAGES&&scr!==null,h=$("hdr");if(!on){if(hdrK){hdrK="";h.hidden=true;document.body.classList.remove("page")}return}
  const t=PAGES[scr]||document.querySelector(`#${scr} .box h2`)?.innerHTML||"",b=backOf(scr),k=scr+t+!!b;if(b&&/^(Back|Main menu)/.test(b.textContent)&&!b.classList.contains("bkh")){b.classList.add("bkh");b.tabIndex=-1}if(k===hdrK)return;hdrK=k;h.hidden=false;document.body.classList.add("page");h.lastElementChild.innerHTML=t};
 $("bk").onclick=()=>{const b=backOf(scr);b?b.click():show("menu")};
 /* the two shirts on the quick match page */
-const vsUi=()=>{for(const[id,s]of[["va","qme"],["vb","qop"]]){const t=nat(+$(s).value,s==="qop"),e=$(id);e.style.setProperty("--t",t.color);e.style.setProperty("--a",t.accent);e.style.color=onC(t.color);e.querySelector("i").dataset.ic="shirt";e.querySelector("b").textContent=t.short}};
+const vsUi=()=>{for(const[id,s]of[["va","qme"],["vb","qop"]]){const t=nat(+$(s).value,s==="qop"),e=$(id);e.style.setProperty("--t",t.color);e.style.setProperty("--a",t.accent);e.style.color=onC(t.color);e.querySelector("i").dataset.ic="shirt";e.querySelector("b").textContent=t.short;const u=s==="qme"?myT(+$(s).value):t;e.querySelector("small").textContent="Rating "+tRate(u.xi).all}};$("qteam").onclick=()=>openTeam(+$("qme").value,"quick");
 /* settings: "Sound: on" becomes a row with a switch, "Cutscenes: full" a row with its value */
 const optUi=()=>{for(const b of document.querySelectorAll("#controls .row .go")){const m=/^([^:]+): (.+)$/.exec(b.textContent);if(!m)continue;const sw=/^(on|off)$/.test(m[2]);b.classList.add("opt");b.innerHTML=`<span>${m[1]}</span>${sw?`<i class="tog ${m[2]}"></i>`:""}<em>${m[2]}</em>`;if(sw){b.setAttribute("role","switch");b.setAttribute("aria-checked",m[2]==="on")}}};

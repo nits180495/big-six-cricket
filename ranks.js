@@ -2,8 +2,9 @@
 const LENS=["yorker","full","good","short"],LENN={yorker:"yorkers",full:"full balls",good:"good-length balls",short:"short balls"};
 const traits=p=>{const h=hash(p.n+"!"),a=h%4;return{good:LENS[a],bad:LENS[(a+1+(h>>>3)%3)%4],spin:(h>>>6)%2,fav:(h>>>8)%4,loose:LENS[1+((h>>>11)%2)*2]}};
 /* below 1 the batter times it better, above 1 worse */
-const batTrait=(p,d)=>{if(!p||p.id==="me")return 1;const t=traits(p);return(d.len===t.bad?1.28:d.len===t.good?.8:1)*(isSpin(d.kind)===!!t.spin?.92:1.08)};
-const plusMinus=p=>{const g=[],b=[];if(p.id==="me"){const l=SKN.filter(([k])=>p.bowl>15||!/pace|ctl/.test(k)).map(([k,n])=>[skill(k),n]).sort((x,y)=>y[0]-x[0]);l.slice(0,2).forEach(x=>g.push(`${x[1]}: ${x[0]}`));l.slice(-2).reverse().forEach(x=>b.push(`${x[1]}: ${x[0]}. Improve it in Train`));return[g,b]}
+/* quick feet help a career player against the short ball and the toe-crusher */
+const batTrait=(p,d)=>{if(!p)return 1;if(p.id==="me")return/yorker|short/.test(d.len)?cl(1-(skill("agi")-56)*.006,.75,1.1):1;const t=traits(p);return(d.len===t.bad?1.28:d.len===t.good?.8:1)*(isSpin(d.kind)===!!t.spin?.92:1.08)};
+const plusMinus=p=>{const g=[],b=[];if(p.id==="me"){const l=skOf().map(([k,n])=>[skill(k),n]).sort((x,y)=>y[0]-x[0]);l.slice(0,2).forEach(x=>g.push(`${x[1]}: ${x[0]}`));l.slice(-2).reverse().forEach(x=>b.push(`${x[1]}: ${x[0]}. Improve it in Train`));return[g,b]}
  const t=traits(p);if(p.bat>=35){g.push(`Plays ${LENN[t.good]} well`,t.spin?"Reads spin well":"Comfortable against pace");b.push(`Struggles with ${LENN[t.bad]}`,t.spin?"Less sure against pace":"Less sure against spin")}else b.push("Not much of a batter");
  if(p.bowl>=45){g.push(`Best ball: ${BALLS[p.k][t.fav][0].toLowerCase()}`);b.push(`Loses control of ${LENN[t.loose]}`)}else if(p.bat>=35)b.push("Rarely bowls");if(p.bat>=88)g.unshift("Top-class timing");if(p.bowl>=88)g.unshift("Top-class bowler");return[g,b]};
 
@@ -72,7 +73,7 @@ let pf={n:"",from:null,y:0,src:null};
 const inCareer=()=>!guest&&!!C&&(M?M.mode==="career":pf.from==="career");
 const findP=n=>{if(M&&!guest){for(const t of M.T){const p=t.xi.find(q=>q.n===n);if(p)return{...p,team:t.name,color:t.color}}}if(C&&n===C.name&&(inCareer()||!POOL.some(p=>p.n===n)))return{...heroP(),team:colorsC().name,color:colorsC().color};
  const w=()=>{const p=world().find(q=>q.n===n);return p&&{...p,team:TEAMS[p.nat][0],color:TEAMS[p.nat][2]}},l=()=>{const p=POOL.find(q=>q.n===n);if(!p)return null;const c=L?L.t.findIndex(t=>t.sq.includes(p.id)):-1;return{...p,team:c>=0?CLUBS[c][0]:pf.from==="plist"&&!pl_.q&&pl_.t>=100?CLUBS[pl_.t-100][0]:TEAMS.find(t=>t[1]===p.c)?.[0]||p.c,color:c>=0?CLUBS[c][2]:TEAMS.find(t=>t[1]===p.c)?.[2]||"#1d1714"}};
- const c=cars.find(x=>x.name===n);return pf.from==="club"||pf.from==="plist"&&!pl_.q&&pl_.t>=100?l()||w():w()||l()||(c?{id:"other",n,role:c.role,k:c.k,c:TEAMS[c.nat][1],team:TEAMS[c.nat][0],color:TEAMS[c.nat][2]}:null)};
+ const c=cars.find(x=>x.name===n);const rs=()=>{const i=RESN.findIndex(l=>l.includes(n));return i<0?null:{...resOf(i).find(q=>q.n===n),team:TEAMS[i][0],color:TEAMS[i][2]}};const mt=pf.from==="teamp"&&[...nat(tq.i).xi,...resOf(tq.i)].find(q=>q.n===n);if(mt)return{...mt,team:nat(tq.i).name,color:nat(tq.i).color};return pf.from==="club"||pf.from==="plist"&&!pl_.q&&pl_.t>=100?l()||w():w()||l()||rs()||(c?{id:"other",n,role:c.role,k:c.k,c:TEAMS[c.nat][1],team:TEAMS[c.nat][0],color:TEAMS[c.nat][2]}:null)};
 const sources=(p)=>{const o=[],add=(k,t,s)=>s&&s.m&&o.push([k,t,s]),by=st=>Object.values(st||{}).find(s=>s.n===p.n);
  if(p.id==="me")add("me","Career",{...careerSum(),n:C.name,pm:C.pom||0,fv:by(store.rec)?.fv||0,p:by(store.rec)?.p||0});
  if(inCareer()){if(C.rk&&p.id!=="me")add("world","In your career mode",by(C.rk.st));add("season","This season",by(fixS(C.sst||{})))}
@@ -84,7 +85,7 @@ const profB=()=>{const p=findP(pf.n),el=$("pfbody");if(!p){el.innerHTML=`<h2>${e
  const form=p.id==="me"?C.log.slice(0,5).map(x=>`${x.b?`${x.r}${x.out?"":"*"} (${x.b})`:""}${x.b&&(x.w||x.rc)?" and ":""}${x.w||x.rc?`${x.w}/${x.rc}`:""}`||"did not bat"):R?.p[i]?.[2]||[];
  el.innerHTML=`<div class="pfh">${portraitOf(p,p.color).replace("<svg",'<svg width="84"')}<div><h2>${esc(p.n)}</h2><p>${ROLE[p.role]||"Batter"}, ${esc(p.team)}${p.bowl>=45?`<br>${cap(p.k)} bowler`:""}</p></div></div>
  ${p.bat===undefined?"":`<div class="panel story"><h3>About</h3><p>${storyOf(p)}</p>${tipsOf(p).map(x=>`<p><b>${x[0]}:</b> ${x[1]}</p>`).join("")}</div>`}
- ${p.bat===undefined?"":`<div class="panel"><h3>Skill</h3>${bar("Batting",p.bat)}${bar("Bowling",p.bowl)}${bar("Fielding",fieldR(p))}${bar("Stamina",staR(p))}</div>${nowV(p)}`}
+ ${p.bat===undefined?"":`<div class="panel"><h3>Skill</h3>${p.id==="me"?`${bar("Overall",ovr())}`+skOf().map(([k,n])=>bar(n,skill(k))).join(""):`${bar("Batting",p.bat)}${bar("Bowling",p.bowl)}${bar("Fielding",fieldR(p))}${bar("Stamina",staR(p))}`}</div>${nowV(p)}`}
  ${rk?.length?`<div class="panel"><h3>${rw} ranking</h3><div class="tiles t3">${rk.join("")}</div>${i===110&&(R.best.bat||R.best.bowl)?`<p class="sub">Best so far: ${[R.best.bat&&`batting ${R.best.bat}`,R.best.bowl&&`bowling ${R.best.bowl}`].filter(Boolean).join(", ")}</p>`:""}</div>`:""}
  ${g.length||b.length?`<div class="panel sw"><div><h3>Strengths</h3>${g.map(x=>`<p>${x}</p>`).join("")||"<p>Still learning</p>"}</div><div><h3>Weaknesses</h3>${b.map(x=>`<p>${x}</p>`).join("")}</div></div>`:""}
  ${form.length?`<div class="panel"><h3>Last ${form.length===1?"match":form.length+" matches"}</h3><div class="fm">${form.map(x=>`<span>${x}</span>`).join("")}</div></div>`:""}
