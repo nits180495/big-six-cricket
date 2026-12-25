@@ -8,7 +8,7 @@ const rateV=(xi,t="Team rating")=>{const r=tRate(xi);return`<div class="panel"><
 /* four more players for every country */
 const RESN=["Devansh Kulshekar,Ritvik Sardesai,Yuvan Tiwatne,Manan Deshkar","Toby Larkhill,Reece Mallory,Angus Fairburn,Nate Colbrook","Ollie Strathern,Dominic Fairley,George Ashdown,Will Tranmere","Shayan Qadri,Murtaza Sialvi,Rehan Kharal,Danyal Bhatta","Liam Karetu,Josh Penhallow,Hemi Waaka,Sam Dunmore","Johan Brandsma,Themba Nkosana,Wian Oosthuis,Tumelo Mabena","Isuru Gamlath,Chamod Weerakoda,Lahiru Senadheera,Dinuk Palihena","Marlon Etienne,Jaden Prosper,Kirk Delacroix,Renaldo Fontaine","Arif Talukdar,Sabbir Munshi,Emon Howlader,Rafsan Mridha","Nasir Paktin,Jawad Helmandi,Idris Karokhel,Samim Logari"].map(x=>x.split(","));
 const RESR=[["BAT",79,24,"off spin"],["WK",74,10,"medium"],["AR",67,70,"medium"],["BWL",24,81,"fast"]];
-const RESC={},resOf=i=>i>=100?RESC[i]=RESC[i]||(xi=>POOL.filter(p=>p.id%10===i-100&&!xi.some(q=>q.id===p.id)).sort((a,b)=>rate(b)-rate(a)).slice(0,4))(clubSide(i-100).xi):RESN[i].map((n,j)=>({id:"r"+i+j,n,c:TEAMS[i][1],role:RESR[j][0],bat:RESR[j][1],bowl:RESR[j][2],k:RESR[j][3]}));
+const RESC={},resOf=i=>i>=200?wRes(i):i>=100?RESC[i]=RESC[i]||(xi=>POOL.filter(p=>p.id%10===i-100&&!xi.some(q=>q.id===p.id)).sort((a,b)=>rate(b)-rate(a)).slice(0,4))(clubSide(i-100).xi):RESN[i].map((n,j)=>({id:"r"+i+j,n,c:TEAMS[i][1],role:RESR[j][0],bat:RESR[j][1],bowl:RESR[j][2],k:RESR[j][3]}));
 /* what is wrong with an eleven, if anything */
 const xiWrong=xi=>xi.length!==11?"Pick eleven players.":xi.filter(p=>p.bowl>=50).length<5?"You need at least five players who can bowl.":xi.some(p=>p.id!==undefined&&POOL.includes(p))&&!xi.some(p=>p.role==="WK")?"You need a wicketkeeper.":"";
 const myXI=(t,i,all=[...t.xi,...resOf(i)])=>{const w=store.xi?.[i];if(!w)return t;const xi=w.map(n=>all.find(p=>p.n===n)).filter(Boolean);if(xiWrong(xi))return t;return{...t,xi,star:xi.some(p=>p.id===t.star)?t.star:[...xi].sort((a,b)=>rate(b)-rate(a))[0].id}};
@@ -26,4 +26,4 @@ $("teamb").addEventListener("click",e=>{const b=e.target.closest("[data-tq]");if
  else if(c==="best"&&store.xi){delete store.xi[i];keep()}
  teamV()});
 /* a tournament uses its own ratings; your country plays the eleven you picked */
-const cupX=i=>{const t=cupT(i);return K&&i===K.me?myXI(t,i,[...t.xi,...resOf(i).map((p,j)=>cupP(p,t.short+"r"+j,CUPSG[i]))]):t};
+const cupX=i=>{const w=K&&K.w,t=cupT(i,w),n=w?200+i:i;return K&&i===K.me?myXI(t,n,[...t.xi,...resOf(n).map((p,j)=>cupP(p,t.short+"r"+j,(w?WSG:CUPSG)[i]))]):t};

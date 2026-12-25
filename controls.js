@@ -2,11 +2,11 @@
 const CTL={btn:["Buttons","Four shot buttons. Drag to move the ring when you bowl."],swipe:["Swipe","Swipe the way you want to hit, in any direction. Swipe down to block. Flick up to bowl."],tap:["One tap","The batter picks the shot. You just tap at the right moment. The easiest way to play."],stick:["Joystick","Aim anywhere with the stick, then press Ground or Loft."]};
 const mode_=()=>CTL[store.ctl]?store.ctl:"btn",batting=()=>!!M&&mineBats();
 let stickV=[0,0],padV=[0,0],padOn=0,padLast=[],padUsed=0,padFocus=0;
-/* aim: 0 is straight, positive is the off side, in degrees; null when nothing is held */
+/* aim: 0 is straight, positive is to the right, in degrees; null when nothing is held */
 const aimVec=()=>{if(Math.hypot(...padV)>.35)return padV;if(Math.hypot(...stickV)>.25)return stickV;if(mode_()!=="stick")return[0,0];const h=k=>held[k]?1:0;return[(h("ArrowRight")||h("d"))-(h("ArrowLeft")||h("a")),(h("ArrowUp")||h("w"))-(h("ArrowDown")||h("s"))]};
 const aimDir=()=>{const[x,y]=aimVec();return Math.hypot(x,y)<.25?null:Math.atan2(x,y)*180/Math.PI};
-/* play a shot at an angle */
-const hitAt=(a,ground,lag=0)=>{if(a===null)return swing(0,null,ground,lag);if(Math.abs(a)>135)return swing(9,null,ground,lag);a=cl(a,-112,112);swing(Math.abs(a)<24?0:a<0?-1:1,a,ground,lag)};
+/* play a shot at an angle, as it is on the screen: a left-hander's off side is on the left */
+const hitAt=(a,ground,lag=0)=>{if(a===null)return swing(0,null,ground,lag);a*=LH;if(Math.abs(a)>135)return swing(9,null,ground,lag);a=cl(a,-112,112);swing(Math.abs(a)<24?0:a<0?-1:1,a,ground,lag)};
 const hitStick=g=>hitAt(aimDir(),g);
 /* one tap: the batter reads the ball for you */
 const hitAuto=()=>{if(ph==="fly"&&D)swing(D.len==="yorker"?9:D.len==="full"&&Math.abs(D.xc-.12)<.4?0:D.xc>.17?1:-1)};
@@ -53,10 +53,10 @@ const ctlNote=()=>{$("gpad").textContent=padOn?"Gamepad connected":"Gamepad: plu
 /* every frame */
 const HINT={btn:"Press a shot as the ball reaches you",swipe:"Swipe as the ball reaches you",tap:"Tap as the ball reaches you",stick:"Aim with the stick, then press Ground or Loft"};
 const ctlFrame=dt=>{padPoll();if(paused||!M){arrow.visible=false;return}const m=mode_(),bt=batting();
- if(!bt&&ph==="aim"){const[x,y]=Math.hypot(...padV)>.3?padV:stickV;if(x||y){aim.x=cl(aim.x-x*dt*1.2,-.9,.9);aim.z=cl(aim.z-y*dt*5,1.5,9.8);tipSay(aimTip(),aimWeak())}else if(m==="tap"&&!padUsed){aim.x=Math.sin(clock*2.7)*.42;aim.z=5.6+Math.sin(clock*1.6)*3.7;tipSay(aimTip(),aimWeak())}}
- const a=bt&&(m==="stick"||padUsed&&padOn)&&/idle|run|fly/.test(ph)&&!pressed?aimDir():null;arrow.visible=a!==null&&Math.abs(a)<=135;if(arrow.visible)arrow.rotation.y=cl(a,-112,112)*Math.PI/180;
- const show_=bt&&!M.gd&&/idle|run/.test(ph)&&(store.seen?.[m]||0)<4&&$("cap").hidden;if($("ctip").hidden===show_){$("ctip").hidden=!show_;$("ctip").textContent=HINT[m]}};
-const seenOne=()=>{const m=mode_();store.seen={...store.seen,[m]:(store.seen?.[m]||0)+1}};
+ if(!bt&&ph==="aim"){const[x,y]=Math.hypot(...padV)>.3?padV:stickV;if(x||y){aim.x=cl(aim.x-x*LH*dt*1.2,-.9,.9);aim.z=cl(aim.z-y*dt*5,1.5,9.8);tipSay(aimTip(),aimWeak())}else if(m==="tap"&&!padUsed){aim.x=Math.sin(clock*2.7)*.42;aim.z=5.6+Math.sin(clock*1.6)*3.7;tipSay(aimTip(),aimWeak())}}
+ const a=bt&&(m==="stick"||padUsed&&padOn)&&/idle|run|fly/.test(ph)&&!pressed?aimDir():null;arrow.visible=a!==null&&Math.abs(a)<=135;if(arrow.visible)arrow.rotation.y=cl(a,-112,112)*LH*Math.PI/180;
+ const lh=LH<0&&(store.seen?.lh||0)<5,show_=bt&&!M.gd&&/idle|run/.test(ph)&&(lh||(store.seen?.[m]||0)<4)&&$("cap").hidden,tx=lh?"Left-hander: the off side is on the left":HINT[m];if($("ctip").hidden===show_||show_&&$("ctip").textContent!==tx){$("ctip").hidden=!show_;$("ctip").textContent=tx}};
+const seenOne=()=>{const m=mode_();store.seen={...store.seen,[m]:(store.seen?.[m]||0)+1};if(LH<0)store.seen.lh=(store.seen.lh||0)+1};
 /* the length you are aiming at. How to aim is only spelled out for the first few balls */
 const aimLen=()=>aim.z<2.4?"yorker":aim.z<5?"full":aim.z<7.7?"good":"short",aimWeak=()=>{const b=M&&bx()[M.I.a];return!!b&&b.bat>=35&&traits(b).bad===aimLen()},tipSay=(t,w)=>{const e=$("tip");if(e.textContent!==t)e.textContent=t;e.classList.toggle("ws",!!w)};
 const aimTip=()=>{const l={yorker:"Toe-crusher",full:"Full",good:"Good length",short:"Short"}[aimLen()];if((store.seen?.aim||0)>3)return l;return l+({swipe:". Drag to aim, flick up to bowl",tap:". Tap to bowl there",stick:". Aim with the stick or drag"}[mode_()]||". Drag to move the ring")};

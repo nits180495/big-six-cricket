@@ -13,7 +13,7 @@ const cdFor=o=>{if(o.mode==="nets")return{...CD0};const q=o.mode==="quick",r=q||
 const CDN={turn:1,sw:1,hc:1,D:1,rd:0,win:1},cdMod=spin=>{const c=M&&M.cd;if(!c||M.mode==="nets")return CDN;const m={...CDN},p=c.p,w=c.w;
  if(p===1){m.turn=.65;m.win=1.07}if(p===2){m.rd=spin?0:.17;m.turn=spin?.7:1.2;m.win=spin?1.03:.94}if(p===3){m.turn=spin?1.4:1.1;m.hc=.92;m.win=spin?.93:1.03}if(p===4){m.hc=1.14;m.D=.96;m.win=.98}if(p===5){m.hc=.88;m.D=1.05;m.rd=.05}
  if(w===1){m.sw=1.35;if(!spin)m.win*=.98}if(w===3){m.sw=1.6;if(!spin)m.win*=.96}if(w===2){m.turn*=spin?.7:1;m.win*=.98}return m};
-const cdWet=()=>M&&M.cd&&M.mode!=="nets"&&M.cd.w===2,cdWind=()=>{const c=M&&M.cd;return c&&c.f?[Math.sin(c.a)*c.f,Math.cos(c.a)*c.f]:[0,0]};
+const cdWet=()=>M&&M.cd&&M.mode!=="nets"&&M.cd.w===2,cdWind=()=>{const c=M&&M.cd;return c&&c.f?[Math.sin(c.a)*c.f*LH,Math.cos(c.a)*c.f]:[0,0]};
 /* the arrow points the way the ball will drift on screen, which flips when you look from the bowler's end */
 const cdArrow=()=>{const c=M.cd;if(!c.f)return"";const d=c.a*180/Math.PI+(mineBats()?0:180);return` <i class="wnd" style="transform:rotate(${d.toFixed(0)}deg)" aria-hidden="true"><svg viewBox="0 0 16 16" width="15" height="15"><path d="M8 1l5 6H9.6v8H6.4V7H3z" fill="currentColor"/></svg></i>`};
 const cdLine=()=>`${WTH[M.cd.w][0]}${cdArrow()}, ${PIT[M.cd.p][0].toLowerCase()} pitch`,

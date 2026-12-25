@@ -181,7 +181,7 @@ select,#career input,#plb input{border-radius:10px;min-height:48px;padding:0 14p
 #board .ln{display:flex;flex-wrap:wrap;gap:0 9px;align-items:center}#board .ln>:empty,#cdl:empty{display:none}
 #need{color:var(--sun);font-weight:700}#rr,#cdl{color:#ffffffd0}.wnd{color:var(--sun)}
 #fh{background:var(--sun);color:var(--ink);border-radius:9px;padding:0 9px}
-#bat{display:flex;flex-wrap:wrap;gap:0 11px;color:#ffffffb8}#bat .st{color:#fff}#bat .st::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--sun);margin-right:5px;vertical-align:2px}
+#bat{display:flex;flex-wrap:wrap;gap:0 11px;color:#ffffffb8}#bat .st{color:#fff}#bat abbr{font-size:11px;font-weight:700;text-decoration:none;color:var(--sun);margin-left:4px}#bat .st::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--sun);margin-right:5px;vertical-align:2px}
 #who b{color:var(--sun);font-weight:700}#bowl{color:#ffffffd0}#who .pn{padding:0;margin:0;min-height:0;font-weight:inherit;text-decoration:none;color:inherit}
 #over{display:flex;gap:2px}#over i{font-style:normal;font-size:12px;font-weight:700;min-width:16px;height:16px;line-height:16px;text-align:center;border-radius:8px;background:#ffffff2e;padding:0 2px}#over .b4{background:#12939b}#over .b6{background:var(--sun);color:var(--ink)}#over .bW{background:var(--red)}
 .side,.side>div{display:flex;gap:8px}.side{flex-direction:column;align-items:flex-end}.side .ib{width:44px;height:44px;min-width:44px}
@@ -320,3 +320,5 @@ body #hud:not(.show) #cap,body #hud:not(.show) #rep,body #hud:not(.show) #lt,#lt
 #coach{background:#fff;color:var(--ink);border-radius:12px;padding:8px 12px 10px;max-width:min(330px,calc(100vw - 127px));font-size:16px;line-height:1.28;font-weight:600;pointer-events:auto}#coach p{margin:0}#coach .gdh{display:flex;align-items:center;gap:8px;margin-bottom:3px;font-size:14px}#coach .gdh b{color:var(--red)}#coach .gdh span{display:flex;gap:4px;flex:1}#coach .gdh i{width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 2px #1f0c1159}#coach .gdh i.on{background:#0b6e74;box-shadow:none}#coach button{background:#efe8e2;color:var(--ink);border-radius:9px;min-height:34px;padding:0 12px;font-size:15px;font-weight:700}.gdm{color:#0b6e74;font-weight:700}
 .gd #spb,.gd #board,.gd #cmt,.show #coach,.cine #coach{display:none!important}#gdgo{margin-bottom:12px}
 #dab .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* men or women, two equal buttons */
+.sexv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 14px}.sexv button{border-radius:9px;background:#f0ebe7}

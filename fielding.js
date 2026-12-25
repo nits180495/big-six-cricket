@@ -25,7 +25,7 @@ const kpTake=()=>{const k=kpPlan(),u=(T-k.t0)/k.tm,e=k.e,y=e[1];kpReady();if(u<=
 const planJob=(m,n,e,tE)=>{const g=m.g.position,k=m.g.scale.x,dx=e[0]-g.x,dz=e[2]-g.z,d=Math.hypot(dx,dz)||.01,ux=dx/d,uz=dz/d,t0=n===9?.08:n===10?.1:.24,av=Math.max(.12,tE-t0),up=(O.out||O.drop)&&e[1]>.3;
  const b=O.pts[Math.max(0,O.end-14)];let fx=b[0]-e[0],fz=b[2]-e[2],l=Math.hypot(fx,fz);if(l<.4){fx=-e[0];fz=9-e[2];l=Math.hypot(fx,fz)||1}fx/=l;fz/=l;
  const j={t0,sx:g.x,sz:g.z,style:e[1]>1?"high":"low",k,up},quick=av<.95||n===9,to=(x,z,ry)=>{j.tx=x;j.tz=z;j.ry=ry},ry=Math.atan2(fx,fz),lx=dx*fz-dz*fx;
- if(quick&&Math.abs(lx)>.85&&e[1]<1.15){const s=Math.sign(lx);j.style="side";j.s=s;to(e[0]-k*(s*1.36*fz+.25*fx),e[2]-k*(-s*1.36*fx+.25*fz),ry)}
+ if(quick&&Math.abs(lx)>.85&&e[1]<1.15){const s=Math.sign(lx);j.style="side";j.s=s*m.mx;to(e[0]-k*(s*1.36*fz+.25*fx),e[2]-k*(-s*1.36*fx+.25*fz),ry)}
  else if(!quick&&(d-.42)/av>(up?6.4:5.9)&&d>3&&e[1]<1.2){j.style="fwd";to(e[0]-ux*1.06*k,e[2]-uz*1.06*k,Math.atan2(ux,uz))}
  else if(up||quick||d<1.5)to(e[0]-fx*.36*k,e[2]-fz*.36*k,ry);
  else to(e[0]-ux*.43*k,e[2]-uz*.43*k,Math.atan2(ux,uz));

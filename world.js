@@ -33,6 +33,8 @@ add(new THREE.SphereGeometry(400,24,16),new THREE.MeshBasicMaterial({map:skyT,si
 const turf=tex(1024,1024,(g,w)=>{g.fillStyle="#4f9a34";g.fillRect(0,0,w,w);for(let i=0;i<16;i++){g.fillStyle=i%2?"#488f2f":"#59a53a";g.fillRect(0,i*64,w,64)}g.globalAlpha=.07;for(let i=0;i<16;i+=2){g.fillStyle="#fff";g.fillRect(i*64,0,64,w)}g.globalAlpha=.12;for(let i=0;i<9000;i++){g.fillStyle=i%2?"#1e5a12":"#d5f29a";g.fillRect(rnd(w),rnd(w),2,3)}});
 /* play happens in W, flipped so that +x (off side for a right-hander) is on the right from behind the stumps */
 const W=new THREE.Group();W.scale.x=-1;sc.add(W);
+/* 1 while a right-hander is on strike, -1 for a left-hander: W is then the mirror image, so +x is always the off side */
+let LH=1;
 const flat=(g,m,y,z=0)=>{const o=add(g,m,0,y,z);o.rotation.x=-Math.PI/2;o.receiveShadow=true;return o};
 const gnd=flat(new THREE.CircleGeometry(230,48),mat("#558f3a"),-.06);
 flat(new THREE.CircleGeometry(R+5,72),mat("#fff",{map:turf}),0,9);

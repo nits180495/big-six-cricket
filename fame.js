@@ -4,7 +4,7 @@ const FANK=[90,1200,18000,30000,40000],fansT=n=>n<1000?String(Math.round(n)):n<1
 const fameC=()=>{if(C.fans===undefined)C.fans=Math.round([200,6000,120000,700000,1500000][C.stage]*(1+C.rep/300));C.tr??=50;C.cf??=0;C.deals??=[];C.offr??=[];return C};
 /* what trust does: teammates play a little better, or worse, around you */
 const trustB=()=>Math.round((fameC().tr-50)/12.5),trustT=()=>{const b=trustB();return`${b>0?`Teammates play ${b} better`:b<0?`Teammates play ${-b} worse`:"No effect on teammates yet"}`};
-const addFans=(k,base=0)=>{const n=Math.round(C.fans*k+base);C.fans=Math.max(50,C.fans+n);return n},addTr=n=>{const o=C.tr;C.tr=cl(C.tr+n,0,100);return Math.round(C.tr-o)};
+const addFans=(k,base=0)=>{const n=Math.round(C.fans*(k>0?k/(1+C.fans/3e7):k)+base);/* past a few crore, growth slows down */C.fans=cl(C.fans+n,50,6e8);return n},addTr=n=>{const o=C.tr;C.tr=cl(C.tr+n,0,100);return Math.round(C.tr-o)};
 /* ---- sponsors ---- */
 const DPAY=[.08,.8,12,16,20];
 const dealGoal=()=>{const g=newGoals().filter(x=>x.t!=="sr");return Math.random()<.25?{t:"win"}:pick(g)},dgT=g=>g.t==="win"?"Win the match":goalT(g);

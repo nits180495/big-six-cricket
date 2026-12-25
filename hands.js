@@ -24,7 +24,7 @@ const fcShort=()=>{const R=O.rn,e=O.pts[O.end],p=R.done+R.u,th=throwAt();return[
 const fcSteal=end=>T+(O.rn.want+1-O.rn.done-O.rn.u)*O.rn.rt<=throwAt()+flyT(O.pts[O.end],end)*1.9-.1&&O.rn.want<3;
 
 /* ---- the moment itself ---- */
-const fcStart=(k,b)=>{const e=O.pts[O.end];O.fc={k,u:0,s:fcDur(k),b,l:e[0]>0?0:1};if(k==="t")O.fc.sh=fcShort();if(duBats())duSend({t:"fo",n:duN(),k,T:+T.toFixed(3),b:+b.toFixed(3)});tone(300,190,.16,.16,"sine");tone(300,190,.13,.16,"sine",.26)};
+const fcStart=(k,b)=>{const e=O.pts[O.end];O.fc={k,u:0,s:fcDur(k),b,l:e[0]*LH>0?0:1};if(k==="t")O.fc.sh=fcShort();if(duBats())duSend({t:"fo",n:duN(),k,T:+T.toFixed(3),b:+b.toFixed(3)});tone(300,190,.16,.16,"sine");tone(300,190,.13,.16,"sine",.26)};
 const fcOpen=()=>{if(O.fc&&!O.fc.done)return;
  if(duBowls()){const m=du.fo;if(!m||m.n!==duN()||T<m.T-.02)return;du.fo=null;if(m.k==="t"?O.rn:O.out){fcStart(m.k==="t"?"t":"c",+m.b)}return}
  const tE=O.end*.02,th=throwAt();
