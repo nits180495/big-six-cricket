@@ -322,3 +322,10 @@ body #hud:not(.show) #cap,body #hud:not(.show) #rep,body #hud:not(.show) #lt,#lt
 #dab .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
 /* men or women, two equal buttons */
 .sexv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 14px}.sexv button{border-radius:9px;background:#f0ebe7}
+.tst{color:#1b0a0e;margin:12px 0;border-radius:10px;overflow:hidden;background:#f0ebe7;text-align:left}.tst p,#cardb .tst p{color:inherit;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:9px 13px}.tst p+p{border-top:1px solid #ddd3cc}.tst span{min-width:0;font-weight:600}.tst small{margin-left:8px;font-weight:500;color:#5d5257}.tst b{font-size:19px;white-space:nowrap}
+.chk i.dsh{background:repeating-linear-gradient(90deg,currentColor 0 3px,#fff 3px 6px)!important}
+
+/* Hindi: letters with marks above and below need taller lines, and no slant that the phone would have to fake */
+.mtop{position:relative}.lng{position:absolute;right:0;top:calc(100% + 8px);min-height:44px;padding:4px 16px;border-radius:22px;background:#1b0a0ed9;color:#fff;font-size:15px;font-weight:700}@media(min-aspect-ratio:1/1){.logo{order:-2}.lng{order:-1;position:static}}
+html[lang=hi] :is(h1,h2,h3,b,em,.go,.play,button){letter-spacing:0}
+html[lang=hi] :is(h2,h3,.go,.play,.modes button b,.minis b,#hdr b,#hdr h2,#hdr span){line-height:1.35}

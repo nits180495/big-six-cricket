@@ -5,7 +5,7 @@ const endOf=e=>Math.hypot(e[0],e[2])<=Math.hypot(e[0],e[2]-18)?0:1,flyT=(e,end)=
 const rnInit=()=>{if(S.block||O.k>=9&&O.runs<4||O.out&&O.k>=9)return;if(manRun()){O.rn={done:0,u:0,dir:0,want:0,rt:2.25*runT(),from:.35,man:1};if(O.view!==3)O.view=0;return}
  if(O.fm&&(O.fm>1||O.out))return fcRuns();
  /* automatic: now and then they push for one run too many */
- if(O.runs>2||O.out||O.drop||D.nb||!live_())return;const rt=2.5*runT(),e=O.pts[O.end],late=.62+rt*(O.runs+1)-(throwAt()+flyT(e,endOf(e)));if(late>-.5&&late<1.1&&Math.random()<(late<.05?.12:batting()?.05:.08)){O.rn={done:0,u:0,dir:0,want:O.runs+1,rt,from:.62};O.view=0}};
+ if(O.runs>2||O.out||O.drop||D.nb||!live_())return;const rt=2.5*runT(),e=O.pts[O.end],late=.62+rt*(O.runs+1)-(throwAt()+flyT(e,endOf(e)));if(late>-.5&&late<1.1&&Math.random()<(late<.05?.12:batting()?.05:.08)*(M.tst?.4:1)){O.rn={done:0,u:0,dir:0,want:O.runs+1,rt,from:.62};O.view=0}};
 const runGo=()=>{const R=O?.rn;if(ph!=="play"||paused||!R?.man||R.dead)return;if(R.dir<0){R.dir=1;return}R.want=Math.min(3,Math.max(R.want,R.done+(R.dir?1:0))+1);tone(620,760,.06,.05)};
 const runBack=()=>{const R=O?.rn;if(ph!=="play"||paused||!R?.man||R.dead||R.dir<=0)return;if(R.want>R.done+1)R.want=R.done+1;else if(R.u<.55)R.dir=-1};
 const breakAt=end=>{(end?stumps2:stumps).forEach(o=>o.userData={v:V(rnd(-1.4,1.4),rnd(1.5,3.4),rnd(-2,2)),r:rnd(-9,9)});sfx.wkt()};
@@ -22,7 +22,7 @@ const runUi=()=>{const R=ph==="play"&&O?.rn?.man&&!O.rn.dead&&scr===null?O.rn:nu
 $("runs").addEventListener("pointerdown",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;e.preventDefault();b.dataset.r==="go"?runGo():runBack()});$("runs").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&e.detail===0)b.dataset.r==="go"?runGo():runBack()});
 
 /* ---- appeals and reviews ---- */
-const drsOn=()=>isDu()||store.drs!==0,canAp=()=>live_()&&!D.nb&&!M.I.free,rvLeft=f=>{const I=M.I;I.rv=I.rv||[M.overs>5?2:1,M.overs>5?2:1];return I.rv[f]};
+const drsOn=()=>isDu()||store.drs!==0,canAp=()=>live_()&&!D.nb&&!M.I.free,rvLeft=f=>{const I=M.I;I.rv=I.rv||(M.tst||M.overs>5?[2,2]:[1,1]);return I.rv[f]};
 /* leg before: where it pitched, where it hit the pad, and whether it was going on to hit. s is the ball at the stumps */
 const lbwOf=s=>{const x=Math.abs(s[0]),hitB=x<.17&&s[1]<.78,clean=x<=.11&&s[1]<=.66,leg=D.xb<-.17,q=where(D,D.D*1.02),wide=pressed&&q[0]>.2,call=hitB&&!clean&&!leg&&!wide,truth=hitB&&!leg&&!wide,wrong=drsOn()&&(call?Math.random()<.5:Math.random()<.15);
  return{k:"l",truth,call,given:drsOn()?wrong?!truth:truth:truth,rows:[["Pitching",leg?"Outside leg":D.xb>.17?"Outside off":"In line",!leg],["Impact",wide?"Outside off":"In line",!wide],["Wickets",!hitB?"Missing":call?"Umpire's call":"Hitting",hitB]]}};

@@ -1,5 +1,5 @@
 /* television: a card for whoever walks in or takes the ball, how a batter got out, and the score after each over. Loaded after play.js, used from game.js */
-const tvOn=()=>store.cuts===2&&store.intro!==0&&!!M&&!!M.overs&&M.mode!=="nets";
+const tvOn=()=>store.cuts===2&&store.intro!==0&&!!M&&(!!M.overs||!!M.tst)&&M.mode!=="nets";
 const careerOf=p=>p.id==="me"?careerSum():addSt(pastOf(p),Object.values(store.rec||{}).find(s=>s.n===p.n));
 const seasonOf=p=>{const st=M.mode==="league"?lSt():M.mode==="cup"&&K?fixS(K.st||{}):M.mode==="career"?fixS(C.sst||{}):{},s=Object.values(st).find(x=>x.n===p.n);return s&&s.m?s:null};
 const seasonW=()=>M.mode==="cup"?"This tournament":"This season";
@@ -11,10 +11,10 @@ const rankTag=r=>!r?"":r.none?`<span class="rk no">${r.none}</span>`:`<span clas
 const rankIn=(p,c)=>{const r=placeOf(p,c);return r?{...r,c}:{none:p?.id==="me"?"Not ranked yet":"Unranked"}};
 const batNums=s=>[["Matches",num(s.m)],["Runs",num(s.r)],["Average",per(s.r,s.o)],["Strike rate",per(s.r,s.b,0,100)],["Best",s.hs]];
 const bowlNums=s=>!s.bb?[["Matches",num(s.m)],["Wickets",0]]:[["Matches",num(s.m)],["Wickets",num(s.w)],["Average",per(s.rc,s.w)],["Economy",per(s.rc,s.bb,1,6)],["Best",s.bw?`${s.bw}/${s.br}`:"-"]];
-const needT=()=>{const I=M.I,left=M.overs*6-I.balls,need=M.target-I.runs;return M.target&&need>0&&left>0?`${M.T[M.side].name} need ${need} from ${plur(left,"ball")}`:""};
+const needT=()=>{if(M.tst)return esc(tStat());const I=M.I,left=M.overs*6-I.balls,need=M.target-I.runs;return M.target&&need>0&&left>0?`${M.T[M.side].name} need ${need} from ${plur(left,"ball")}`:""};
 const said=l=>l.filter(Boolean).map(x=>/[.!?]$/.test(x)?x:x+".").join(" ");
 const batCard=(i,nt)=>{const p=bx()[i],s=careerOf(p),q=M.I.bats[i],ss=seasonOf(p),t=traits(p),me=p.id==="me";return tvCard({k:nt&&me?nt[0]:q.b?"In the middle":"New batter",r:rankIn(p,"bat"),n:p.n,s:`${batH(p)<0?`Left-handed ${(ROLE[p.role]||"Batter").toLowerCase()}`:ROLE[p.role]||"Batter"}, ${esc(team_(p))}`,v:batNums(s),
- f:said([nt&&nt[1],q.b&&`Today: ${q.r} from ${plur(q.b,"ball")}`,...moodT(batF(i),!q.b&&M.inn[0]?.bw[i]?.b?" after bowling":""),ss?`${seasonW()}: ${plur(ss.r,"run")}, best ${ss.hs}`:me&&!s.m?"Playing a first match":"",me||p.bat<35?"":mineBats()?`Strong on ${LENN[t.good]}`:`Weak to ${LENN[t.bad]}`])})};
+ f:said([nt&&nt[1],q.b&&`Today: ${q.r} from ${plur(q.b,"ball")}`,...moodT(batF(i),!q.b&&foeInn()?.bw[i]?.b?" after bowling":""),ss?`${seasonW()}: ${plur(ss.r,"run")}, best ${ss.hs}`:me&&!s.m?"Playing a first match":"",me||p.bat<35?"":mineBats()?`Strong on ${LENN[t.good]}`:`Weak to ${LENN[t.bad]}`])})};
 const pairCard=(l,nt)=>tvCard({k:M.I.balls?"In the middle":M.target?"Starting the chase":"Opening batters",x:`<table><tr><th></th><th>Rank</th><th>Runs</th><th>Average</th><th>Strike rate</th></tr>${l.map(i=>{const p=bx()[i],s=careerOf(p);return`<tr><td>${esc(sn(p.n))}</td><td class="g">${placeOf(p,"bat")?.n||"-"}</td><td>${num(s.r)}</td><td>${per(s.r,s.o)}</td><td>${per(s.r,s.b,0,100)}</td></tr>`}).join("")}</table>`,f:said([nt&&nt[1],needT()||`${esc(M.T[M.side].name)}. ${plur(M.overs,"over")} to bat`])});
 const bowlCard=(back,nt)=>{const p=bowler(),I=M.I,f=I.bw[I.cur],s=careerOf(p),ss=seasonOf(p),t=traits(p),on=back&&f&&f.b;return tvCard({k:nt&&p.id==="me"?nt[0]:on?"Back to bowl":"New bowler",r:rankIn(p,"bowl"),n:p.n,s:`${armH(p)<0?kindT(p):cap(p.k)}, ${esc(M.T[1-M.side].name)}`,v:on?[["Overs",ovT(f.b)],["Runs",f.r],["Wickets",f.w],["Economy",per(f.r,f.b,1,6)],["Dot balls",f.d||0]]:bowlNums(s),
  f:said([nt&&nt[1],...moodT(bowF(),faced(I.cur)&&!on?` after batting for ${plur(faced(I.cur),"ball")}`:""),on&&s.bw?`Career: ${plur(s.w,"wicket")}, best ${s.bw}/${s.br}`:ss&&ss.bb?`${seasonW()}: ${plur(ss.w,"wicket")}`:p.id==="me"&&!s.m?"Playing a first match":"",p.id==="me"||!BALLS[p.k]?"":p.bowl<45?"Rarely bowls":`Favourite ball: ${BALLS[p.k][t.fav][0].toLowerCase()}`])})};
@@ -40,7 +40,7 @@ const overScene=()=>{const x0=-1,z0=16,a=.75,v=1.15,mates=[fld[3],fld[4]],side=[
  act(t){const x=x0+Math.sin(a)*t*v,z=z0+Math.cos(a)*t*v;bwl.mood=this.good?.7:-.5;bwl.at(x,z,a);bwl.loco({min:.9,look:.25*Math.sin(t*1.6),over:this.good?null:q=>{q.nod=[-.32,0,0]}});mates.forEach((f,i)=>{f.mood=this.good?.8:.1;f.turnTo(x,z,5);this.good?f.go("cl",CLAP(t+i*.4),9):f.go("st",alive(HANDSHIP,clock+i),8)})},
  cam(t){const u=t/3.2,x=x0+Math.sin(a)*t*v,z=z0+Math.cos(a)*t*v;return tvCam(x,z,a-.42+u*.3,4.3-u*.5,1.2,1.15,36)}}};
 /* before a ball: anyone we have not met yet? Returns true while the cameras are on them, and play goes on afterwards */
-const meet=h=>{const I=M.I,old=!I.iB,nt=M.hero&&!$("cap").hidden?[...$("cap").children].map(e=>e.textContent):null;if(old){I.iB=[I.a,I.z];I.iW=I.cur==null?[]:[I.cur]}
+const meet=h=>{const I=M.I,old=!I.iB,nt=M.hero&&!$("cap").hidden?[...$("cap").children].map(enTx):null;if(old){I.iB=[I.a,I.z];I.iW=I.cur==null?[]:[I.cur]}
  let nb=[I.a,I.z].filter(i=>!I.iB.includes(i));I.iB.push(...nb);const k=I.cur==null?null:(I.balls/6|0)+":"+I.cur,nk=k&&k!==I.iK&&!old,back=I.iW.includes(I.cur);if(k){I.iK=k;if(!back)I.iW.push(I.cur)}
  if(!tvOn())return false;const me=bx().findIndex(p=>p.id==="me");if(nb.includes(me))nb=[me];const l=[];if(nb.length)l.push(inScene(nb,nt));if(nk)l.push(ballScene(back,!nb.length&&nt));
  if(!l.length)return false;setUp();hud();cut(l,()=>ready(h));return true};

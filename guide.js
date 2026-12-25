@@ -22,4 +22,4 @@ const gdReady=()=>{const g=M.gd;if(!g)return false;const w=g.s>1?1:0;if(M.side!=
 const gdPlan=d=>{let b=null;for(let i=0;i<90&&!b;i++){const p={s:pick([-1,0,1]),e:rnd(-.075,.075),ground:false},s=stroke(p.s,p.e,d,1,false,fitPow());if(s.miss||s.edge||s.block)continue;const o=resolve(where(d,d.D),s,field,6,1);if(o.out&&o.k<9&&o.end*.02>1.1){b=p;b.S=s}}return b};
 $("coach").addEventListener("click",e=>{if(!e.target.closest("[data-gd]"))return;const g=M?.gd;if(!g)return;g.s=GDN;g.m="";if(/idle|aim/.test(ph))gdReady();else{store.gd=2;keep();idle();show("menu")}});
 $("learn").onclick=$("gdgo").onclick=guideGo;
-startUp();
+startUp();langGo();

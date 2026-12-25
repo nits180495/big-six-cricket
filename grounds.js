@@ -8,7 +8,7 @@ const cdRoll=(r,l)=>{let x=r()*l.reduce((a,b)=>a+b,0);for(let i=0;i<l.length;i++
 /* where and when a match is played. Fixtures always get the same conditions; quick matches use what you picked */
 const cdFor=o=>{if(o.mode==="nets")return{...CD0};const q=o.mode==="quick",r=q||o.mode==="slog"?Math.random:cdHash(o.mode==="league"?[L.season,L.round,L.me]:o.mode==="tour"?"tour"+o.i:o.key||o.label);
  const st=o.mode==="career"&&C?C.stage:9,c={s:st<1?pick_(r,[5,5,3,2]):st<2?pick_(r,[0,3,2,5]):r()*6|0,t:cdRoll(r,[35,20,25,20]),w:cdRoll(r,[46,18,10,10,16]),p:cdRoll(r,[25,16,15,16,14,14]),a:r()*6.28,f:0};
- if(o.mode==="slog"){c.p=0;c.w=c.w===1?1:0}if(q){const s=store.qc||[];["s","t","w","p"].forEach((k,i)=>{if(s[i]>=0&&s[i]!==null&&s[i]!=="")c[k]=+s[i]})}if(c.w===4)c.f=.65+r()*.55;return c},pick_=(r,l)=>l[r()*l.length|0];
+ if(o.mode==="slog"){c.p=0;c.w=c.w===1?1:0}if(q){const s=store.qc||[];["s","t","w","p"].forEach((k,i)=>{if(s[i]>=0&&s[i]!==null&&s[i]!=="")c[k]=+s[i]})}if(o.tst){/* Tests start in the morning, and nobody plays one in the rain */c.t=0;if(c.w===2)c.w=1}if(c.w===4)c.f=.65+r()*.55;return c},pick_=(r,l)=>l[r()*l.length|0];
 /* what the conditions do to the ball: turn, swing, bounce, time, random movement, and room for the batter */
 const CDN={turn:1,sw:1,hc:1,D:1,rd:0,win:1},cdMod=spin=>{const c=M&&M.cd;if(!c||M.mode==="nets")return CDN;const m={...CDN},p=c.p,w=c.w;
  if(p===1){m.turn=.65;m.win=1.07}if(p===2){m.rd=spin?0:.17;m.turn=spin?.7:1.2;m.win=spin?1.03:.94}if(p===3){m.turn=spin?1.4:1.1;m.hc=.92;m.win=spin?.93:1.03}if(p===4){m.hc=1.14;m.D=.96;m.win=.98}if(p===5){m.hc=.88;m.D=1.05;m.rd=.05}

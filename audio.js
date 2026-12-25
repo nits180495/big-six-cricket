@@ -49,15 +49,15 @@ const callBall=()=>{const b=lastB,said=D&&D.cm,I=M.I,two_=k=>Math.random()<k;if(
  if(M.mode==="nets")return;if(b.mile){jingle("fifty");com(comLine(b.mile===100?"hundred":"fifty"),2,1)}
  /* a quick word from the other commentator */
  else if(b.out&&!b.runs)com(comLine("duck",cmtr2()),1,1);else if(b.out&&b.out!=="run out"&&two_(.5))com(comLine("cwkt",cmtr2()),0,1);else if(b.r===6&&two_(.4))com(comLine("csix",cmtr2()),0,1);else if(b.r===4&&S&&!S.edge&&two_(.3))com(comLine("cfour",cmtr2()),0,1);else if(O&&O.drop&&two_(.6))com(comLine("cdrop",cmtr2()),0,1);
- if(M.over_)return;const need=M.target-I.runs,left=M.overs*6-I.balls,close_=two()&&M.target&&need>0&&need<=6&&nearI!==I;
- if(!b.extra&&I.balls%6===0&&I.balls&&M.overs){const o=I.ov[I.balls/6-1]||0;jingle("over");com(comLine(left===6?"last":o>=12?"eovg":o<=3?"eovb":!M.target||two_(.35)?"eov":need/left<1?"easy":need/left>2?"hard":"eov"),left===6?1:0,1)}
+ if(M.over_)return;const need=M.target-I.runs,left=bLeft(),close_=two()&&M.target&&need>0&&need<=6&&nearI!==I;
+ if(!b.extra&&I.balls%6===0&&I.balls&&(M.overs||M.tst)){const o=I.ov[I.balls/6-1]||0;jingle("over");com(comLine(left===6?"last":o>=12?"eovg":o<=3?"eovb":!M.target||two_(.35)?"eov":need/left<1?"easy":need/left>2?"hard":"eov"),left===6?1:0,1)}
  else if(close_){nearI=I;com(comLine("near"),1,1)}};
 /* watches the match each frame and makes the right noise; the rules never need to know */
 let wasPh="",wasB=null,wasM=null,wasI=null,wasScr="",stepT=0,ambT=0;
 const audFrame=dt=>{if(ac&&!au&&store.snd)try{auInit()}catch(e){au=null}
  if(comT>0&&(comT-=dt)<=0){$("cmt").classList.remove("on")}if(talk&&performance.now()>talkEnd)talk=0;if(comQ.length&&!talk&&comT<=.4&&!paused){const q=comQ.shift();/* too late to be worth saying, or the next ball is on its way */if(clock-q[2]<7&&(q[1]||!/fly|play/.test(ph)))com(q[0],q[1])}
- if(scr==="end"&&wasScr!=="end"){comQ=[];const t=$("etitle").textContent,k=/tied/.test(t)?"tie":/won/.test(t)?"win":/lost/.test(t)?"lose":"";if(k){jingle(k==="tie"?"over":k);com(comLine(k),k==="lose"?0:2)}}if(scr==="paused"&&wasScr!==scr)hush();if(scr==="menu"&&wasScr==="end")hush();wasScr=scr;
- if(M){if(!paused&&M.I!==wasI&&ph!=="off"){if(M.mode!=="nets"&&M.I.balls===0)com(comLine(M.target&&M.mode!=="slog"?"chase":"start"),1);wasI=M.I;wasB=lastB}
+ if(scr==="end"&&wasScr!=="end"){comQ=[];const t=enTx($("etitle")),k=/tied|drawn/.test(t)?"tie":/won/.test(t)?"win":/lost/.test(t)?"lose":"";if(k){jingle(k==="tie"?"over":k);com(comLine(k),k==="lose"?0:2)}}if(scr==="paused"&&wasScr!==scr)hush();if(scr==="menu"&&wasScr==="end")hush();wasScr=scr;
+ if(M){if(!paused&&M.I!==wasI&&ph!=="off"){if(M.mode!=="nets"&&M.I.balls===0&&!(M.tst&&M.inn.length&&!M.target))com(comLine(M.target&&M.mode!=="slog"?"chase":"start"),1);wasI=M.I;wasB=lastB}
   if(!paused&&ph==="play"&&O&&O.snd&&!D.cm&&D){D.cm=1;com(comLine(O.out?outLine():hitLine(O.runs)),2);if(D.nb)D.cm=0,comT=.5}
   if(lastB!==wasB){wasB=lastB;if(D&&lastB.n)callBall()}
   if(!paused&&ph==="run"){const v=isSpin(bowler().k)?.3:.17;if((stepT+=dt)>v){stepT=0;sfx.step(isSpin(bowler().k)?.5:1)}}

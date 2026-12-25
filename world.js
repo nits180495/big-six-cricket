@@ -8,6 +8,7 @@ const FIELDS=[[["slip",3.5,-14],["point",27,4],["cover",24,18],["mid-off",10,30]
 [["short third",13,-19],["deep point",55,-2],["cover",25,16],["long-off",17,53],["mid-on",-10,27],["cow corner",-36,43],["deep square leg",-56,-3],["sweeper",45,33],["short fine leg",-14,-18]]];
 
 /* storage */
+let WHT=0;/* 1 while a Test match is on: everyone in white */
 let store={stars:[],best:0,snd:1,me:0,save:null,L:null,C:null,cuts:2,view:0};
 try{Object.assign(store,JSON.parse(localStorage.getItem("matchstick")||"{}"))}catch(e){}
 const keep=()=>{try{localStorage.setItem("matchstick",JSON.stringify(store))}catch(e){}};

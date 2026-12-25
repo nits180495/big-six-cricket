@@ -16,7 +16,7 @@ const fcOn=()=>!!O&&!!O.fc&&!O.fc.done&&ph==="play"&&!mineBats()&&!paused&&scr==
 /* ---- running while someone may throw ---- */
 /* one of the two batters is a little quicker, so the ends are not the same */
 const lead_=w=>Math.min(1,w+.1*Math.min(1,w*6)),fastU=(u,n)=>{const l=Math.min(Math.max(0,u|0),n-1);return l+lead_(cl(u-l))};
-const fcRuns=()=>{let n=O.out?O.dr:O.runs;if(O.k>8||!live_())return;const rt=2.5*runT(),e=O.pts[O.end],in_=throwAt()+flyT(e,endOf(e))*.92;/* sensible batters often settle for one fewer when it is tight */if(n&&!D.nb&&.62+rt*n-in_>.15&&Math.random()<.7)n--;const late=.62+rt*(n+1)-in_,more=O.fm>1&&!O.out&&n<3&&late>-.6&&late<.9&&Math.random()<(late<.45?.2:.07)?1:0;
+const fcRuns=()=>{let n=O.out?O.dr:O.runs;if(O.k>8||!live_())return;const rt=2.5*runT(),e=O.pts[O.end],in_=throwAt()+flyT(e,endOf(e))*.92;/* sensible batters often settle for one fewer when it is tight */if(n&&!D.nb&&.62+rt*n-in_>(M.tst?-.1:.15)&&Math.random()<(M.tst?.94:.7))n--;const late=.62+rt*(n+1)-in_,more=O.fm>1&&!O.out&&n<3&&late>-.6&&late<.9&&Math.random()<(late<.45?.2:.07)*(M.tst?.3:1)?1:0;
  if(n+more){O.rn={done:0,u:0,dir:0,want:n+more,rt,from:.62,sl:Math.random()<.62?0:1};if(more&&O.view!==3)O.view=0}};
 /* seconds by which each end would be short of home if a good throw went there; below 0 they are in */
 const fcShort=()=>{const R=O.rn,e=O.pts[O.end],p=R.done+R.u,th=throwAt();return[0,1].map(end=>{const at=th+flyT(e,end)*.92,g=Math.min(R.want,p+Math.max(0,at-Math.max(T,R.from))/R.rt),l=Math.min(R.want-1,Math.floor(g)),w=g-l,far=l%2===0?1:0,slow=(far===end)===(R.sl===0);

@@ -27,7 +27,7 @@ const bestXI=sq=>{const s=sq.map(i=>POOL[i]),x=[];let o=0;const take=(l,n)=>{for
 const xiBad=x=>{const p=x.map(i=>POOL[i]);return x.length!==11?`Pick 11 players. You have ${x.length}.`:!p.some(q=>q.role==="WK")?"Add a wicketkeeper.":p.filter(q=>q.bowl>=50).length<5?"Add another bowler. You need five.":p.filter(over).length>4?"Only four overseas players are allowed.":""};
 /* ball-by-ball simulation used for every match you don't play */
 const simBall=(b,w,ov)=>{const e=(b-w)/100,h=ov<=5?1.25:ov<=10?1.1:1,r=Math.random(),pw=.058*h*(1-e*.9),six=.052*h*(1+e*1.5),four=.115*h*(1+e);return r<pw?"W":r<pw+six?6:r<pw+six+four?4:r<pw+six+four+.4?1:r<pw+six+four+.47?2:0};
-const quota=ov=>Math.max(1,Math.ceil(ov/5));
+const quota=ov=>ov?Math.max(1,Math.ceil(ov/5)):1e6;
 const newInn=(side,xi)=>({side,runs:0,w:0,balls:0,x:0,bats:xi.map(p=>({n:p.n,id:p.id,r:0,b:0,f:0,s:0,o:"",c:0})),a:0,z:1,nx:2,over:[],ov:[],bw:{},cur:null,last:null,iB:[],iW:[]});
 const bowlFig=(I,i)=>I.bw[i]||(I.bw[i]={b:0,r:0,w:0});
 const chooseB=(I,xi,ov)=>{/* a worn-out bowler is worth less */const v=i=>xi[i].bowl-22*drain(I.bt?.[i]),q=ov?quota(ov)*6:1e9,c=xi.map((p,i)=>i).filter(i=>i!==I.last&&(I.bw[i]?.b||0)<q).sort((a,b)=>v(b)-v(a));return c[Math.min(c.length-1,Math.random()*Math.min(3,Math.max(1,c.length-3))|0)]};
@@ -41,7 +41,7 @@ const score=(I,r,out,extra,maxW,ct,ro,how)=>{work(I,r,out,extra,ro,how);const b=
  if(out){I.w++;if(out!=="run out")f.w++;const v=ro&&!ro.st?I.bats[I.z]:b;v.o=out;v.by=I.cur;if(/caught|run/.test(out))v.ct=ct??(I.cur+1+(Math.random()*10|0))%11;(I.fw=I.fw||[]).push([I.runs,I.balls,v.n]);if(I.w<maxW&&I.nx<I.bats.length){const n=I.nx++;if(ro){const s=ro.st?I.z:I.a;[I.a,I.z]=ro.end?[s,n]:[n,s]}else I.a=n}ch=true}else if(r%2){[I.a,I.z]=[I.z,I.a];ch=true}
  if(!extra&&I.balls%6===0){if(!I.ov[o])f.m=(f.m||0)+1;[I.a,I.z]=[I.z,I.a];I.last=I.cur;I.cur=null;ch=true}return ch};
 /* who won: 1 the side that batted first, 2 the side that batted second, 0 nobody. so = that side won the super over */
-const wonBy=(i1,i2)=>i1.so?1:i2.so?2:i2.runs>i1.runs?2:i1.runs>i2.runs?1:0;
+const wonBy=(i1,i2)=>i1.dr||i2.dr?0:i1.so?1:i2.so?2:i2.runs>i1.runs?2:i1.runs>i2.runs?1:0;
 const innDone=(I,ov,target,maxW=10)=>I.w>=maxW||ov&&I.balls>=ov*6||target&&I.runs>=target;
 const simInn=(I,bx,wx,ov,target,mw=10)=>{while(!innDone(I,ov,target,mw)){if(I.cur==null)I.cur=chooseB(I,wx,ov);const x=simBall(bx[I.a].bat,wx[I.cur].bowl,ov);score(I,x==="W"?0:x,x==="W"?pick(["bowled","caught","caught","lbw","run out"]):"",0,mw)}return I};
 const teamOf=(i)=>{const c=CLUBS[i],t=L.t[i];return{name:c[0],short:c[1],color:c[2],accent:c[3],club:i,star:t.star,xi:t.xi.map(k=>POOL[k])}};

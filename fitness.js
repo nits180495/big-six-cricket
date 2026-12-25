@@ -6,7 +6,7 @@ const TIRE={fast:.028,swing:.024,medium:.02,"off spin":.014,"leg spin":.014};
 /* the skill: 50 to 96. Better stamina means tiring more slowly */
 const staR=p=>p.id==="me"?skill("sta"):cl(56+hash(p.n+"lungs")%30+(p.role==="AR"?8:p.role==="BWL"?5:0),50,96),staM=(p,bw)=>(1+(75-staR(p))*.0125)*(bw&&p.id==="me"&&has("lung")?.7:1);
 /* short matches are played flat out, so they tire people faster ball for ball. Hot afternoons are harder work than cool nights */
-const legK=()=>(M.overs?cl(Math.sqrt(20/M.overs),1,2.2):.8)*(!M.cd?1:M.cd.t===2?.92:M.cd.t===0&&M.cd.w===0?1.12:1);
+const legK=()=>(M.tst?tLen().k:M.overs?cl(Math.sqrt(20/M.overs),1,2.2):.8)*(!M.cd?1:M.cd.t===2?.92:M.cd.t===0&&M.cd.w===0?1.12:1);
 /* the first bit of tiredness costs nothing. After that it goes from 0 to 1 */
 const drain=t=>cl(((t||0)-.12)/.65);
 const NOFIT={t:0,c:.5,d:0},fitI=(t,c)=>({t:t||0,c:c??.5,d:drain(t)});
@@ -19,7 +19,8 @@ const formMe=()=>{const l=C?(C.log||[]).slice(0,3):[];return(C?.cf||0)*.04+(l.le
 const form=(p,bowl)=>{if(isDu())return .5;if(p.id==="me")return cl(formMe()+(!bowl&&has("start")?.15:0),.3,.85);
  const s=M.overs&&/league|cup|career/.test(M.mode)?seasonOf(p):null;if(!s||bowl&&p.bowl<45||!bowl&&p.bat<45)return .5;const x=bowl?s.w/s.m/(.07*M.overs):s.r/s.m/(1.3*M.overs*p.bat/85);return cl(.5+(cl(x,.3,2)-1)*.14,.35,.68)};
 /* the start of an innings. Whoever batted has tired legs when it is time to bowl, and the bowlers have when they bat */
-const fresh=()=>{const I=M.I,p=M.inn[0],w=wx();if(M.mode==="nets")return;I.bats.forEach((q,i)=>{q.t=p?.bt?(p.bt[i]||0)*.75:0;q.c=form(bx()[i],0)});I.bt=w.map((_,i)=>p?(p.bats[i]?.t||0)*.75:0);I.bc=w.map(x=>form(x,1))};
+/* the last innings of the other side: in a Test there can be two */const foeInn=()=>M.tst?M.inn.filter(I=>I.tm!==M.side).at(-1):M.inn[0];
+const fresh=()=>{const I=M.I,p=foeInn(),w=wx();if(M.mode==="nets")return;I.bats.forEach((q,i)=>{q.t=p?.bt?(p.bt[i]||0)*.75:0;q.c=form(bx()[i],0)});I.bt=w.map((_,i)=>p?(p.bats[i]?.t||0)*.75:0);I.bc=w.map(x=>form(x,1))};
 /* what one ball takes out of everybody, and what it does for their confidence. Called with the result, before the ends change */
 const work=(I,r,out,extra,ro,how)=>{if(!M||I!==M.I||M.mode==="nets")return;const w=wx(),b=bx(),j=I.cur;if(!I.bt){I.bt=w.map(()=>0);I.bc=w.map(()=>.5);I.bats.forEach(q=>{q.t=q.t||0;q.c=q.c||.5})}
  const k=legK(),A=I.bats[I.a],Z=I.bats[I.z],ran=extra==="wd"?0:extra==="nb"?r-1:r,bd=ran===4||ran===6,legs=bd?0:ran,tired=(q,p,x)=>{q.t=cl(q.t+x*k*staM(p),0,.85)},/* the nearer to either end, the less it moves */go=(c,x)=>cl(c+x*2*(x>0?1-c:c),.05,1),/* temperament: a bad ball knocks a calm player less */sure=(q,x)=>{q.c=go(q.c,x<0&&q.id==="me"?x*cl(1-(skill("tem")-56)*.014,.45,1.15):x)},ball=x=>{I.bc[j]=go(I.bc[j],x)};
@@ -42,8 +43,8 @@ const pc=x=>Math.round(x*100),fitC=(x,k)=>k?x<.35?"r":x<.6?"y":"g":x<.3?"r":x<.6
 const fitBar=(n,x,k)=>`<span>${n}<i class="${fitC(x,k)}" role="img" aria-label="${pc(x)} percent"><b style="width:${pc(x)}%"></b></i></span>`;
 const fitRow=f=>M.mode==="nets"||!M.I.bt?"":fitBar("Energy",1-f.t,1)+fitBar("Confidence",f.c,0),tiredTag=f=>f.d>.45?` <em class="tg">${f.d>.8?"Worn out":"Tired"}</em>`:"";
 /* balls this bowler faced when their side batted */
-const faced=i=>M.inn[0]?.bats[i]?.b||0;
+const faced=i=>foeInn()?.bats[i]?.b||0;
 const moodT=(f,why)=>[f.d>.8?`Worn out${why}`:f.d>.45?`Tired${why}`:f.d>.2?`Getting tired${why}`:"",f.c>=.75?"Full of confidence":f.c<=.3?"Low on confidence":""];
 /* the panel on a player's page during a match */
-const nowV=p=>{if(!M||ph==="off"||M.mode==="nets"||!M.I.bt)return"";let i=bx().findIndex(q=>q.n===p.n),b=1;if(i<0){i=wx().findIndex(q=>q.n===p.n);b=0}if(i<0||b&&M.I.bats[i]?.o)return"";const f=b?batF(i):bowF(i),was=!b&&faced(i)&&f.t>.1?" after batting":b&&(M.inn[0]?.bw[i]?.b)&&f.t>.1?" after bowling":"",m=moodT(f,was).filter(Boolean);
+const nowV=p=>{if(!M||ph==="off"||M.mode==="nets"||!M.I.bt)return"";let i=bx().findIndex(q=>q.n===p.n),b=1;if(i<0){i=wx().findIndex(q=>q.n===p.n);b=0}if(i<0||b&&M.I.bats[i]?.o)return"";const f=b?batF(i):bowF(i),was=!b&&faced(i)&&f.t>.1?" after batting":b&&(foeInn()?.bw[i]?.b)&&f.t>.1?" after bowling":"",m=moodT(f,was).filter(Boolean);
  return`<div class="panel now_"><h3>Right now</h3>${bar("Energy",pc(1-f.t))}${bar("Confidence",pc(f.c))}<p class="sub">${m.length?m.join(". "):"Fresh and settled"}.${f.d>.2?b?" Shots have less power and are harder to time.":" The ball comes out slower and is harder to control.":""}</p></div>`};
