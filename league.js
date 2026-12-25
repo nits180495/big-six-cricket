@@ -40,8 +40,10 @@ const score=(I,r,out,extra,maxW,ct,ro,how)=>{work(I,r,out,extra,ro,how);const b=
  I.balls++;b.b++;f.b++;b.r+=r;if(r===4&&!ro)b.f++;if(r===6)b.s++;I.over.push(out?"W":r);if(!r)f.d=(f.d||0)+1}
  if(out){I.w++;if(out!=="run out")f.w++;const v=ro&&!ro.st?I.bats[I.z]:b;v.o=out;v.by=I.cur;if(/caught|run/.test(out))v.ct=ct??(I.cur+1+(Math.random()*10|0))%11;(I.fw=I.fw||[]).push([I.runs,I.balls,v.n]);if(I.w<maxW&&I.nx<I.bats.length){const n=I.nx++;if(ro){const s=ro.st?I.z:I.a;[I.a,I.z]=ro.end?[s,n]:[n,s]}else I.a=n}ch=true}else if(r%2){[I.a,I.z]=[I.z,I.a];ch=true}
  if(!extra&&I.balls%6===0){if(!I.ov[o])f.m=(f.m||0)+1;[I.a,I.z]=[I.z,I.a];I.last=I.cur;I.cur=null;ch=true}return ch};
+/* who won: 1 the side that batted first, 2 the side that batted second, 0 nobody. so = that side won the super over */
+const wonBy=(i1,i2)=>i1.so?1:i2.so?2:i2.runs>i1.runs?2:i1.runs>i2.runs?1:0;
 const innDone=(I,ov,target,maxW=10)=>I.w>=maxW||ov&&I.balls>=ov*6||target&&I.runs>=target;
-const simInn=(I,bx,wx,ov,target)=>{while(!innDone(I,ov,target)){if(I.cur==null)I.cur=chooseB(I,wx,ov);const x=simBall(bx[I.a].bat,wx[I.cur].bowl,ov);score(I,x==="W"?0:x,x==="W"?pick(["bowled","caught","caught","lbw","run out"]):"",0,10)}return I};
+const simInn=(I,bx,wx,ov,target,mw=10)=>{while(!innDone(I,ov,target,mw)){if(I.cur==null)I.cur=chooseB(I,wx,ov);const x=simBall(bx[I.a].bat,wx[I.cur].bowl,ov);score(I,x==="W"?0:x,x==="W"?pick(["bowled","caught","caught","lbw","run out"]):"",0,mw)}return I};
 const teamOf=(i)=>{const c=CLUBS[i],t=L.t[i];return{name:c[0],short:c[1],color:c[2],accent:c[3],club:i,star:t.star,xi:t.xi.map(k=>POOL[k])}};
 
 /* ---- season ---- */
@@ -53,7 +55,7 @@ const fillUp=()=>{const own=new Set(L.t.flatMap(t=>t.sq)),free=POOL.filter(p=>!o
  if(cnt(t,p=>p.role==="WK")<1&&!get(p=>p.role==="WK")){const u=L.t.find(q=>cnt(q,p=>p.role==="WK")>1);if(u){const w=u.sq.filter(i=>POOL[i].role==="WK").sort((a,b)=>rate(POOL[a])-rate(POOL[b]))[0];u.sq=u.sq.filter(i=>i!==w);t.sq.push(w);t.purse=Math.max(0,t.purse-.5)}}while(cnt(t,p=>p.bowl>=50)<5&&get(p=>p.bowl>=50));while(cnt(t,p=>!over(p))<8&&get(p=>!over(p)));while(t.sq.length<11&&get(()=>1));}};
 const order=()=>L.tb.map((x,i)=>({...x,i,nrr:(x.bf?x.rf/x.bf*6:0)-(x.ba?x.ra/x.ba*6:0)})).sort((a,b)=>b.pts-a.pts||b.nrr-a.nrr);
 const today=()=>{if(L.phase==="season")return L.fx[L.round].map(f=>({f,n:`League match ${L.round+1} of ${L.t.length-1}`}));const p=L.po,r=L.round-L.t.length+1;return r===0?[{f:p.q1,n:"Qualifier 1",k:"q1"},{f:p.el,n:"Eliminator",k:"el"}]:r===1?[{f:p.q2,n:"Qualifier 2",k:"q2"}]:r===2?[{f:p.fi,n:"Final",k:"fi"}]:[]};
-const bookRes=(g,i1,i2)=>{const a=i1.side,b=i2.side;let win=i2.runs>i1.runs?b:i1.runs>i2.runs?a:-1,tie=win<0;const po=L.phase!=="season",B=L.overs*6;
+const bookRes=(g,i1,i2)=>{const a=i1.side,b=i2.side;let win=[-1,a,b][wonBy(i1,i2)],tie=win<0;const po=L.phase!=="season",B=L.overs*6;
  const aw_=bookMatch(i1,i2,teamOf(a),teamOf(b),[[L.st,e=>e.id],allT()]);
  if(!po){for(const[x,I,J]of[[a,i1,i2],[b,i2,i1]]){const t=L.tb[x];t.p++;if(tie){t.d++;t.pts++}else if(win===x){t.w++;t.pts+=2}else t.l++;t.rf+=I.runs;t.bf+=I.w>=10?B:I.balls;t.ra+=J.runs;t.ba+=J.w>=10?B:J.balls}}
  else{if(tie)win=g.f[0];const lose=g.f[0]===win?g.f[1]:g.f[0],p=L.po;if(g.k==="q1"){p.fa=win;p.la=lose}if(g.k==="el")p.wb=win;if(g.k==="q2")p.fi=[p.fa,win];if(g.k==="fi")L.champ=win}

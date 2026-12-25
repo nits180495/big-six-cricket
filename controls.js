@@ -43,7 +43,7 @@ const padPoll=()=>{if(padBad||!navigator.getGamepads)return;let p;try{p=[...navi
  const b=p.buttons.map(x=>x.pressed),hit=i=>b[i]&&!padLast[i],dx=(b[15]?1:0)-(b[14]?1:0),dy=(b[12]?1:0)-(b[13]?1:0);padV=dx||dy?[dx,dy]:[p.axes[0]||0,-(p.axes[1]||0)];if(Math.hypot(...padV)<.3)padV=[0,0];if(b.some(Boolean)||padV[0]||padV[1])padUsed=1;
  if(scr!==null){const v=padV[1]>.5?-1:padV[1]<-.5?1:0,now=performance.now();let d=0;if(!v)padFocus=0;else if(now>padFocus){d=v;padFocus=now+230}padMenu(d,hit(0),hit(1)||scr==="paused"&&hit(9))}
  else if(M&&ph==="review"){if(hit(0))apChoose(true);else if(hit(1))apChoose(false)}else if(fcOn()){const k=hit(14)||hit(2)?"left":hit(15)||hit(1)?"right":hit(0)?"ok":"";if(k)fcKey(k)}else if(M&&ph==="play"&&O?.rn?.man){if(hit(0))runGo();else if(hit(1))runBack()}
- else if(ph==="show"){if(b.some((x,i)=>x&&!padLast[i]))skipScene()}
+ else if(ph==="show"){const i=b.findIndex((x,i)=>x&&!padLast[i]);if(i>=0)skipScene(scn?.tap&&$("lt").querySelector(".ans")?i<3?i:undefined:undefined)}
  else if(M){if(hit(9))pause();else if(hit(5)){store.view=((store.view||0)+1)%3;keep();camSnap=true}else if(hit(3)){if(!$("star").hidden)$("star").click()}
   else if(batting()){if(hit(0))mode_()==="tap"?hitAuto():hitStick(1);else if(hit(1))mode_()==="tap"?hitAuto():hitStick(0);else if(hit(2))swing(9);else if(hit(4))armNext()}
   else{if(hit(0))bowlGo();else if(hit(2)&&ph==="aim"){aim.ty=(aim.ty+1)%types().length;ui()}}}

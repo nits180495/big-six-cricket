@@ -15,7 +15,7 @@ const batF=(i=M.I.a)=>{const q=M.I.bats[i];return M.mode==="nets"||!q||!M.I.bt?N
 const mercy=()=>cl(.55+.11*M.lv,.5,1.15);
 
 /* how sure of themselves a player is before the first ball: how the last few matches went */
-const formMe=()=>{const l=C?(C.log||[]).slice(0,3):[];return l.length?cl(.5+(l.reduce((a,x)=>a+x.rt,0)/l.length-5.5)*.05,.3,.75):.5};
+const formMe=()=>{const l=C?(C.log||[]).slice(0,3):[];return(C?.cf||0)*.04+(l.length?cl(.5+(l.reduce((a,x)=>a+x.rt,0)/l.length-5.5)*.05,.3,.75):.5)};
 const form=(p,bowl)=>{if(isDu())return .5;if(p.id==="me")return cl(formMe()+(!bowl&&has("start")?.15:0),.3,.85);
  const s=M.overs&&/league|cup|career/.test(M.mode)?seasonOf(p):null;if(!s||bowl&&p.bowl<45||!bowl&&p.bat<45)return .5;const x=bowl?s.w/s.m/(.07*M.overs):s.r/s.m/(1.3*M.overs*p.bat/85);return cl(.5+(cl(x,.3,2)-1)*.14,.35,.68)};
 /* the start of an innings. Whoever batted has tired legs when it is time to bowl, and the bowlers have when they bat */

@@ -1,5 +1,5 @@
 /* the detailed scorecard, and the taps that open it and the field map during a match */
-const r2=x=>isFinite(x)?x.toFixed(2):"0.00",ovT=b=>`${b/6|0}.${b%6}`,plur=(n,w)=>`${n} ${w}${n===1?"":w.endsWith("h")?"es":"s"}`;
+const r2=x=>isFinite(x)?x.toFixed(2):"0.00",ovT=b=>`${b/6|0}.${b%6}`,plur=(n,w,m)=>`${n} ${n===1?w:m||w+(w.endsWith("h")?"es":"s")}`;
 const howOut=(q,w)=>{if(!q.o)return"not out";const b=q.by!=null?w.xi[q.by]?.n:"",c=q.ct!=null?w.xi[q.ct]?.n:"";if(!b)return q.o;
  return q.o==="bowled"?`b ${b}`:q.o==="lbw"?`lbw b ${b}`:q.o==="run out"?`run out${c?` (${c})`:""}`:q.ct===q.by?`c and b ${b}`:`c ${c||"fielder"}${q.o==="caught behind"?" (keeper)":""} b ${b}`};
 /* one innings in full: b is the batting team, w the bowling team */
