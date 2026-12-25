@@ -27,7 +27,7 @@ $("backup").addEventListener("click",async e=>{const k=e.target.closest("[data-b
  else if(k==="no"){bkNew=null;backupV()}
  else if(k==="yes"&&bkNew)bkPut(bkNew,1)
  else if(k==="undo"){try{const o=JSON.parse(localStorage.getItem("matchstick-old"));if(o)bkPut(o,0)}catch(x){}}});
-const goBackup=from=>{bkFrom=from;bkMsg=bkCode="";bkNew=null;show("backup")};$("mbak").onclick=()=>goBackup("menu");$("obak").onclick=()=>goBackup("controls");
+const goBackup=from=>{bkFrom=from;bkMsg=bkCode="";bkNew=null;show("backup")};$("obak").onclick=()=>goBackup("controls");
 $("ovib").onclick=()=>{store.vib=store.vib===0?1:0;keep();opt();buzz(30)};
 /* the buzz goes with the big sounds. Here, because audio.js has set the final sounds by now */
 for(const[k,p]of[["hit",q=>q>.75?26:14],["wkt",()=>[45,50,70]],["six",()=>[22,45,22,45,60]],["four",()=>[22,45,40]],["pad",()=>12]]){const f=sfx[k];sfx[k]=(...a)=>{f(...a);buzz(p(...a))}}

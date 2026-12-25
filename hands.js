@@ -2,7 +2,7 @@
    O.fm: 2 catch and throw, 1 catch only, 0 the game does it. O.fc is the moment on screen: {k: "c" catch or "t" throw, u: how far along the bar, s: seconds the bar takes, b: the match time it may not pass}
    In a two-player match the batter's phone says when a moment starts, and the bowler's phone answers with what happened. */
 const FCN=["automatic","you catch","you catch and throw"],FSW=.8,FEND=["Keeper's end","Bowler's end"];
-const fcMode=()=>!M||M.mode==="nets"?0:!mineBats()?cl(store.fld??2,0,2):isDu()&&du.set&&du.set.n===duN()?cl(du.set.fm|0,0,2):0;
+const fcMode=()=>!M||M.mode==="nets"?M?.gd?2:0:!mineBats()?cl(store.fld??2,0,2):isDu()&&du.set&&du.set.n===duN()?cl(du.set.fm|0,0,2):0;
 /* how good a player's hands are, 55 to 96 */
 const fieldR=(p,k)=>p.id==="me"?cl(skill(k==="t"?"thr":"agi"),50,96):cl(58+hash(p.n+"hands")%27+(p.role==="WK"?11:p.role==="AR"?4:0),55,96);
 const fcWho=()=>{const q=posts();return(O.k===9?q.k:O.k===10?q.b:q.rest[O.k])||q.b},fcSure=(p,k)=>.6+.1*cl((fieldR(p,k)-55)/40);

@@ -55,7 +55,7 @@ const HINT={btn:"Press a shot as the ball reaches you",swipe:"Swipe as the ball 
 const ctlFrame=dt=>{padPoll();if(paused||!M){arrow.visible=false;return}const m=mode_(),bt=batting();
  if(!bt&&ph==="aim"){const[x,y]=Math.hypot(...padV)>.3?padV:stickV;if(x||y){aim.x=cl(aim.x-x*dt*1.2,-.9,.9);aim.z=cl(aim.z-y*dt*5,1.5,9.8);tipSay(aimTip(),aimWeak())}else if(m==="tap"&&!padUsed){aim.x=Math.sin(clock*2.7)*.42;aim.z=5.6+Math.sin(clock*1.6)*3.7;tipSay(aimTip(),aimWeak())}}
  const a=bt&&(m==="stick"||padUsed&&padOn)&&/idle|run|fly/.test(ph)&&!pressed?aimDir():null;arrow.visible=a!==null&&Math.abs(a)<=135;if(arrow.visible)arrow.rotation.y=cl(a,-112,112)*Math.PI/180;
- const show_=bt&&/idle|run/.test(ph)&&(store.seen?.[m]||0)<4&&$("cap").hidden;if($("ctip").hidden===show_){$("ctip").hidden=!show_;$("ctip").textContent=HINT[m]}};
+ const show_=bt&&!M.gd&&/idle|run/.test(ph)&&(store.seen?.[m]||0)<4&&$("cap").hidden;if($("ctip").hidden===show_){$("ctip").hidden=!show_;$("ctip").textContent=HINT[m]}};
 const seenOne=()=>{const m=mode_();store.seen={...store.seen,[m]:(store.seen?.[m]||0)+1}};
 /* the length you are aiming at. How to aim is only spelled out for the first few balls */
 const aimLen=()=>aim.z<2.4?"yorker":aim.z<5?"full":aim.z<7.7?"good":"short",aimWeak=()=>{const b=M&&bx()[M.I.a];return!!b&&b.bat>=35&&traits(b).bad===aimLen()},tipSay=(t,w)=>{const e=$("tip");if(e.textContent!==t)e.textContent=t;e.classList.toggle("ws",!!w)};
