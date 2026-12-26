@@ -24,7 +24,7 @@ let lateT=0;const later=t=>{lateT=T;ph="done";T=0;holdT=t};
 let scN=0;let afterL=null;const goOn=()=>{if(afterL){const l=afterL;afterL=null;cut(l,goOn)}else if(M.over_)endInn();else{camSnap=true;ready(.5)}};
 const cut=(list,then)=>{scN=0;scenes=list;sceneEnd=then;ph="show";ui();nextScene()};
 const nextScene=()=>{showOff();skHide();scn=scenes.shift();scT=0;camSnap=true;$("cap").hidden=true;$("rep").hidden=true;$("lt").hidden=!scn?.lt;if(scn?.lt)$("lt").innerHTML=scn.lt();if(!scn){$("tip").hidden=true;const f=sceneEnd;sceneEnd=null;f();return}/* the big result words belong to the first shot only */if(++scN>1)$("call").classList.remove("on");trailM.visible=false;tailCut();tailK=1;all.forEach(f=>{f.gz=false;f.mood=.1});if(scn.init)scn.init();scn.act?.(0,0);if(scn.cap){$("cap").children[0].textContent=scn.cap[0];$("cap").children[1].textContent=scn.cap[1]||"";$("cap").hidden=false}$("rep").hidden=!scn.rep;if(!scn.tap){$("tip").hidden=false;$("tip").textContent="Tap to skip"}};
-const skipScene=k=>{if(ph==="show"&&!paused&&scT>.15){if(scn?.tap&&scn.tap(k))return;$("call").classList.remove("on");nextScene()}};
+const skipScene=k=>{if(ph==="show"&&!paused&&scT>.15){if(scn?.tap&&scn.tap(k))return;/* the shots of the opening go together */if(scn?.grp)while(scenes[0]?.grp===scn.grp)scenes.shift();$("call").classList.remove("on");nextScene()}};
 /* a ball that gets past the bat: leg before appeal, bowled, wide, an appeal for a nick, or nothing */
 const beatBat=s=>!(S&&S.on)&&canAp()&&D.len!=="short"&&Math.abs(s[0])<.3&&s[1]<.95&&Math.random()<.4?{h:"l",ap:lbwOf(s),hs:s}:S&&S.on||Math.abs(s[0])<.155&&s[1]<.76?{h:"b",hs:s}:Math.abs(s[0]-.05)>.92?{h:"wd",hs:s}:pressed&&canAp()&&drsOn()&&Math.abs(s[0])<.45&&Math.random()<.07?{h:"n",ap:nickOf(false),hs:s}:{h:"",hs:s};
 /* where the ball is once it has been hit: in flight, rolling, in a hand, being thrown in. Runs on after the runs are booked, until someone has it */
@@ -133,4 +133,4 @@ const frame=n=>{requestAnimationFrame(frame);if(gfSkip(n-lastF))return;const dt=
  confetti.forEach(o=>{if(!o.visible)return;const u=o.userData;u.t-=dt;u.v.y-=9*dt;u.v.multiplyScalar(1-dt*.8);o.position.addScaledVector(u.v,dt);o.rotation.x+=dt*6;o.rotation.y+=dt*4;if(u.t<0||o.position.y<0)o.visible=false});
  /* the landing marker belongs to aiming and the ball in the air, never to replays, cut scenes or menus */
  if(!/aim|fly/.test(ph))mark.visible=markP.visible=false;
- if(scr==="wear"&&mod)wearCam(dt);else if(!paused||ph==="off")camera(dt);tailDraw();if(!(hdrK&&(innerWidth<900||scr!=="career")))ren.render(sc,cam)};
+ if(scr==="wear"&&mod)wearCam(dt);else if(scr==="pre")preCam(dt);else if(!paused||ph==="off")camera(dt);tailDraw();if(!(hdrK&&(innerWidth<900||scr!=="career")))ren.render(sc,cam)};

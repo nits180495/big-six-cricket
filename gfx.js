@@ -7,7 +7,7 @@ const gfApply=()=>{const l=gfLv(),p=GFP[l];if(l===gfOn)return;gfOn=l;gfBusy=0;cr
  /* on low the shadows are redrawn for every other picture */ren.shadowMap.autoUpdate=l>0;ren.shadowMap.needsUpdate=true;
  const ty=l===2?THREE.PCFSoftShadowMap:THREE.PCFShadowMap;if(ren.shadowMap.type!==ty){ren.shadowMap.type=ty;sc.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>{m.needsUpdate=true})})}};
 /* true: leave this picture out. Behind a menu 30 a second is plenty for any phone */
-const gfSkip=gap=>gap<Math.max(GFP[gfOn<0?2:gfOn].gap,scr!==null&&scr!=="wear"&&scr!=="menu"?28:0)-1;
+const gfSkip=gap=>gap<Math.max(GFP[gfOn<0?2:gfOn].gap,scr!==null&&scr!=="wear"&&scr!=="pre"&&scr!=="menu"?28:0)-1;
 const gfFrame=dt=>{gfApply();if(!gfOn){gfOdd^=1;if(gfOdd)ren.shadowMap.needsUpdate=true;return}
  /* eight slow seconds in play, on automatic: one step down */if(!gfAuto()||paused||document.visibilityState!=="visible")return;gfBusy=dt>.034?gfBusy+dt:Math.max(0,gfBusy-dt*.6);if(gfBusy>8){store.gfa=gfOn-1;keep();gfApply()}};
 const gfSay=()=>gfAuto()?gfLv()===2?"automatic":`automatic, now ${GFN[gfLv()]}`:["low, saves battery","medium","high"][store.gfx];
