@@ -6,7 +6,7 @@ const TOD=["Day","Evening","Night","Day-night"],
 const CD0={s:0,t:0,w:0,p:0,a:0,f:0},CDM={...CD0,s:1,t:2},cdHash=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}};
 const cdRoll=(r,l)=>{let x=r()*l.reduce((a,b)=>a+b,0);for(let i=0;i<l.length;i++)if((x-=l[i])<0)return i;return 0};
 /* where and when a match is played. Fixtures always get the same conditions; quick matches use what you picked */
-const cdFor=o=>{if(o.mode==="nets")return{...CD0};const q=o.mode==="quick",r=q||o.mode==="slog"?Math.random:cdHash(o.mode==="league"?[L.season,L.round,L.me]:o.mode==="tour"?"tour"+o.i:o.key||o.label);
+const cdFor=o=>{if(o.mode==="nets")return{...CD0};const q=o.mode==="quick",r=q||o.mode==="slog"?Math.random:cdHash(o.mode==="league"?[L.season,o.rd??L.round,L.me]:o.mode==="tour"?"tour"+o.i:o.key||o.label);
  const st=o.mode==="career"&&C?C.stage:9,c={s:st<1?pick_(r,[5,5,3,2]):st<2?pick_(r,[0,3,2,5]):r()*6|0,t:cdRoll(r,[35,20,25,20]),w:cdRoll(r,[46,18,10,10,16]),p:cdRoll(r,[25,16,15,16,14,14]),a:r()*6.28,f:0};
  if(o.mode==="slog"){c.p=0;c.w=c.w===1?1:0}if(q){const s=store.qc||[];["s","t","w","p"].forEach((k,i)=>{if(s[i]>=0&&s[i]!==null&&s[i]!=="")c[k]=+s[i]})}if(o.tst){/* Tests start in the morning, and nobody plays one in the rain */c.t=0;if(c.w===2)c.w=1}if(c.w===4)c.f=.65+r()*.55;return c},pick_=(r,l)=>l[r()*l.length|0];
 /* what the conditions do to the ball: turn, swing, bounce, time, random movement, and room for the batter */
