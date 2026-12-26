@@ -2342,7 +2342,9 @@ Partner's balls: skipped=साथी की गेंदें: छोड़ी
 Partner's balls: you bat=साथी की गेंदें: आप खेलते हैं
 If you would like to bat for your partner too, choose it under Next match or in Settings=अगर आप साथी के लिए भी बल्लेबाज़ी करना चाहें, तो इसे "अगला मैच" में या सेटिंग में चुनें
 you bat=आप खेलते हैं
-skipped=छोड़ दी जाती हैं`;
+skipped=छोड़ दी जाती हैं
+Add them in Skills: each upgrade adds 1 to a skill, and the better the skill already is, the more points it takes=इन्हें स्किल में लगाएँ: हर अपग्रेड से स्किल 1 बढ़ती है, और स्किल जितनी अच्छी हो, उतने ज़्यादा पॉइंट लगते हैं
+The better a skill is, the more points it takes to improve=स्किल जितनी अच्छी हो, उसे बढ़ाने में उतने ज़्यादा पॉइंट लगते हैं`;
 let hiX=null,hiR=null,hiO=null;const hiC=new Map,hiN=new WeakMap,hiA=new WeakMap,HIAT=["aria-label","placeholder","label"];
 const hiOn=()=>store.lang==="hi";
 const hiMake=()=>{const num="(\\d[\\d,.]*\\d|\\d)";hiX=new Map;hiR=[];for(const l of HITX.split("\n")){const i=l.indexOf("=");if(i<1)continue;const k=l.slice(0,i),v=l.slice(i+1);
