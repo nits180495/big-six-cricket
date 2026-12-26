@@ -110,3 +110,30 @@ const tossScene=st=>{const o=M,Z=11,[ta,tb]=o.T,A=ledBy(ta,1,o),B=ledBy(tb,0,o),
   return w==="a"?tvCam(.45,Z,PI+.34,2.7-Math.min(1,u*.15)*.3,1.5,1.32,33):w==="b"?tvCam(-.45,Z,PI-.34,2.7-Math.min(1,u*.15)*.3,1.5,1.32,33):tvCam(pt?.98:.92,Z-.2,PI+.1,(pt?4.3:3.5)-Math.min(1,u*.12)*.3,1.5,1.27,34)}}};
 /* the back button of the phone */
 const preBack=()=>(prM.v==="team"?$("prf").querySelector("button"):$("prx")).click();
+
+/* ---- the rest of a chase when a career player has nothing left to do in it: over by over, instead of only the result ---- */
+const noPart=()=>{if(!M||M.mode!=="career"||M.tst||M.so||!M.hero||!M.target||skOn)return false;const I=M.I;if(innDone(I,M.overs,M.target,M.max))return false;if(mineBats())return!!I.bats.find(b=>b.id==="me")?.o;const p=wx().find(q=>q.id==="me");return!!p&&!/BWL|AR/.test(p.role)};
+let wTo=0;const watchI=now=>{const m=M,I=M.I,t=M.T[M.side],me=mineBats(),log=[],over=()=>innDone(I,M.overs,M.target,M.max);clearTimeout(wTo);
+ const one=()=>{const r=I.runs,w=I.w,o=I.balls/6|0;do{if(I.cur==null)I.cur=heroCur(I);const x=simBall(fitSim(bx()[I.a].bat,batF()),fitSim(wx()[I.cur].bowl,bowF()),M.overs);score(I,x==="W"?0:x,x==="W"?pick(["bowled","caught","caught","lbw"]):"",0,M.max)}while(I.balls%6&&!over());log.unshift([o+1,I.runs-r,I.w-w])},
+ fin=()=>{clearTimeout(wTo);if(M!==m)return;while(!over())one();M.over_=true;M.note="";endInn()},
+ draw=()=>{const n=M.target-I.runs,l=M.overs*6-I.balls;card(`<h2>${me?"The rest of the chase":"Your team bowls"}</h2><p>${me?"You are out, so your teammates take it from here.":"You don't bowl, so your teammates take it from here."}</p><div class="wtc"><span>${badge(t)}<b>${I.runs}/${I.w}</b></span><em>${I.balls/6|0}.${I.balls%6}</em></div><i class="wtb"><u style="width:${cl(I.runs/M.target*100,0,100)}%"></u></i><p aria-live="polite">${n>0?over()?`${esc(t.name)} are ${n} short.`:`${esc(t.name)} need ${n} from ${l} ball${l===1?"":"s"}.`:`${esc(t.name)} have done it.`}</p><button class="go main" data-k="end">See the result</button>${log.length?`<div class="panel">${log.map(([o,r,w])=>`<div class="wtl"><span>Over ${o}</span><span>${r} run${r===1?"":"s"}</span><span>${w?`${w} wicket${w>1?"s":""}`:""}</span></div>`).join("")}</div>`:""}`,{end:fin})},
+ step=()=>{if(M!==m||scr!=="card")return;one();store.save=M;keep();draw();wTo=setTimeout(over()?fin:step,over()?1900:cl(9000/(M.overs-(I.balls/6|0)),450,1100))};
+ if(now)return fin();ph="pick";draw();wTo=setTimeout(step,1100)};
+
+/* ---- deleting career players. Whoever is in the Hall of Fame stays there, unless everything goes ---- */
+let delQ="";const dropCar=c=>{const i=cars.indexOf(c);if(i>=0)cars.splice(i,1);if(store.save?.mode==="career"&&store.save.key===c.ms)store.save=null;if(C===c)C=null;store.cid=(C||cars[0])?.id||null},
+ dropAll=()=>{cars.length=0;C=null;store.cid=null;store.hof=[];if(store.save?.mode==="career")store.save=null};
+const delAsk=(h,t,k)=>`<div class="panel cdq" role="alert"><h3>${h}</h3><p class="sub">${t}</p><div class="row"><button class="go" data-c="keep">Keep</button><button class="go cdy" data-c="${k}">Delete</button></div></div>`;
+const binI=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const carRow=(c,open)=>delQ===c.id?delAsk(`Delete ${esc(c.name)}?`,"All matches, scores and upgrades of this player go. You can't get them back.","delyes:"+c.id):`<div class="cdl">${open}<button class="cdb" data-c="del:${c.id}" aria-label="Delete ${esc(c.name)}">${binI}</button></div>`;
+const delAllV=()=>!cars.length?"":delQ==="all"?delAsk("Delete all career data?",`This deletes every career player${store.hof?.length?" and the Hall of Fame":""}. Tournaments, seasons and settings stay. You can't get it back.`,"delyes:all"):`<button class="go" data-c="del:all">Delete all career data</button>`;
+const delTap=(c,v)=>{if(c==="del")delQ=v;else{if(c==="delyes"){if(v==="all")dropAll();else{const x=cars.find(q=>q.id===v);if(x)dropCar(x)}keep()}delQ=""}const y=$("career").scrollTop;career();$("career").scrollTop=cview==="make"?0:y;$("careerbx").querySelector(".cdq .go")?.focus({preventScroll:true})};
+/* a name for a player who starts without one: made from the made-up names of the country, and not one that is in the team already */
+const freeName=()=>{const l=(draft.wm?wTeam(200+ +draft.nat):nat(+draft.nat)).xi.map(p=>p.n),f=l.map(n=>n.split(" ")[0]),s=l.map(n=>n.split(" ").slice(1).join(" ")).filter(Boolean),used=n=>l.includes(n)||cars.some(c=>c.name===n);for(let i=0;i<60;i++){const n=`${pick(f)} ${pick(s)}`;if(n.length<=18&&!used(n))return n}return"Player "+(cars.length+1)},
+ nextName=n=>{for(let i=2;;i++){const x=`${n.slice(0,18-String(i).length-1).trim()} ${i}`;if(!cars.some(c=>c.name.toLowerCase()===x.toLowerCase()))return x}};
+/* the answer to Start career when the name is missing or taken. It is shown at the button, and the keyboard stays closed. Returns the name to use, or nothing */
+const newName=(c,b)=>{const e=$("cname"),d=$("cdup"),n=e.value.trim();$("cwarn").textContent="";
+ if(!n){draft.name=e.value=freeName();d.innerHTML="";$("cwarn").textContent=`You didn't type a name, so we picked ${draft.name}. Tap Start career to use it, or type your own.`;return}
+ draft.name=n;const x=cars.find(q=>q.name.toLowerCase()===n.toLowerCase());if(!x)return n;if(c==="mk2")return nextName(n);
+ if(c==="mkr"){if(b.dataset.s){dropCar(x);return n}b.dataset.s=1;b.innerHTML=`Tap again to delete the old ${esc(x.name)}<small>You can't get that career back</small>`;return}
+ d.innerHTML=`<div class="panel cdq" role="alert"><h3>You already have a player called ${esc(x.name)}</h3><button class="go main" data-c="mk2">Start as ${esc(nextName(n))}</button><button class="go" data-c="mkr">Delete the old one and start again</button></div>`;d.scrollIntoView({block:"nearest"})};
