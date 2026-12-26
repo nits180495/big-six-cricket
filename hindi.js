@@ -2323,7 +2323,26 @@ No.=नं.
 World batting=विश्व बल्लेबाज़ी
 World bowling=विश्व गेंदबाज़ी
 World all-rounder=विश्व ऑलराउंडर
-World all-rounders=विश्व ऑलराउंडर`;
+World all-rounders=विश्व ऑलराउंडर
+Strike changed=स्ट्राइक बदली
+{} is on strike={1} स्ट्राइक पर
+You are on strike=आप स्ट्राइक पर हैं
+Same batter again=फिर वही बल्लेबाज़
+{} keeps the strike=स्ट्राइक {1} के पास ही रही
+You keep the strike=स्ट्राइक आपके पास ही रही
+Your partner faced # ball(s): # run(s)=साथी ने # गेंदें खेलीं: # रन
+Your partner faced # ball(s): # run(s), # wicket(s)=साथी ने # गेंदें खेलीं: # रन, # विकेट
+Partner's balls=साथी की गेंदें
+Skip them=छोड़ दें
+Bat them myself=ख़ुद खेलें
+You bat both ends while your player is in=जब तक आपका खिलाड़ी क्रीज़ पर है, दोनों छोर से आप बल्लेबाज़ी करते हैं
+Only your own player's balls count for your career=करियर में सिर्फ़ आपके अपने खिलाड़ी की गेंदें गिनी जाती हैं
+When your partner is on strike, those balls are played for you=जब साथी स्ट्राइक पर हो, वे गेंदें अपने आप खेली जाती हैं
+Partner's balls: skipped=साथी की गेंदें: छोड़ी जाती हैं
+Partner's balls: you bat=साथी की गेंदें: आप खेलते हैं
+If you would like to bat for your partner too, choose it under Next match or in Settings=अगर आप साथी के लिए भी बल्लेबाज़ी करना चाहें, तो इसे "अगला मैच" में या सेटिंग में चुनें
+you bat=आप खेलते हैं
+skipped=छोड़ दी जाती हैं`;
 let hiX=null,hiR=null,hiO=null;const hiC=new Map,hiN=new WeakMap,hiA=new WeakMap,HIAT=["aria-label","placeholder","label"];
 const hiOn=()=>store.lang==="hi";
 const hiMake=()=>{const num="(\\d[\\d,.]*\\d|\\d)";hiX=new Map;hiR=[];for(const l of HITX.split("\n")){const i=l.indexOf("=");if(i<1)continue;const k=l.slice(0,i),v=l.slice(i+1);

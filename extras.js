@@ -42,3 +42,12 @@ const hlPlay=()=>{if(!HL.length||!M)return;const l=[...HL].sort((a,b)=>a.n-b.n);
 /* the extra buttons on the last page */
 const endMore=()=>{const h=$("emore");h.innerHTML=`${HL.length?`<button class="go" data-em="hl">Highlights</button>`:""}<button class="go" data-em="ch">Charts</button><button class="go" data-em="sh">Share</button>`;h.hidden=isDu()||M.mode==="nets"};
 $("emore").addEventListener("click",e=>{const k=e.target.closest("[data-em]")?.dataset.em;if(k==="hl")hlPlay();if(k==="ch"){openScore("end");scI=-1;scoreV()}if(k==="sh")shareGo()});
+
+/* ---- who is on strike ---- */
+/* noted when a ball goes in the book, and shown when the next one is ready. Words on this screen only: nothing in the match changes */
+let skNote=null,skT=0;
+const skMark=(I,was,nx,end)=>{const q=I.bats[I.a],r=I.over.at(-1);skNote=null;if(M.mode==="nets"||M.over_||!q||I.a>=nx)return;const you=q.id==="me"&&mineBats();
+ if(I.a!==was)skNote=["Strike changed",you?"You are on strike":`${q.n} is on strike`];
+ /* an odd run off the last ball: the ends change twice, so the same batter faces again */
+ else if(end&&r%2)skNote=["Same batter again",you?"You keep the strike":`${q.n} keeps the strike`];if(skNote)skNote.I=I};
+const skHide=()=>{clearTimeout(skT);$("skn").hidden=true},skShow=()=>{skHide();if(skNote?.I!==M.I)return;const el=$("skn");[el.children[0].textContent,el.children[1].textContent]=skNote;skNote=null;el.hidden=false;document.querySelector("#bat .st")?.classList.add("fl");skT=setTimeout(skHide,2100)};
