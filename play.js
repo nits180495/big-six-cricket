@@ -64,7 +64,7 @@ const step=dt=>{if(duBowls()&&/fly|play/.test(ph))DT=dt=duPace(dt);T+=dt;
   else{kpTake();D.tm=kpPlan().t0+kpPlan().tm}
   swingBat();if(w){bat.mood=-1;const b=D.how==="b",on=T>(D.ts??D.D)+.16;bwl.mood=kp.mood=1;if(on){bwl.go(b?"ce":"ap",b?CELEB[D.xb>0?1:3](T-D.D-.2):APPEAL(T-D.D-.2),10);kp.go(b?"ce":"ap",b?CHEER(T,1):APPEAL(T-D.D-.2),9)}else T<.95?bwlMove(T,D.nb&&!me?.5:0):bwl.move("rf",READY_F,8);fld.forEach((f,i)=>{const g=f.g.position;f.mood=1;on&&T>D.D+.25+i*.03&&Math.hypot(g.x,g.z)<34?f.go("ap",b?CHEER(T+i*.2,i%3):APPEAL(T-D.D-.3),9):f.move("rd",READY_F,8)})}
   else{T<.95?bwlMove(T,D.nb&&!me?.5:0):bwl.move(a>.6?"hs":"rf",a>.6?alive(HANDSHIP,clock):READY_F,8);bwl.mood=-.4;fld.forEach((f,i)=>f.move(a>.5?"hs":"rd",a>.5?alive(i%2?STAND:HANDSHIP,clock+i):READY_F,6))}
-  if(a>.3)non.seek(-1.75,17,2,4);non.move(a>.9?"lean":"bk",a>.9?LEANB(clock):BACKUP,7,{bat:1});ump.go("id",alive(BEHIND,clock,.7),6);
+  if(a>.3)non.seek(-1.75,17,1.2,3);non.move(a>.9?"lean":"bk",a>.9?LEANB(clock):BACKUP,7,{bat:1});ump.go("id",alive(BEHIND,clock,.7),6);
   if(T>Math.max(D.D+(w?.95:.5),w?0:(D.tm||0)+.34))D.ap&&!D.ap.go?appealGo():wrap()}
  else if(ph==="play"){const p=ballNow(),tE=O.end*.02,e=O.pts[O.end],th=throwAt(),thr=thrown(),R_n=O.rn;
   rnStep(dt);duRuns();const n=R_n?R_n.done:O.runs;if(R_n?bat.rO!==O:BT<.62||!n||n>3)swingBat();else trailM.visible=false;if(R_n&&!R_n.dir&&bat.rO===O&&!R_n.done){bat.seek(-.9,1.1,2.4,7);bat.move("bk",BACKUP,7,{bat:1})}if(R_n&&(R_n.done||R_n.dir));else if(n&&n<4&&T>.62)runMen(cl((T-.62)/2.5,0,n),n,0);else if(n!==undefined&&!S.block&&O.runs<4&&!O.out){non.seek(-1.95,T<.9?14.4:16.9,T<.9?4.2:2.4,7);non.turn(T<1?PI:0,6);non.move("bk",BACKUP,8,{bat:1})}else non.move(O.runs>=4?"lean":"bk",O.runs>=4?LEANB(clock):BACKUP,5,{bat:1});

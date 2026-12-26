@@ -39,6 +39,8 @@ Object.assign(Fig.prototype,{
  /* move the player's place towards a spot, with natural speeding up and slowing down. Returns the distance left */
  seek(x,z,v=5,a=9){const G=this.g.position,dx=x-G.x,dz=z-G.z,d=Math.hypot(dx,dz);const S=this.S_=this.S_&&this.S_.c>clock-.2?this.S_:{x:0,z:0};S.c=clock;const w=d<.02?0:Math.min(v,Math.sqrt(2*a*.55*d)),tx=d?dx/d*w:0,tz=d?dz/d*w:0,ex=tx-S.x,ez=tz-S.z,el=Math.hypot(ex,ez),st=Math.min(el,a*1.6*DT);if(el>1e-6){S.x+=ex/el*st;S.z+=ez/el*st}const m=Math.hypot(S.x,S.z)*DT;if(d<=m){G.x=x;G.z=z}else{G.x+=S.x*DT;G.z+=S.z*DT}return d},
  turn(a,rate=9){let d=a-this.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));this.g.rotation.y+=d*(1-Math.exp(-DT*rate));return Math.abs(d)},
+ /* on the way to (tx,tz), with eyes for (x,z): nobody runs backwards. Turn the way you run, and turn back near the end */
+ runFace(tx,tz,x,z,rate=9,dead=0){const G=this.g.position,dx=tx-G.x,dz=tz-G.z,d=Math.hypot(dx,dz),a=Math.atan2(dx,dz),b=Math.atan2(x-G.x,z-G.z),f=Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b))),r=this.rf_&&this.rf_>clock-.2;if(d>(r?.3:1.2)&&f>(r?.9:1.25)){this.rf_=clock;return this.turn(a,12)}return this.turnTo(x,z,r?12:rate,dead)},
  turnTo(x,z,rate=9,dead=0){const a=Math.atan2(x-this.g.position.x,z-this.g.position.z);let d=a-this.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));if(dead&&Math.abs(d)<(this.tag==="loco"?dead*.25:dead))return 0;return this.turn(a,rate)}});
 
 /* ---- bowling. Time is in seconds from letting go of the ball ---- */

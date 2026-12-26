@@ -26,7 +26,7 @@ const stStep=()=>{const s=D.st,k=D.kt,t=T-s.tk,g=kp.g.position,w=sm01(D.D*.98,s.
  else if(s.res===0){/* fumbled, or a moment late */const d=t<.12?0:t-.12,b=[e[0]+.1*d,Math.max(.045,e[1]+d*.7-d*d*5),e[2]+d*.25];if(D.stf&&D.stf.q===0||!D.stf&&s.fm===undefined?(s.fm??=Math.random()<.5):s.fm){setBall(t<.12?kp.grab():b);t<.12?kp.cup("tk",P,e,1,1,0,14):t<1?kp.go("lo",LOW,9):kp.go("ds",DESPAIR(t-1),7)}else stBreak(t,e)}
  else stBreak(t,e);
  const on=T>s.tb+.05,b=s.res===1;if(on&&b){bwl.mood=1;bwl.go("ce",CELEB[1](T-s.tb-.05),10);fld.forEach((f,i)=>{f.mood=1;T>s.tb+.15+i*.03?f.go("ap",CHEER(T+i*.2,i%3),9):f.move("rd",READY_F,8)})}else{T<.95?bwlMove(T,0):bwl.move("rf",READY_F,8);fld.forEach((f,i)=>f.move(on?"hs":"rd",on?alive(i%2?STAND:HANDSHIP,clock+i):READY_F,6))}
- non.seek(-1.75,17,2,4);non.move("bk",BACKUP,7,{bat:1});ump.go("id",alive(BEHIND,clock,.7),6);
+ non.seek(-1.75,17,1.2,3);non.move("bk",BACKUP,7,{bat:1});ump.go("id",alive(BEHIND,clock,.7),6);
  if(T>=s.tb&&!s.said&&s.res!==null){s.said=1;if(s.res){sfx.out();yay(1.8,1-M.side,2);say("Stumped!","")}else{sfx.ooh();say("Safe!",s.fm||D.stf&&D.stf.q===0?"The keeper can't hold it":"Back in the crease just in time")}}
  return T<s.tb+(s.res?1.05:.95)};
 /* the hands take the ball to the stumps and the bails come off */
