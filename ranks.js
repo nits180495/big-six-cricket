@@ -10,7 +10,7 @@ const plusMinus=p=>{const g=[],b=[];if(p.id==="me"){const l=skOf().map(([k,n])=>
 
 /* ---- world rankings: 110 internationals and the career player, 0 to 1000 ---- */
 /* the women have their own world list; a woman's career uses it */
-const WORLD_=[];const world=(w=cw())=>WORLD_[w=+!!w]||(WORLD_[w]=TEAMS.flatMap((_,i)=>cupT(i,w).xi.map((p,k)=>({...p,i:i*11+k,nat:i,t:TEAMS[i][1]})))),ovN=ov=>Math.pow(20/ov,.55),LVW=[.42,.58,.8,1,1];
+const WORLD_=[];const world=(w=cw())=>WORLD_[w=+!!w]||(WORLD_[w]=TEAMS.flatMap((_,i)=>cupT(i,w).xi.map((p,k)=>({...p,i:i*11+k,nat:i,t:TEAMS[i][1]})))),ovN=ov=>Math.pow(20/ov,.55),LVW=[.42,.5,.58,.8,.88,1];
 const RK=[["bat","Batting"],["bowl","Bowling"],["ar","All-rounders"],["team","Teams"]];
 const baseR=(v,b)=>b?Math.max(60,(v-55)*22+60):(v-20)*11.5+40;
 const natForm=[4,4,3,1,2,2,-1,0,-3,-2];
@@ -24,9 +24,9 @@ const worldRound=(R,ov,skip=[])=>{const l=mix_([...Array(10).keys()].filter(i=>!
 /* your own rating moves a sixth of the way to how good that match was, and lower levels count for less */
 const noteMe=(R,b,f,ov,lv)=>{const N=ovN(ov),W=LVW[lv]*1000;if(b.b)R.me[0]=+mix(R.me[0],cl(b.r*N*(.7+.3*(b.r/b.b*100)/140)/42,0,1.15)*W,.17).toFixed(1);if(f.b)R.me[1]=+mix(R.me[1],cl(.22+f.w*.3+cl(9.5-f.r/f.b*6,-4,6)*.045,0,1.15)*W,.17).toFixed(1)};
 const places=R=>{const o={};for(const[c]of RK)o[c]=ladder(R,c).map(x=>x[0]);return o};
-const rkOf=()=>{if(C.rk)return C.rk;const R=C.rk={p:{},me:[0,0],t:(C.wm?WSG:natForm).map(x=>250+x*7),st:{},prev:null,best:{}};for(let i=0;i<8;i++)worldRound(R,C.ov);[...C.log].reverse().forEach(g=>{const bb=g.w||g.rc?quota(C.ov)*6:0;noteMe(R,{r:g.r,b:g.b},{w:g.w,r:g.rc,b:bb},C.ov,C.stage)});R.prev=places(R);saveC();return R};
+const rkOf=()=>{if(C.rk)return C.rk;const R=C.rk={p:{},me:[0,0],t:(C.wm?WSG:natForm).map(x=>250+x*7),st:{},prev:null,best:{}};for(let i=0;i<8;i++)worldRound(R,C.ov);[...C.log].reverse().forEach(g=>{const bb=g.w||g.rc?quota(C.ov)*6:0;noteMe(R,{r:g.r,b:g.b},{w:g.w,r:g.rc,b:bb},C.ov,C.lv)});R.prev=places(R);saveC();return R};
 const myPlace=(R,c)=>ladder(R,c).findIndex(x=>x[0]===(c==="team"?C.nat:110))+1;
-const rankMatch=(a,b,f,win)=>{const R=rkOf(),lv=C.stage;R.prev=places(R);noteMe(R,b,f,C.ov,lv);if(lv>2){const o=C.fx[C.ix];noteWorld(R,a.l,C.ov);for(const e of a.l)if(e.id!=="me"&&nameIx(e.n)>=0)bookOne(R.st,e.n,e);elo(R,C.nat,o,win===null?-1:win?C.nat:o);worldRound(R,C.ov,[C.nat,o])}else worldRound(R,C.ov);
+const rankMatch=(a,b,f,win)=>{const R=rkOf(),lv=C.lv;R.prev=places(R);noteMe(R,b,f,C.ov,lv);if(lv===5){const o=C.fx[C.ix];noteWorld(R,a.l,C.ov);for(const e of a.l)if(e.id!=="me"&&nameIx(e.n)>=0)bookOne(R.st,e.n,e);elo(R,C.nat,o,win===null?-1:win?C.nat:o);worldRound(R,C.ov,[C.nat,o])}else worldRound(R,C.ov);
  const out=[];for(const c of["bat","bowl"]){const n=myPlace(R,c),w=R.prev[c].indexOf(110)+1;if(n){R.best[c]=Math.min(R.best[c]||999,n);if(c==="bat"?b.b:f.b)out.push(`${c==="bat"?"batting":"bowling"} ${n}${w?n<w?` (up ${w-n})`:n>w?` (down ${n-w})`:"":" (new)"}`)}}return out.length?` World ranking: ${out.join(", ")}.`:""};
 /* a player's place in the batting ("bat") or bowling ("bowl") list. Career mode has its own world rankings. Everywhere else it is skill plus how the player has done in the matches played here: countries are ranked against the world, clubs against everyone in the league */
 const formOf=(p,c)=>{const s=store.rec?.[p.n],w=s&&s.m?Math.min(1,s.m/4):0;return!w?0:c==="bat"?s.b?cl((s.r/s.m*1.6-4-p.bat*.2)*1.1,-60,90)*w:0:s.bb?cl((s.w/s.m-.55)*26+(9.5-s.rc/s.bb*6)*3,-60,90)*w:0};

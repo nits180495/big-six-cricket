@@ -10,7 +10,7 @@ const ABB=[["start","Quick starter","You begin every innings more confident",1],
 const ABW=[["new","New ball burst","12 more pace and movement in your first over",1],["lung","Big engine","Bowling tires you 30% less",1],["safe","Safe hands","A 25% wider green for catches",1],
 ["toe","Toe-crusher expert","Toe-crushers land twice as close to the ring",2],["set","Partnership breaker","Batters who have faced 12 balls or more time you 10% worse",2],["grip","Steady hand","Missing the green costs you half as much",2],
 ["death","Death bowler","A 25% wider green in the last overs",3],["fear","Fear factor","Every batter times you 10% worse",3]];
-const ABN=[0,62,72],ABC=[1,1,2],EVERY=3,abAll=(d=C)=>[...(canBatC(d)?ABB:[]),...(canBowlC(d)?ABW:[])];
+const ABN=[0,66,77],ABC=[1,1,2],EVERY=5,abAll=(d=C)=>[...(canBatC(d)?ABB:[]),...(canBowlC(d)?ABW:[])];
 const totM=c=>Object.values(c.st||{}).reduce((a,s)=>a+s.m,0);
 /* careers from before 3.4 get what they would have earned, up to four */
 cars.forEach(c=>{if(c.un===undefined)c.un=Math.min(4,Math.floor(totM(c)/EVERY));c.ab=c.ab||[]});

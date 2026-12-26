@@ -22,7 +22,7 @@ if(k<10.5){float e=y-1.13-abs(fract(p.x*7.+.25)-.5)*.17;return max(jL(e,.024),jL
 /* Tests: a V at the neck and a line at the hem */float e=y-1.3-a*1.5;return max(p.z>0.?max(jL(e,.011),jL(e-.04,.006))*step(y,1.475):0.,jL(y-.945,.009));}`;
 /* ---- the jerseys on the look page: [kind, team, label] ---- */
 const jTabs=()=>{const me=we.who.id==="me",T_=i=>({color:TEAMS[i][2],accent:TEAMS[i][3],short:TEAMS[i][1]}),L_=i=>({color:CLUBS[i][2],accent:CLUBS[i][3],short:CLUBS[i][1]}),of=t=>[["o",t],["c",t],["t",t]];let l;
- if(me){const d=C||draft;l=of(T_(d.nat));if(C&&C.club!=null)l[C.stage===2?"unshift":"push"](["l",L_(C.club)]);if(C&&C.stage<2)l.unshift(["g",colorsC(),STAGE[C.stage].s]);if(C&&C.stage>2)l.unshift(l.splice(1,1)[0])}
+ if(me){const d=C||draft;l=of(T_(d.nat));if(C&&C.club!=null)l[C.stage===2?"unshift":"push"](["l",L_(C.club)]);if(C&&C.stage<2)l.unshift(["g",colorsC(),LV[C.lv].s]);if(C&&C.stage>2)l.unshift(l.splice(1,1)[0])}
  else{const t=teamT(we.team);l=jIx(t)[0]==="l"?[["l",t]]:of(t)}return l};
 const jNow=()=>{const l=jTabs();return l.find(x=>x[0]===we.jk)||l[0]};
 const jDress=w=>{const[k,t]=jNow();jForce=k;try{mod.kit(t,w)}finally{jForce=""}};
