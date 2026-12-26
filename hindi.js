@@ -2844,7 +2844,28 @@ Keep at it=लगे रहो
 Really good=बहुत अच्छा
 {}, one of them from the overthrow={1}, एक ओवरथ्रो से
 {} (you)={1} (आप)
-Stumped=स्टंप आउट`;
+Stumped=स्टंप आउट
+Match settings=मैच सेटिंग्स
+Full scorecard=पूरा स्कोरकार्ड
+Your match=आपका मैच
+Sound and language=आवाज़ और भाषा
+Camera and scenes=कैमरा और सीन
+During a match=मैच के दौरान
+Ground, weather and pitch=मैदान, मौसम और पिच
+Sound on=आवाज़ चालू
+Sound off=आवाज़ बंद
+Playing style=खेलने का अंदाज़
+1 to play=1 बाकी
+Goals=लक्ष्य
+Already played=खेला जा चुका
+Kit shop=किट की दुकान
+# unlock point(s)=# अनलॉक पॉइंट
+Match rating=मैच रेटिंग
+Skill points=स्किल पॉइंट
+Tap the field circle to set your field, or tap the score to drop down the batters, the bowler and this over, with a button for the full scorecard=फ़ील्ड सजाने के लिए फ़ील्ड के गोले पर दबाएँ। स्कोर पर दबाने से बल्लेबाज़, गेंदबाज़ और यह ओवर दिखते हैं, और वहीं पूरे स्कोरकार्ड का बटन भी है
+If a ball is in play, the field and the scorecard open when the ball is over=गेंद चल रही हो तो फ़ील्ड और स्कोरकार्ड उसके ख़त्म होने पर खुलते हैं
+If you would like to bat for your partner too, choose it under Match settings or in Settings=अगर आप साथी के लिए भी बल्लेबाज़ी करना चाहें, तो इसे मैच सेटिंग्स में या सेटिंग में चुनें
+Turn it off with Captain's calls under Match settings=इसे मैच सेटिंग्स में कप्तान के फ़ैसले से बंद करें`;
 let hiX=null,hiR=null,hiO=null;const hiC=new Map,hiN=new WeakMap,hiA=new WeakMap,HIAT=["aria-label","placeholder","label"];
 const hiOn=()=>store.lang==="hi";
 const hiMake=()=>{const num="(\\d[\\d,.]*\\d|\\d)";hiX=new Map;hiR=[];for(const l of HITX.split("\n")){const i=l.indexOf("=");if(i<1)continue;const k=l.slice(0,i),v=l.slice(i+1);
