@@ -15,7 +15,7 @@ const hitAuto=()=>{if(ph==="fly"&&D)swing(D.len==="yorker"?9:D.len==="full"&&Mat
 let ptr=null,aim0=null;
 const flash=(x,y,dx,dy)=>{const l=$("sw"),n=Math.hypot(dx,dy);l.style.cssText=`left:${x}px;top:${y}px;width:${Math.max(90,n)}px;transform:rotate(${Math.atan2(dy,dx)}rad)`;l.classList.remove("on");void l.offsetWidth;l.classList.add("on")};
 const grab=e=>{aim0={...aim};held.ptr=1;ptr.g=aimGrab(e.clientX,e.clientY)};
-$("c").addEventListener("pointerdown",e=>{if(ph==="show")return skipScene();if(paused||!M||ptr&&ptr.id!==e.pointerId)return;wake();if(fcOn()){if(O.fc.k==="c")fcDo(0);return}const m=mode_();ptr={id:e.pointerId,h:[[e.clientX,e.clientY,performance.now()]],t:performance.now(),done:0};
+$("c").addEventListener("pointerdown",e=>{if(ph==="show")return skipScene();if(paused||!M||ptr&&ptr.id!==e.pointerId)return;wake();if(fcOn()){if((D?.stf||O.fc).k!=="t")fcDo(0);return}const m=mode_();ptr={id:e.pointerId,h:[[e.clientX,e.clientY,performance.now()]],t:performance.now(),done:0};
  if(batting()){if(m==="tap")hitAuto();return}
  if(ph==="run"&&(m==="swipe"||m==="tap")){ptr.done=1;return bowlGo()}
  if(ph==="aim"){if(m==="tap"){ptr.done=1;if(T>.4)bowlGo();return}grab(e)}});

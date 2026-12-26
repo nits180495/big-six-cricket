@@ -60,12 +60,12 @@ const doChase=(m,j,tE)=>{const t=T-tE,g=m.g.position,e=O.e;m.mood=t>0?-.8:0;if(j
  if(t>-.36&&t<-.2&&O.runs===4&&Math.hypot(e[0]-g.x,e[2]-g.z)<3.6){j.dv=1;j.dx=g.x;j.dz=g.z}t>.5?m.move("ds",DESPAIR(t-.5),5):m.move("rf",READY_F,9)};
 /* every fielder during the ball in play */
 const fieldAnim=(e,tE)=>{const p=[ball.position.x,ball.position.y,ball.position.z],t=T-tE,live=O.runs<4&&!O.out;if(!O.jobs)planField();
- [...fld,kp,bwl].forEach((m,n)=>{const j=O.jobs[n],g=m.g.position;if(j)return j.ch?doChase(m,j,tE):doJob(m,n,j,p,tE);
+ [...fld,kp,bwl].forEach((m,n)=>{const j=O.jobs[n],g=m.g.position;if(O.ow&&n===O.ow.k)return owMan(m);if(j)return j.ch?doChase(m,j,tE):doJob(m,n,j,p,tE);
   /* a wicket: everyone close by runs to the catcher, the rest cheer where they are */
   if(O.out&&t>.12+n*.03){m.mood=1;const c=O.held===undefined?null:(O.held===9?kp:O.held===10?bwl:fld[O.held]).g.position,d=c?Math.hypot(c.x-g.x,c.z-g.z):99;if(d<26&&d>2.3){const a=Math.atan2(g.x-c.x,g.z-c.z);m.seek(c.x+Math.sin(a)*2,c.z+Math.cos(a)*2,5.6,8);m.turnTo(c.x,c.z,9)}m.move("cz",CHEER(clock+n*.21,n%3),9,{over:q=>{armTo(q,0,150,50,.6);armTo(q,1,150,50,.6)}});return}
   if(n>8){const kpr=n===9,at=kpr?KPE:[.9,18.2],T0=S.edge?.9:.32;m.mood=O.runs>=4&&t>0?-.5:0;
    if(live&&T>T0)m.seek(at[0],at[1],kpr?6.4:4.6,8);else if(!kpr&&T<.6)m.seek(g.x,g.z-.3,1.2,6);if(T>.12&&Math.hypot(p[0]-g.x,p[2]-g.z)>1.5)m.turnTo(p[0],p[2],7,.35);
-   const mineT=live&&O.k<9&&T>=throwAt()&&(kpr?!O.te:O.te),near=Math.hypot(p[0]-g.x,p[2]-g.z);
+   const mineT=live&&!O.ow&&O.k<9&&T>=throwAt()&&(kpr?!O.te:O.te),near=Math.hypot(p[0]-g.x,p[2]-g.z);
    if(mineT&&(O.kc||near<9)&&Math.hypot(m.S_?m.S_.x:0,m.S_?m.S_.z:0)<1){m.cup("ca"+(O.kc?1:0),O.kc?HIGH(1.05):READY_F,O.kc||near>2.2?[0,1.02,.42]:p,1,+!!O.kc,+(!!O.kc||near>2.2),O.kc?9:13);return}
    return O.runs>=4&&t>.1?m.move("ds",kpr?alive(HANDSHIP,clock):DESPAIR(t),5):m.move("rf",READY_F,8,{arms:kpr&&near<9?READY_F:undefined})}
   /* the others move towards the ball to back up */

@@ -51,7 +51,7 @@ const PRESS=[
  [()=>1,"What are you working on in the nets?",["My timing. It's never finished.","c"],["Mostly on not losing my water bottle.","j"],["Helping the younger players, and they help me.","t"]],
  [x=>x.rt>=6,"The fans have started singing your name. How does that feel?",["They should sing louder.","b"],["They should sing for the whole team.","t"],["It's lovely, but I try not to listen when I play.","c"]]];
 /* the questions that fit this match, most telling first, never the same one twice in a row */
-const askQ=(x,n)=>{const l=PRESS.map((q,i)=>[q,i]).filter(([q])=>q[0](x)),was=C.pq||[],p=l.map(([q,i])=>[q,i,i*(i<14?1:.55)+Math.random()*7+(was.includes(i)?14:0)]).sort((a,b)=>a[2]-b[2]).slice(0,n);C.pq=[...p.map(a=>a[1]),...was].slice(0,6);return p.map(a=>a[0])};
+const askQ=(x,n)=>{const l=PRESS.map((q,i)=>[q,i]).filter(([q])=>q[0](x)),was=C.pq||[],p=l.map(([q,i])=>[q,i,(q.w??i*(i<14?1:.55))+Math.random()*7+(was.includes(i)?14:0)]).sort((a,b)=>a[2]-b[2]).slice(0,n);C.pq=[...p.map(a=>a[1]),...was].slice(0,6);return p.map(a=>a[0])};
 const qSteps=(x,l,who)=>l.flatMap((q,k)=>{const r=NEWS[who(k)],s={w:"r",n:r.n,o:r.o,i:who(k),t:typeof q[1]==="function"?q[1](x):q[1],a:q.slice(2).map(a=>[a[0],a[1]])},ans={w:"p",n:C.name,o:x.team,i:who(k),t:"",md:.4};s.d=a=>{if(!a)return;ans.t=a[0];ans.x=say_(a[1],x)};return[s,ans]});
 /* everything shown between the last ball and the score screen */
 const infoOf=n=>findP(n)||{};

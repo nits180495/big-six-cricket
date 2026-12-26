@@ -11,7 +11,7 @@ const fcGreen=()=>(.031+fieldR(fcWho(),O.fc.k)*.00018)*hCatch(fcWho(),O.fc.k)*(O
 /* how long the bar takes: about 1.1 seconds for poor hands up to 1.8 for the best, a little less on harder levels. A throw gets a moment more, because there is an end to choose */
 const fcDur=k=>(1.12+.62*cl((fieldR(fcWho(),k)-55)/37)+(k==="t"?.2:0))*cl(1.08-.015*M.lv,.88,1.1);
 const fcGrade=u=>Math.abs(u-FSW)<=fcGreen()?2:u>=FSW-.22&&u<=FSW+.12?1:0;
-const fcOn=()=>!!O&&!!O.fc&&!O.fc.done&&ph==="play"&&!mineBats()&&!paused&&scr===null;
+const fcOn=()=>stLive()&&!mineBats()&&!paused&&scr===null||!!O&&!!O.fc&&!O.fc.done&&ph==="play"&&!mineBats()&&!paused&&scr===null;
 
 /* ---- running while someone may throw ---- */
 /* one of the two batters is a little quicker, so the ends are not the same */
@@ -31,12 +31,12 @@ const fcOpen=()=>{if(O.fc&&!O.fc.done)return;
  if(O.out){if(!O.fcC&&!D.nb&&!M.I.free&&T>=tE-Math.min(.62,tE*.62)){O.fcC=1;fcStart("c",Math.max(.01,tE-.02))}}
  else if(O.fm>1&&!O.fcT&&thrown()&&O.rn&&!O.rn.dead&&T>=th-.4&&T<th-.03){O.fcT=1;/* only when the throw can change something */const s=fcShort();if(Math.max(...s)>-.45||!O.rn.man&&Math.random()<.4&&(fcSteal(0)||fcSteal(1)))fcStart("t",th-.02)}};
 /* how far the match moves on in this frame; null at normal speed */
-const fcRun=dt=>{if(ph!=="play"||!O||!O.fm)return null;fcOpen();const f=O.fc;if(!f||f.done)return null;f.u+=dt/f.s;
+const fcRun=dt=>{if(stLive())return stRun(dt);if(ph!=="play"||!O||!O.fm)return null;fcOpen();const f=O.fc;if(!f||f.done)return null;f.u+=dt/f.s;
  if(duBats()){const m=du.fg;if(m&&m.n===duN()&&m.k===f.k){du.fg=null;fcSet(cl(m.q|0,0,2),!!m.ok,m.e?1:0);return null}if(du.him.pz)f.u=Math.min(f.u,1);if(f.u>7)fcSet(0,false,endOf(O.pts[O.end]))}
  else{if(duBowls())du.held=0;if(f.u>=1)fcDo(-1)}
  return f.done?null:Math.max(1e-4,Math.min(dt*1.2,(f.b-T)*dt/Math.max(dt,f.s*(1-f.u))))};
 /* the player's press: e is the end to throw to, -1 when time ran out */
-const fcDo=e=>{const f=O&&O.fc;if(!f||f.done||mineBats()||e>=0&&f.u<.12)return;const q=e<0?0:fcGrade(f.u),ok=q===2||q===1&&Math.random()<fcSure(fcWho(),f.k),to=e<0?endOf(O.pts[O.end]):e;f.late=f.u>FSW;if(isDu())duSend({t:"fd",n:duN(),k:f.k,q,ok,e:to});fcSet(q,ok,to)};
+const fcDo=e=>{if(stLive())return stDo();const f=O&&O.fc;if(!f||f.done||mineBats()||e>=0&&f.u<.12)return;const q=e<0?0:fcGrade(f.u),ok=q===2||q===1&&Math.random()<fcSure(fcWho(),f.k),to=e<0?endOf(O.pts[O.end]):e;f.late=f.u>FSW;if(isDu())duSend({t:"fd",n:duN(),k:f.k,q,ok,e:to});fcSet(q,ok,to)};
 const fcSet=(q,ok,e)=>{const f=O.fc;f.done=1;f.q=q;f.at=clock;tone(...q===2?[720,1080,.14,.14]:q?[560,620,.12,.09]:[250,150,.14,.2]);
  if(f.k==="t"){O.th={ok,e,f:q?.92:1.9};f.hot=f.sh[e]>-.35;if(!q&&!duBowls()&&!O.rn.man&&fcSteal(e)){O.rn.want++;f.more=1}return}
  if(ok)return;/* put down: the ball is live again */const j=O.jobs&&O.jobs[O.k];O.out=false;O.drop=1;O.runs=O.dr|0;D.ap=undefined;O.dived=!!(j&&j.dive);if(j&&j.up&&O.k<9)O.fum=.6};
@@ -50,7 +50,7 @@ const fcCam=pt=>{const f=O&&O.fm&&/play|done/.test(ph)?O.fc:null,to=v=>{if((O.fc
  to("");return null};
 
 /* ---- on the screen ---- */
-const fcUi=()=>{const f=O&&O.fc,on=!!f&&!!M&&scr===null&&(ph==="play"||ph==="done")&&(!f.done||clock-f.at<1.15),el=$("fc");document.body.classList.toggle("fcw",on);if(!on){if(!el.hidden){el.hidden=true;el.dataset.k=""}return}
+const fcUi=()=>{if(stUi())return;const f=O&&O.fc,on=!!f&&!!M&&scr===null&&(ph==="play"||ph==="done")&&(!f.done||clock-f.at<1.15),el=$("fc");document.body.classList.toggle("fcw",on);if(!on){if(!el.hidden){el.hidden=true;el.dataset.k=""}return}
  const mine=!mineBats(),c=f.k==="c",k=[f.k,f.done?1:0,f.q,f.more?1:0].join();
  if(el.dataset.k!==k){el.dataset.k=k;el.hidden=false;const w=fcWho(),nm=esc(w.n),pc=Math.round(fcSure(w,f.k)*100),fr=fieldR(w,f.k);let t,s="",bt="";
   if(f.done){t=f.q===2?c?"Perfect catch":"Perfect throw":f.q===1?c?"Fingertips":"Good throw":c?f.late?"Too late":"Too early":"Poor throw";if(f.more)s="They run another"}
@@ -61,5 +61,5 @@ const fcUi=()=>{const f=O&&O.fc,on=!!f&&!!M&&scr===null&&(ph==="play"||ph==="don
  const m=el.querySelector(".fb b");if(m)m.style.left=cl(f.u)*100+"%"};
 $("fc").addEventListener("pointerdown",e=>{const b=e.target.closest("button");if(!b||!fcOn())return;e.preventDefault();wake();fcDo(+b.dataset.f)});$("fc").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&e.detail===0&&fcOn())fcDo(+b.dataset.f)});
 /* keys and gamepad: any of the usual buttons catches, left and right choose the end */
-const fcKey=k=>{const f=O.fc;if(f.k==="c"){if(k!=="other")fcDo(0)}else if(k==="left"||k==="right")fcDo(k==="left"?f.l:1-f.l)};
+const fcKey=k=>{if(stLive())return k==="other"?0:stDo();const f=O.fc;if(f.k==="c"){if(k!=="other")fcDo(0)}else if(k==="left"||k==="right")fcDo(k==="left"?f.l:1-f.l)};
 $("ofc").onclick=()=>{store.fld=((store.fld??2)+2)%3;keep();opt()};

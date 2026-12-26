@@ -1,7 +1,7 @@
 /* the detailed scorecard, and the taps that open it and the field map during a match */
 const r2=x=>isFinite(x)?x.toFixed(2):"0.00",ovT=b=>`${b/6|0}.${b%6}`,plur=(n,w,m)=>`${n} ${n===1?w:m||w+(w.endsWith("h")?"es":"s")}`;
 const howOut=(q,w)=>{if(!q.o)return"not out";const b=q.by!=null?w.xi[q.by]?.n:"",c=q.ct!=null?w.xi[q.ct]?.n:"";if(!b)return q.o;
- return q.o==="bowled"?`b ${b}`:q.o==="lbw"?`lbw b ${b}`:q.o==="run out"?`run out${c?` (${c})`:""}`:q.ct===q.by?`c and b ${b}`:`c ${c||"fielder"}${q.o==="caught behind"?" (keeper)":""} b ${b}`};
+ return q.o==="bowled"?`b ${b}`:q.o==="lbw"?`lbw b ${b}`:q.o==="stumped"?`st ${keepOf(w.xi).n} b ${b}`:q.o==="run out"?`run out${c?` (${c})`:""}`:q.ct===q.by?`c and b ${b}`:`c ${c||"fielder"}${q.o==="caught behind"?" (keeper)":""} b ${b}`};
 /* one innings in full: b is the batting team, w the bowling team */
 const inningsV=(I,b,w,live)=>{const yet=I.bats.slice(I.nx).map(q=>q.n),wd=I.wd||0,nb=I.nb||0,other=I.x-wd-nb,fw=I.fw||[],bl=I.bl||[];
  return`<div class="panel sc"><h3>${match_(b.color)}${b.name} ${I.runs}/${I.w} <small>${M&&M.tst&&I.tm!==undefined?`${tInN(I)}${I.dec?", declared":""}. `:""}${ovT(I.balls)} overs, ${r2(I.runs/I.balls*6)} an over</small></h3>

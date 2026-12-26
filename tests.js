@@ -40,7 +40,7 @@ const tStop=()=>{if(!M.tst)return false;if(!M.I.dec&&tRuns()&&tEnough())M.I.dec=
 const tBall=(b,w,g=tAgg())=>{const e=(b-w)/100,r=Math.random(),pw=tLen().pw*(1-e*.9)*(.55+g*1.1),six=.036*g/.4*(1+e*1.5),four=.1*(.6+g)*(1+e);return r<pw?"W":r<pw+six?6:r<pw+six+four?4:r<pw+six+four+.34?1:r<pw+six+four+.4?2:0};
 /* play balls without anybody watching until this many are used up, or the innings ends (then it returns true) */
 const tPlay=to=>{const I=M.I;for(;;){if(innDone(I,0,M.target,M.max)||tStop()){M.over_=true;return true}if(I.balls%6===0&&tUsed()>=to)return false;if(I.cur==null)I.cur=M.mode==="career"?heroCur(I):chooseB(I,wx(),0);
- const x=tBall(fitSim(bx()[I.a].bat,batF()),fitSim(wx()[I.cur].bowl,bowF()));score(I,x==="W"?0:x,x==="W"?pick(["bowled","caught","caught","lbw","run out"]):"",0,M.max)}};
+ const x=tBall(fitSim(bx()[I.a].bat,batF()),fitSim(wx()[I.cur].bowl,bowF()));score(I,x==="W"?0:x,x==="W"?disOf(wx()[I.cur],1):"",0,M.max)}};
 /* the next innings. The side that batted before can be sent in again */
 const tTurn=s=>{M.inn.push(M.I);M.side=s;M.I=newInn(M.T[s].club??s,bx());M.I.tm=s;M.target=M.inn.length===3?tSum(1-s)-tSum(s)+1:0;M.starUsed=M.starLeft=0;M.over_=false;fresh();tDue()&&tRest()};
 /* the follow-on: 1 they may, 2 the computer does */

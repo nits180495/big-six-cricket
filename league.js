@@ -43,7 +43,7 @@ const score=(I,r,out,extra,maxW,ct,ro,how)=>{work(I,r,out,extra,ro,how);const b=
 /* who won: 1 the side that batted first, 2 the side that batted second, 0 nobody. so = that side won the super over */
 const wonBy=(i1,i2)=>i1.dr||i2.dr?0:i1.so?1:i2.so?2:i2.runs>i1.runs?2:i1.runs>i2.runs?1:0;
 const innDone=(I,ov,target,maxW=10)=>I.w>=maxW||ov&&I.balls>=ov*6||target&&I.runs>=target;
-const simInn=(I,bx,wx,ov,target,mw=10)=>{while(!innDone(I,ov,target,mw)){if(I.cur==null)I.cur=chooseB(I,wx,ov);const x=simBall(bx[I.a].bat,wx[I.cur].bowl,ov);score(I,x==="W"?0:x,x==="W"?pick(["bowled","caught","caught","lbw","run out"]):"",0,mw)}return I};
+const simInn=(I,bx,wx,ov,target,mw=10)=>{while(!innDone(I,ov,target,mw)){if(I.cur==null)I.cur=chooseB(I,wx,ov);const x=simBall(bx[I.a].bat,wx[I.cur].bowl,ov);score(I,x==="W"?0:x,x==="W"?disOf(wx[I.cur],1):"",0,mw)}return I};
 const teamOf=(i)=>{const c=CLUBS[i],t=L.t[i];return{name:c[0],short:c[1],color:c[2],accent:c[3],club:i,star:t.star,xi:t.xi.map(k=>POOL[k])}};
 
 /* ---- season ---- */

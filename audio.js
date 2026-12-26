@@ -34,14 +34,18 @@ const jingle=k=>{if(store.mus!==0)playB(buf["j_"+k],.5)};
 /* ---- commentary ---- */
 let talk=0,comT=0,comQ=[],talkEnd=0,talkId=0,nearI=null;
 const hush=()=>{comQ=[];talk=0;talkId++;sayStop()};
-const speak=l=>{if(!auOn()||!au||(store.com??2)!==2)return;const id=++talkId;sayStop();talk=1;talkEnd=performance.now()+l.d*1000+900;sayIt(l,end=>{if(id!==talkId)return false;if(end)talk=0;return true})};
+const speak=l=>{if(!auOn()||!au||(store.com??2)!==2||l.a===undefined)return;const id=++talkId;sayStop();talk=1;talkEnd=performance.now()+l.d*1000+900;sayIt(l,end=>{if(id!==talkId)return false;if(end)talk=0;return true})};
 /* hype 0 chat, 1 lively, 2 shouting; quiet lines give way to anything already being said */
 const com=(l,hype=0,wait=0)=>{if((store.com??2)===0||!l)return;if(wait&&(talk||comQ.length||comT>0)){if(comQ.length<2)comQ.push([l,hype,clock]);return}if(!hype&&talk)return;{const b=document.createElement("b");b.textContent=CMTR[l.w].n.split(" ")[0]+": ";$("cmt").replaceChildren(b,l.s)}$("cmt").classList.add("on");comT=Math.max(1.7,l.d+.5);speak(l)};
+/* lines that were not recorded: words on the screen only */const txtLine=l=>({w:cmtr(),s:pick(l),d:2});
+/* who bowled the ball that is in the book: after the last ball of an over nobody holds the ball */const bowler_=()=>wx()[M.I.cur??M.I.last];
 const outLine=()=>S&&S.edge==="top"?"topc":O&&O.k===9?"behind":S&&S.edge&&O&&O.k<9&&O.end<65?"slipc":"caught";
 /* the n balls before this one, latest first; done: this ball is already in the book */
 const past_=(n,done)=>(M.I.bl||[]).flat().reverse().slice(done?1:0,(done?1:0)+n);
 const hitLine=(r,done)=>{const p=past_(1,done)[0];return r===6?p===6?"six2":"six":S&&S.edge?"edge4":p===4||p===6?"bd2":"four"};
-const callBall=()=>{const b=lastB,said=D&&D.cm,I=M.I,two_=k=>Math.random()<k;if(!said){if(b.told&&!b.out)com(comLine("notout"),1);else if(b.out)com(comLine(b.out==="run out"?"runout":b.out==="caught behind"?"behind":b.out==="bowled"?S&&S.on?"ownw":"bowled":b.out==="lbw"?"lbw":outLine()),2);
+const callBall=()=>{const b=lastB,said=D&&D.cm,I=M.I,two_=k=>Math.random()<k;if(!said){if(b.told&&!b.out)com(comLine("notout"),1);else if(b.out&&b.p?.rv&&!mineBats())com(txtLine(["That's the big one! The rival is gone!","Oh, they wanted that wicket more than any other!"]),2);else if(b.out&&b.p?.id==="me"&&bowler_()?.rv)com(txtLine(["The rival gets the big wicket!","Of all the bowlers to get out to!"]),2);
+  else if(b.out==="stumped")com(txtLine(["Stumped! Miles out of the crease!","Quick hands from the keeper, and that's stumped!","Down the track, beaten, and the bails are off!"]),2);else if(O?.ow)com(txtLine(O.ow.rope?["It runs all the way to the rope! Five runs!"]:["Overthrow! An extra run for free.","Nobody backing up, and they take another."]),1);
+  else if(b.out)com(comLine(b.out==="run out"?"runout":b.out==="caught behind"?"behind":b.out==="bowled"?S&&S.on?"ownw":"bowled":b.out==="lbw"?"lbw":outLine()),2);
   else if(b.extra==="wd")com(comLine("wide"),0);else if(D.nb)com(comLine("nb"),1),com(comLine("free"),1,1);else if(b.r===6||b.r===4)com(comLine(hitLine(b.r,1)),2);
   else if(O&&O.drop){sfx.ooh();com(comLine("drop"),2)}else if(O&&S&&S.edge&&b.r<4&&!b.extra)com(comLine("edged"),1);else if(b.r)com(comLine("r"+Math.min(3,b.r)),b.r===3?1:0);
   else if(past_(2,1).join()==="0,0"&&!b.extra&&two_(.6))com(comLine("dot3"));

@@ -99,8 +99,8 @@ $("cupm").onclick=()=>{ktab="next";rs.pl=null;show("cup")};$("recm").onclick=()=
 
 /* ---- career season: the other matches are played too, so there is a real leaderboard ---- */
 const cKey=e=>e.id==="me"?"me":e.t+"-"+e.id;
-const careerBook=(i1,i2,A,B)=>{C.sst=C.sst||{};const a=bookMatch(i1,i2,A,B,[[C.sst,cKey],allT(e=>e.id==="me")]);if(a.pom.id==="me")C.pom=(C.pom||0)+1;
- if(!C.po){const n=C.stage===0?6:C.stage===1?(C.nat===0?8:5):10,me=C.stage===2?C.club:C.stage>2?C.nat:C.home,op=C.fx[C.ix],asia=C.comp==="Eastern Cup",r=mix_([...Array(n).keys()].filter(i=>i!==me&&i!==op&&(!asia||ASIA.includes(i))));for(let i=0;i+1<r.length;i+=2){const X=cteam(C.stage,r[i],1),Y=cteam(C.stage,r[i+1],1),x=simInn(newInn(0,X.xi),X.xi,Y.xi,C.ov,0),y=simInn(newInn(1,Y.xi),Y.xi,X.xi,C.ov,x.runs+1);bookMatch(x,y,X,Y,[[C.sst,cKey]])}}return a};
+const careerBook=(i1,i2,A,B)=>{rvDay=null;C.sst=C.sst||{};const a=bookMatch(i1,i2,A,B,[[C.sst,cKey],allT(e=>e.id==="me")]);if(a.pom.id==="me")C.pom=(C.pom||0)+1;
+ if(!C.po){const n=C.stage===0?6:C.stage===1?(C.nat===0?8:5):10,me=C.stage===2?C.club:C.stage>2?C.nat:C.home,op=C.fx[C.ix],asia=C.comp==="Eastern Cup",r=mix_([...Array(n).keys()].filter(i=>i!==me&&i!==op&&(!asia||ASIA.includes(i))));for(let i=0;i+1<r.length;i+=2){const X=rvIn(cteam(C.stage,r[i],1),r[i]),Y=rvIn(cteam(C.stage,r[i+1],1),r[i+1]),x=simInn(newInn(0,X.xi),X.xi,Y.xi,C.ov,0),y=simInn(newInn(1,Y.xi),Y.xi,X.xi,C.ov,x.runs+1);bookMatch(x,y,X,Y,[[C.sst,cKey]]);rvSee(X,x,Y,y)}}return a};
 const careerClose=won=>{if(!C.sst||!Object.keys(C.sst).length)return;const n=`${compC()}, season ${C.season}`,aw=awards(fixS(C.sst)),me=aw.filter(a=>a[3]==="me");C.last={n,aw};C.aw=C.aw||[];me.forEach(a=>C.aw.unshift(`${a[0]}, ${n}`));if(me.length)C.rep+=me.length*3;hall(`${n} (${C.name}'s career)`,won?colorsC().name:"",aw,won);C.sst={}};
 const compC=()=>(C.wm&&C.stage>1?"Women's ":"")+(C.comp||STAGE[C.stage].n);
 /* men or women: the two buttons on the quick match and tournament pages */
