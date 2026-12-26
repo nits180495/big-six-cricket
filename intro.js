@@ -42,5 +42,5 @@ const overScene=()=>{const x0=-1,z0=16,a=.75,v=1.15,mates=[fld[3],fld[4]],side=[
 /* before a ball: anyone we have not met yet? Returns true while the cameras are on them, and play goes on afterwards */
 const meet=h=>{const I=M.I,old=!I.iB,nt=M.hero&&!$("cap").hidden?[...$("cap").children].map(enTx):null;if(old){I.iB=[I.a,I.z];I.iW=I.cur==null?[]:[I.cur]}
  let nb=[I.a,I.z].filter(i=>!I.iB.includes(i));I.iB.push(...nb);const k=I.cur==null?null:(I.balls/6|0)+":"+I.cur,nk=k&&k!==I.iK&&!old,back=I.iW.includes(I.cur);if(k){I.iK=k;if(!back)I.iW.push(I.cur)}
- if(!tvOn())return false;const me=bx().findIndex(p=>p.id==="me");if(nb.includes(me))nb=[me];const l=[];if(nb.length)l.push(inScene(nb,nt));if(nk)l.push(ballScene(back,!nb.length&&nt));
- if(!l.length)return false;setUp();hud();cut(l,()=>ready(h));return true};
+ if(!tvOn())return false;const me=bx().findIndex(p=>p.id==="me");if(nb.includes(me))nb=[me];let l=[];if(nb.length)l.push(inScene(nb,nt));if(nk)l.push(ballScene(back,!nb.length&&nt));
+ l=farMeet(l);if(!l.length)return false;setUp();hud();cut(l,()=>ready(h));return true};

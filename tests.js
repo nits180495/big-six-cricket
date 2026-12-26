@@ -33,8 +33,8 @@ const tAgg=()=>{const I=M.I,left=tLeft(),wk=M.max-I.w,n=M.inn.length;
 /* batters in a Test defend more, and take more care with their timing */
 const TDEF={yorker:.5,full:.2,good:.5,short:.35,sd:.7,up:.55};
 /* asked at the end of an over: has the side that bats got enough? */
-const tEnough=()=>{const I=M.I,n=M.inn.length,left=tLeft(),all=tAll(),par=all*.26,l=tLead();if(I.balls%6||!I.balls||M.target)return false;
- return n===0?I.runs>=par*1.45||left<all*.6&&I.runs>=par*.95:n===1?l>=tLen().f*1.1||left<all*.4&&l>0:l>0&&(l>=par*1.75||left>=M.max*5&&l>=left*1.05+8)};
+const tPlenty=()=>{const I=M.I,n=M.inn.length,left=tLeft(),all=tAll(),par=all*.26,l=tLead();
+ return n===0?I.runs>=par*1.45||left<all*.6&&I.runs>=par*.95:n===1?l>=tLen().f*1.1||left<all*.4&&l>0:l>0&&(l>=par*1.75||left>=M.max*5&&l>=left*1.05+8)},tEnough=()=>!M.I.balls||M.I.balls%6||M.target?false:tPlenty();
 const tRuns=()=>M.tst.sim||M.side===1||!tBoss();
 const tStop=()=>{if(!M.tst)return false;if(!M.I.dec&&tRuns()&&tEnough())M.I.dec=1;return!!M.I.dec||tLeft()<=0};
 const tBall=(b,w,g=tAgg())=>{const e=(b-w)/100,r=Math.random(),pw=tLen().pw*(1-e*.9)*(.55+g*1.1),six=.036*g/.4*(1+e*1.5),four=.1*(.6+g)*(1+e);return r<pw?"W":r<pw+six?6:r<pw+six+four?4:r<pw+six+four+.34?1:r<pw+six+four+.4?2:0};
@@ -57,6 +57,10 @@ const tPitT=()=>{const s=M.tst.s,p=M.tst.p0;return s===9&&p!==3?"The pitch has d
 const tLines=()=>`<div class="tst">${tInns().filter(I=>I.balls||I.runs||I.dec).map(I=>`<p><span>${match_(M.T[I.tm].color)}${esc(M.T[I.tm].name)}<small>${tInN(I)}</small></span><b>${inTx(I)}</b></p>`).join("")}</div>`;
 const tDecl=()=>!!M&&!!M.tst&&!M.fin&&!M.over_&&mineBats()&&tBoss()&&!M.target&&M.I.balls>0&&(M.inn.length<2||tLead()>0);
 const tDeclare=()=>{M.I.dec=1;M.over_=true;M.fin=0;scn=null;scenes=[];O=S=null;endInn()};
+/* the button on the batting screen. It lights up, with a word once an innings, when there are enough runs */
+const tdUi=()=>{const b=$("tdec"),on=scr===null&&tDecl()&&/idle|run|fly/.test(ph);if(b.hidden===on){b.hidden=!on;document.body.classList.toggle("tdc",on)}if(!on)return;const h=tPlenty();b.classList.toggle("hot",h);if(h&&!M.I.dh&&ph==="idle"&&!skNote&&$("skn").hidden){M.I.dh=1;skNote=["Enough runs?","You can declare now"];skNote.I=M.I;skShow()}};
+const tAsk=()=>{if(!tDecl())return;const n=esc(M.T[1].name),h=tPlenty(),l=tLead();card(`<h2>Declare?</h2><p>${M.inn.length?`You ${tLd(l)}.`:`You are ${M.I.runs}/${M.I.w}.`} ${tOvs(tLeft())} left in the match.</p><div class="panel"><b>${h?"This is a good time to declare":"It is early to declare"}</b><p class="note">${h?`You have plenty of runs, and you need time to get ${n} out.`:M.inn.length?"A bigger lead would be safer.":"A few more runs would be safer."}</p></div>${tLines()}<button class="go ${h?"main":""}" data-k="dec">Declare<small>Stop batting and send ${n} in</small></button><button class="go ${h?"":"main"}" data-k="no">Keep batting</button>`,{dec:tDeclare,no:()=>{show(null);paused=false}})};
+$("tdec").onclick=()=>tapSheet("dec");
 /* called before each ball. Lunch and tea are only a few words, the end of the day is a page. Returns true if the page is up */
 const tBreak=()=>{if(!M.tst||M.I.balls%6||!tDue())return false;const nt=tRest();if(!nt){M.tst.say=1;return false}const d=M.tst.s/3|0;ph="pick";setUp();hud();store.save=M;keep();sfx.clap();
  card(`<h2>End of day ${d}</h2><p>${esc(tStat())}.${tPitT()?` ${tPitT()}`:""}</p>${tLines()}<button class="go main" data-k="go">Start day ${d+1}${d===4?", the last one":""}</button>${tDecl()?`<button class="go" data-k="dec">Declare<small>Stop batting and send ${esc(M.T[1].name)} in</small></button>`:""}<button class="go" data-k="skip">Skip day ${d+1}<small>The computer plays it for both teams</small></button>`,{go:()=>{show(null);paused=false;camSnap=true;ready(.6)},dec:tDeclare,skip:tSkip});return true};

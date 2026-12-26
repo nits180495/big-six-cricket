@@ -124,12 +124,12 @@ const camera=dt=>{const pt=portrait(),fc_=M&&fcCam(pt),fol=O&&ph==="play"&&O.vie
  else{const v=store.view||0;if(v===1){wantP.set(.55,pt?1.75:1.5,pt?-4.7:-4.1);wantL.set(.05,pt?.2:.7,7)}else if(v===2){wantP.set(.3,pt?4.8:4.4,pt?-7.4:-7);wantL.set(0,pt?-.4:.1,6)}else{wantP.set(.6,pt?2.7:2.3,pt?-5.3:-4.8);wantL.set(.08,pt?.2:.75,7)}}
  wantP.x*=-LH;wantL.x*=-LH;const k=camSnap?1:1-Math.exp(-dt*kP),l=camSnap?1:1-Math.exp(-dt*kL);cp.lerp(wantP,k);look.lerp(wantL,l);cam.fov=camSnap?fov:mix(cam.fov,fov,1-Math.exp(-dt*6));camSnap=false;cam.position.copy(cp);cam.lookAt(look);if((ph==="off"||!M)&&pt&&mfV)cam.setViewOffset(innerWidth,innerHeight,0,innerHeight/2-mfV[0],innerWidth,innerHeight);else if(cam.view&&cam.view.enabled)cam.clearViewOffset();cam.updateProjectionMatrix();
  /* sharp shadows where the camera looks */const sx_=cl(look.x,-60,60),sz=cl(look.z,-50,70),close=ph!=="play"&&ph!=="done";sun.target.position.set(close&&ph!=="show"?0:sx_,0,close&&ph!=="show"?9:sz);sun.position.set(sun.target.position.x-14,20,sun.target.position.z-8)};
-const frame=n=>{requestAnimationFrame(frame);const dt=Math.min(.05,(n-lastF)/1000);lastF=n;if(!(dt>0))return;clock+=dt;ctlFrame(dt);audFrame(dt);cdFrame(dt);runUi();fcUi();drsUi();hdrUi();duFrame();
+const frame=n=>{requestAnimationFrame(frame);if(gfSkip(n-lastF))return;const dt=Math.min(.05,(n-lastF)/1000);lastF=n;if(!(dt>0))return;clock+=dt;ctlFrame(dt);audFrame(dt);cdFrame(dt);runUi();fcUi();drsUi();hdrUi();tdUi();duFrame();
  if(!paused){if(freeze>0)freeze-=dt;else{const q=fcRun(dt);DT=q!==null?q:dt*(ph==="play"?O&&O.slow&&T<O.end*.02+.12?.5:1.2:1);tailT+=DT*tailK;step(DT)}}else if(ph==="off"){DT=dt;trailM.visible=false;bat.mood=.3;batShow(clock)}
  {const c=ph==="show"?"show":ph==="review"?"show rv":/play|miss|done/.test(ph)?"cine":"";if($("hud").className!==c)$("hud").className=c}
  {const e=$("board"),v=Math.round((M?.gd?$("coach"):e).getBoundingClientRect().bottom);if(v&&v!==e.bb&&!/show/.test(ph)){e.bb=v;document.body.style.setProperty("--bb",v+"px")}}
  if(want&&!paused&&/aim|idle/.test(ph))wantOpen();
- cheer=Math.max(0,cheer-dt);crowdFrame(dt);stands.forEach((s,i)=>{s.userData.y??=s.position.y;s.position.y=s.userData.y+(cheer>0?Math.abs(Math.sin(clock*11+i))*.35*Math.min(1,cheer):0)});clouds.forEach(c=>c.position.x+=dt*.7);
+ cheer=Math.max(0,cheer-dt);crowdFrame(dt);gfFrame(dt);stands.forEach((s,i)=>{s.userData.y??=s.position.y;s.position.y=s.userData.y+(cheer>0?Math.abs(Math.sin(clock*11+i))*.35*Math.min(1,cheer):0)});clouds.forEach(c=>c.position.x+=dt*.7);
  confetti.forEach(o=>{if(!o.visible)return;const u=o.userData;u.t-=dt;u.v.y-=9*dt;u.v.multiplyScalar(1-dt*.8);o.position.addScaledVector(u.v,dt);o.rotation.x+=dt*6;o.rotation.y+=dt*4;if(u.t<0||o.position.y<0)o.visible=false});
  /* the landing marker belongs to aiming and the ball in the air, never to replays, cut scenes or menus */
  if(!/aim|fly/.test(ph))mark.visible=markP.visible=false;

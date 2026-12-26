@@ -20,6 +20,6 @@ const scoreV=()=>{const l=[...M.inn,M.I],now=scI===M.inn.length||scI<0,I=l[scI]|
 $("scbody").addEventListener("click",e=>{const b=e.target.closest("[data-si]");if(b){scI=+b.dataset.si;scoreV()}});
 $("scback").onclick=()=>{if(scFrom==="match"){show(null);paused=false}else{if(scFrom==="end")paused=true;show(scFrom)}};
 /* a tap on the field circle or the score opens it at once between balls, or as soon as this ball is over */
-let want="";const wantOpen=()=>{const k=want;want="";if(k==="field"&&fieldOff("match"))return;paused=true;k==="field"?openField("match"):k.startsWith("p:")?openProf(k.slice(2)):openScore("match")};
+let want="";const wantOpen=()=>{const k=want;want="";if(k==="field"&&fieldOff("match"))return;if(k==="dec"&&!tDecl())return;paused=true;k==="dec"?tAsk():k==="field"?openField("match"):k.startsWith("p:")?openProf(k.slice(2)):openScore("match")};
 const tapSheet=k=>{if(!M||paused||ph==="show"||k==="field"&&fieldOff("match"))return;wake();want=k;if(/aim|idle/.test(ph))wantOpen()};
 $("radar").parentNode.onclick=()=>tapSheet("field");$("board").onclick=e=>{if(!e.target.closest(".pn"))tapSheet("score")};$("pscore").onclick=()=>openScore("paused");
