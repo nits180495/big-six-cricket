@@ -25,11 +25,11 @@ const needL=l=>LV[l].need-(l&&C.pl[l]?l<=(C.old??-1)?14:4:0),newL=l=>l>C.top&&(l
 const bestL=()=>{for(let l=5;l>0;l--)if(evOf(C.wi,l)&&canL(l))return l;return 0};
 const teamL=l=>l===3?"the Big Six League":l===4?`${TEAMS[C.nat][0]} A`:l===5?TEAMS[C.nat][0]:LV[l].n.toLowerCase();
 /* the squads are named: the biggest team that wants you */
-const pickEv=()=>{const l=bestL();if(l===3&&(C.club==null||!C.pl[3])){C.offers=mix_([0,1,2,3,4,5,6,7,8,9]).slice(0,3).map((c,i)=>[c,Math.round(60+Math.min(C.rep,900)*.8+rnd(0,120)-i*20)]);cmsg+="League clubs are bidding for you. ";saveC();return}startEv(l)};
-const startEv=l=>{const was=C.lv,lost=[5,4,3,2,1].filter(k=>k>l&&C.pl[k]&&evOf(C.wi,k));lost.forEach(k=>C.pl[k]=0);C.pl[l]=1;const up=l>C.top;if(up){C.top=l;C.nw=l}if(l===3&&C.offers){delete (C.tm||{})[3];C.caps[3]=0}C.offers=null;swTeam(l);C.ev=evOf(C.wi,l);C.comp=C.ev.n;C.sst={};C.fx=fxOf(C.ev);C.ix=0;C.w=0;C.po=0;C.goals=null;
+const pickEv=()=>{const l=bestL();if(l===3&&cyDone()){C.offers=[];C.gone=0;C.rn=C.club==null?null:Math.round(aucV0()*(.8+hash(C.id+C.season)%20/100)/5)*5;cmsg+=C.rn?"Your league contract has run out. ":"League clubs want you. It's auction day. ";saveC();return}startEv(l)};
+const startEv=l=>{const was=C.lv,lost=[5,4,3,2,1].filter(k=>k>l&&C.pl[k]&&evOf(C.wi,k));lost.forEach(k=>C.pl[k]=0);C.pl[l]=1;const up=l>C.top;if(up){C.top=l;C.nw=l}if(l===3&&C.offers&&!C.kp){delete (C.tm||{})[3];C.caps[3]=0}C.offers=null;swTeam(l);C.ev=evOf(C.wi,l);C.comp=C.ev.n;C.sst={};C.fx=fxOf(C.ev);C.ix=0;C.w=0;C.po=0;C.goals=null;
  if(lost.length)cmsg+=`${lost[0]>3?teamL(lost[0]):["","Your district","Your state","Your league club"][lost[0]]} left you out this time. `;cmsg+=`Next: the ${compC()}${l!==was&&!up?`, with ${colorsC().name}`:""}. `;saveC()};
 /* the next tournament, or the next season */
-const nextEv=()=>{C.wi++;if(C.wi>=SEA.length){cmsg+=rvSeason();if(ageEnd()){swTeam(C.top);return}C.season++;C.wi=0;cmsg+=`Season ${C.season} starts. `;ageUp()}pickEv()};
+const nextEv=()=>{C.wi++;breakC(C.wi>=SEA.length);if(C.wi>=SEA.length){cmsg+=rvSeason();if(ageEnd()){swTeam(C.top);return}C.season++;C.wi=0;cmsg+=`Season ${C.season} starts. `;ageUp()}pickEv()};
 const startSeasonC=()=>{C.season=1;C.wi=0;ageUp();startEv(0)};
 /* the end of a tournament. How it went stays in the calendar */
 const endSeasonC=won=>{const w=C.cr?.s===C.season&&C.cr.ws[C.wi],e=C.ev;if(w)w.r=won?"Won":C.po===2?"Lost the final":C.po===1?"Lost the semi-final":e.ty==="s"?`Lost ${C.ix-C.w}-${C.w}`:`Won ${C.w} of ${e.g}`;if(!won)cmsg+=`The ${compC()} is over for you. `;careerClose(won);nextEv()};

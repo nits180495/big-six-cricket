@@ -11,7 +11,7 @@ const ageUp=()=>{C.pk=Math.max(C.pk||0,ovr());if(C.dec===C.season)return;C.dec=C
  if(a<AG.old)return;const y=a>=38?3:a>=36?2:1,l=[];for(const[k,n]of skOf()){const b=BODY.test(k)&&!(k==="pace"&&isSpin(C.k)),d=Math.min(b?y:y-1,C.sk[k]-45);if(d>0){C.sk[k]-=d;l.push(`${n} -${d}`)}}
  cmsg+=` You are ${a} now.${l.length?` Age is catching up: ${l.join(", ")}.`:""}${a===AG.end?" This is your last season.":""}`};
 /* the last season is over: only the farewell is left. Returns true if so */
-const ageEnd=()=>{if(ageC()<AG.end)return false;C.far=1;C.offers=null;cmsg+=`At ${AG.end}, it is time to say goodbye. One last match is waiting for you.`;return true};
+const ageEnd=()=>{if(ageC()<AG.end)return false;C.far=1;C.offers=C.inj=null;cmsg+=`At ${AG.end}, it is time to say goodbye. One last match is waiting for you.`;return true};
 /* ---- the farewell match, against the best of the rest of the world ---- */
 const starsC=()=>{const own=TEAMS[C.nat][1],l=(C.wm?TEAMS.flatMap((t,i)=>i===C.nat?[]:wTeam(200+i).xi):POOL).filter(p=>p.c!==own).sort((a,b)=>rate(b)-rate(a)),xi=[],take=(n,r)=>{for(const p of l)if(n>0&&p.role===r&&!xi.some(q=>q.n===p.n)){xi.push(p);n--}};take(4,"BAT");take(1,"WK");take(2,"AR");take(4,"BWL");for(const p of l)if(xi.length<11&&!xi.some(q=>q.n===p.n))xi.push(p);return{name:"World Stars",short:"WST",color:"#27304f",accent:"#ffc629",wm:C.wm?1:0,star:[...xi].sort((a,b)=>rate(b)-rate(a))[0].id,xi}};
 const farPlay=()=>{const mk=()=>{const{all:_a,out:_o,inn:_i,rs:_r,...m}=squadC();return m},mine=mk();cview="player";C.ms=["F",C.id].join();if(!C.goals)C.goals=newGoals();saveC();toss({mode:"career",hero:1,far:1,T:[mine,starsC()],overs:C.ov,lv:LV[C.lv].lv+DIFFS[C.df??2][3],venue:C.season%3,label:"Farewell match",key:C.ms},mk)};

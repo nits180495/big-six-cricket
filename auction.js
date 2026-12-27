@@ -1,0 +1,33 @@
+/* auction day in a career: ten clubs, one hammer. Loaded after road.js.
+   C.offers (an empty list since 4.8) means the player waits for the auction. C.cy: the season the contract was signed, for CTY seasons. C.rn: what the old club would pay to keep the player, when a contract has run out.
+   AU is the auction on the page. It is the same every time it is opened, so leaving and coming back changes nothing */
+const CTY=3,AUB=50;let AU=null;
+const aucV0=()=>Math.round((40+Math.max(0,ovr()-64)**1.6*6+Math.min(C.rep,1600)*.45)*(1+form5()*.03));
+const stepP=p=>p<100?10:p<200?20:p<500?25:p<1000?50:100;
+/* the whole auction, bid by bid. f is the club the player hopes for: it always takes part and goes a little higher */
+const aucPlan=f=>{let q=hash(`${C.id}/${C.season}/${C.name}`)%2147483646+1;const R=()=>(q=q*16807%2147483647)/2147483647,V=aucV0(),l=Array.from({length:10},(_,i)=>i).map(i=>[i,R()]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]).slice(0,4+(R()*3|0));if(!l.includes(f))l[0]=f;
+ const top={};l.forEach(c=>top[c]=Math.max(AUB,V*(.62+R()*.5)*(c===f?1.22:1)));const ev=[];let p=0,h=-1;for(;;){const n=h<0?AUB:p+stepP(p),m=l.filter(c=>c!==h&&top[c]>=n);if(!m.length){if(h<0){h=f;p=AUB;ev.push([h,p])}break}h=m[R()*m.length|0];p=n;ev.push([h,p])}
+ /* the last few bids come after the hammer has gone up once */for(let i=Math.max(1,ev.length-1-(R()*3|0));i<ev.length;i++)if(R()<.7)ev[i][2]=1;return ev};
+const aucSay=(c,p,k)=>{const n=CLUBS[c][0],m=lakh(p);return[`${m} with ${n}.`,`${n} go to ${m}.`,`${m}! ${n} want this player.`,`And ${n} are in at ${m}.`][k%4]};
+const aucGo=()=>{if(!AU||AU.f<0)return;AU.ev=aucPlan(AU.f);AU.i=-1;AU.s="run";AU.t="Ladies and gentlemen, the next player.";AU.h=-1;AU.p=0;career();aucT(900)};
+const aucT=ms=>{clearTimeout(AU.tm);const a=AU;a.tm=setTimeout(()=>{a.tm=0;if(AU===a&&scr==="career"&&C?.offers&&cview==="player")aucStep()},ms)};
+/* one step: a bid, or the hammer going up */
+const aucStep=()=>{const a=AU,n=a.ev[a.i+1];if(n&&!(n[2]&&!a.w)){a.i++;a.w=0;[a.h,a.p]=n;a.t=aucSay(a.h,a.p,a.i+a.h);tone(520+a.i*9,620+a.i*9,.12,.07);aucUi();return aucT(a.i<4?760:a.ev.length-a.i<5?880:Math.max(330,620-a.i*12))}
+ a.w=(a.w||0)+1;if(a.w===1){a.t="Going once...";tone(300,260,.14,.1);aucUi();return aucT(1000)}if(a.w===2&&!n){a.t="Going twice...";tone(300,240,.16,.12);aucUi();return aucT(1100)}
+ aucEnd()};
+const aucEnd=()=>{const a=AU,l=a.ev.at(-1);clearTimeout(a.tm);[a.h,a.p]=l;a.i=a.ev.length-1;a.s="sold";a.t=`Sold to ${CLUBS[a.h][0]}!`;sfx.pad();setTimeout(()=>sfx.clap(),160);jingle("fifty");career();$("career").scrollTop=0};
+/* the club c for x lakh */
+const signC=(c,x)=>{const same=C.club===c;C.club=c;C.cash+=x;C.cy=C.season;C.rn=null;C.kp=same?1:0;AU=null;cmsg=`You've signed for ${CLUBS[c][0]} for ${plur(CTY,"season")}. `;if(evOf(C.wi,3))startEv(3);else{/* a career from before 4.6 signs between two seasons */C.offers=null;C.top=C.old=C.nw=3;C.pl[3]=1;nextEv()}C.kp=0};
+/* the contract has run out. The club wants to keep good players, at a little under what an auction could bring */
+const cyDone=()=>{if(C.club==null)return true;if(C.cy==null){C.cy=C.season;return false}return C.season>=C.cy+CTY};
+const aucCard=()=>`<div class="lotc"><b class="big">${esc(C.name)}</b><small>${typN()}, ${TEAMS[C.nat][0]}. Age ${ageC()}</small><p><span><b>${ovr()}</b>Overall</span><span><b>${formR().toFixed(1)}</b>Form</span><span><b>${num(C.rep)}</b>Reputation</span></p></div>`;
+const clubP=pickable=>`<div class="pads_" role="group" aria-label="Clubs">${CLUBS.map((c,i)=>{const on=pickable?AU?.f===i:AU.h===i,out=!pickable&&AU.s==="run"&&AU.i>2&&!AU.ev.slice(Math.max(0,AU.i-6)).some(e=>e[0]===i);return`<button ${pickable?`data-c="fav:${i}" aria-pressed="${on}"`:"disabled"} class="${on?"on":""}${out?" out":""}" style="--t:${c[2]};--x:${onC(c[2])}" aria-label="${c[0]}">${c[1]}${!pickable&&AU.f===i?`<i data-ic="star"></i>`:""}</button>`}).join("")}</div>`;
+const aucLive=()=>`<p class="apr"><small>${AU.s==="sold"?"Sold for":AU.p?"Highest bid":`Starts at ${lakh(AUB)}`}</small><b>${AU.p?lakh(AU.p):"-"}</b><span>${AU.h<0?"":CLUBS[AU.h][0]}</span></p><p class="aln" aria-live="polite">${AU.t}</p>`;
+const aucUi=()=>{const e=$("aucx");if(!e)return;e.innerHTML=aucLive()+clubP(0);e.querySelector(".apr b").classList.add("pop")};
+const adayV=()=>{if(C.rn&&!C.gone){const c=CLUBS[C.club];return`${cmsg?`<div class="panel"><b>${cmsg}</b></div>`:""}<div class="panel"><h3>Your contract is over</h3><p>${c[0]} want to keep you for ${plur(CTY,"more season")}.</p><p class="apr"><small>Their offer</small><b>${lakh(C.rn)}</b></p><p class="note">Go to the auction and any club can bid. It can bring more money or less, and maybe a new team. If you leave, the captaincy stays behind.</p></div>${barV(`<button class="go" data-c="gone">Go to the auction</button><button class="go main" data-c="keep_">Stay</button>`)}`}
+ if(!AU||AU.id!==C.id+C.season)AU={id:C.id+C.season,f:-1,s:"fav",h:-1,p:0};
+ if(AU.s==="fav")return`${newsV("")}${cmsg&&!C.gone?`<div class="panel"><b>${cmsg}</b></div>`:""}<div class="panel auc"><h3>League auction day</h3>${aucCard()}<p class="ask">Which club do you hope for?</p>${clubP(1)}<p class="note">Your favourite goes a little higher for you, but the highest bid wins. The contract is for ${plur(CTY,"season")}.</p></div>${barV(`<button class="go main" data-c="auc" ${AU.f<0?"disabled":""}>${AU.f<0?"Pick a club first":"Start the auction"}</button>`)}`;
+ if(AU.s==="run"){/* back on the page after a visit somewhere else */if(!AU.tm)aucT(700);return`<div class="panel auc"><h3>League auction day</h3>${aucCard()}<div id="aucx">${aucLive()}${clubP(0)}</div></div>${barV(`<button class="go" data-c="hammer">Skip to the end</button>`)}`}
+ const c=CLUBS[AU.h];return`<div class="panel auc sold" style="--t:${c[2]};--x:${onC(c[2])}"><h3>League auction day</h3>${aucCard()}<div class="sld"><b class="big">Sold!</b><span>${c[0]}</span><b class="big">${lakh(AU.p)}</b><small>${AU.f===AU.h?"The club you hoped for":`${CLUBS[AU.f][0]} stopped at ${lakh(AU.ev.filter(e=>e[0]===AU.f).at(-1)?.[1]||AUB)}`}</small></div><p class="note">${plur(AU.ev.length,"bid")}. The contract is for ${plur(CTY,"season")}.</p></div>${barV(`<button class="go main" data-c="sign:${AU.h}">Sign the contract</button>`)}`};
+/* the buttons of these pages. True when it was one of them */
+const aucTap=(c,v)=>{if(!C?.offers)return false;if(c==="fav"){AU.f=+v;return true}if(c==="auc"){if(AU.f>=0)aucGo();return true}if(c==="hammer"){aucEnd();return true}if(c==="gone"){C.gone=1;AU=null;return true}if(c==="keep_"){signC(C.club,C.rn);return true}if(c==="sign"){if(AU?.s==="sold")signC(AU.h,AU.p);return true}return false};
