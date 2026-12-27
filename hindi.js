@@ -3119,10 +3119,10 @@ A Nits Gaming game=Nits Gaming का गेम
 Hat-trick!=हैट्रिक!
 Hat-trick ball=हैट्रिक बॉल
 # ball(s)=# गेंदें
-Arnav Sethi and Clara Whitby=Arnav Sethi और Clara Whitby
-Commentator: Arnav Sethi=कमेंटेटर: Arnav Sethi
-In Settings you can pick Clara Whitby, or both taking turns=सेटिंग्स में आप Clara Whitby को चुन सकते हैं, या दोनों को बारी-बारी से
-Indian, full of energy=भारतीय, जोश से भरपूर`;
+Indian, full of energy=भारतीय, जोश से भरपूर
+Arnav Sethi and Tara Anand=Arnav Sethi और Tara Anand
+Commentators: Arnav Sethi and Tara Anand take turns, or pick one in Settings=कमेंटेटर: Arnav Sethi और Tara Anand बारी-बारी से बोलते हैं, या सेटिंग्स में एक चुनें
+Indian, quick and joyful=भारतीय, तेज़ और खुशमिज़ाज`;
 let hiX=null,hiR=null,hiO=null;const hiC=new Map,hiN=new WeakMap,hiA=new WeakMap,HIAT=["aria-label","placeholder","label"];
 const hiOn=()=>store.lang==="hi";
 const hiMake=()=>{const num="(\\d[\\d,.]*\\d|\\d)";hiX=new Map;hiR=[];for(const l of HITX.split("\n")){const i=l.indexOf("=");if(i<1)continue;const k=l.slice(0,i),v=l.slice(i+1);

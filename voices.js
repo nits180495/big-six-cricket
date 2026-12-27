@@ -1,7 +1,7 @@
 /* the commentary box: two made-up commentators, recorded line by line (snd/say0.mp3, snd/say1.mp3). lines.js holds the words and where each recording sits. Loaded before audio.js */
 const CMTR=VO.map(v=>({n:v.n,d:v.d}));
-/* the first one does it alone, unless the other is chosen, or both: then they swap every over, as on television */
-const voxOf=()=>store.vox??0;
+/* unless one is chosen, they swap every over, as on television */
+const voxOf=()=>store.vox??"mix";
 const cmtr=()=>{const v=voxOf();if(CMTR[v])return+v;return M&&M.cd?((M.cd.a*100|0)+M.inn.length+(M.I.balls/6|0))%2:0};
 /* the other one, for a quick word after a big moment */
 const cmtr2=()=>CMTR[voxOf()]?+voxOf():1-cmtr();
