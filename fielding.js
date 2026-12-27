@@ -32,7 +32,7 @@ const planJob=(m,n,e,tE,old)=>{const g=m.g.position,k=m.g.scale.x,dx=e[0]-g.x,dz
  j.d=Math.hypot(j.tx-j.sx,j.tz-j.sz);j.dive=j.style==="fwd"||j.style==="side";j.t1=j.dive?tE:Math.min(tE-.06,t0+Math.max(.22,j.d/5.4+.42));j.t1=Math.max(j.t1,t0+.05);return j};
 const planField=()=>{const tE=O.end*.02,e=O.pts[O.end].slice(0,3);O.jobs=[];O.fum=0;O.dived=false;O.e=e;O.cr=pick([0,1,2,3]);[...fld,kp,bwl].forEach((m,n)=>{if(n===O.ch){const r=Math.hypot(e[0],e[2]-9),k=Math.min(1,(R-1.4)/r);O.jobs[n]={ch:1,tx:e[0]*k,tz:9+(e[2]-9)*k}}else if(n===O.k&&O.runs<4&&!S.block){const j=O.jobs[n]=planJob(m,n,e,tE,/* in a two-player match both phones must agree on the throw, whatever their version */n<9&&isDu());O.dived=!O.out&&(n===9&&isDu()?planJob(m,n,e,tE,1).dive:j.dive);if(O.drop&&j.up&&n<9)O.fum=.6}})};
 /* the throw leaves the hand this long after the ball was hit */
-const throwAt=()=>O.end*.02+(O.dived?.35:0)+(O.fum||0)+.44;
+const throwAt=()=>O.end*.02+(O.dived?.35:0)+(O.fum||0)+(O.bt!=null?.3:.44);
 const midH=q=>[(q.hL[0]+q.hR[0])/2,(q.hL[1]+q.hR[1])/2,(q.hL[2]+q.hR[2])/2];
 const doJob=(m,n,j,p,tE)=>{const e=O.e,t=T-tE,k=j.k,g=m.g.position;
  if(T<j.t1){const D_=j.t1-j.t0,u=cl((T-j.t0)/D_),w=glide(u,Math.min(.5,.5/D_),j.dive?.02:Math.min(.45,.38/D_));g.x=mix(j.sx,j.tx,w);g.z=mix(j.sz,j.tz,w);m.vv=j.d/D_}
@@ -48,12 +48,12 @@ const doJob=(m,n,j,p,tE)=>{const e=O.e,t=T-tE,k=j.k,g=m.g.position;
  const L=m.local(e);
  /* a dropped catch pops out and falls */
  if(O.drop&&j.up&&(n>8||t<O.fum)){m.mood=-1;if(t<.12)return m.cup("ct",j.dive?clip(DVS[j.style==="fwd"?0:j.s],t):j.style==="high"?HIGH(e[1]):LOW,e,1,0,0,15);return j.dive?m.go("dr",clip(DVS[j.style==="fwd"?0:j.s],t),14):n>8&&t>.7?m.go("ds",DESPAIR(t-.7),8):m.go("lo",LOW,9)}
- if(O.out||n>8){if(O.out)O.held=n;const end=j.dive?1.02:.66;
+ if(O.out||n>8&&O.bt==null){if(O.out)O.held=n;const end=j.dive?1.02:.66;
   if(O.out&&t>end){m.mood=1;return m.go("ce"+O.cr,{...CELEB[O.cr](t-end),cup:[0,1,0]},9)}m.mood=O.out?.8:.1;
   if(j.dive){const q=clip(DVS[j.style==="fwd"?0:j.s],t);return m.cup("dh",q,mixP(L,midH(q),sm01(.06,.3,t)),1,1,1,18)}
   const s=sm01(.04,.46,t),to=[.02,1.16,.31];return m.cup("ch",j.style==="high"?HIGH(mix(e[1]/k,1.16,s)):HIGH(1.1),mixP(L,to,s),1,1,1,j.style==="high"?14:8)}
  /* gather it and throw, from one knee after a dive */
- const c=t-(O.dived?.35:0)-O.fum,has=T<throwAt()?1:0,te=O.th?O.th.e:O.rn?endOf(e):0;if(c<0){const q=clip(DVS[j.style==="fwd"?0:j.s],t);return m.cup("dh",q,mixP(L,midH(q),sm01(.05,.25,t)),1,1,1,18)}
+ const c=(t-(O.dived?.35:0)-O.fum)*(O.bt!=null?1.47:1),has=T<throwAt()?1:0,te=O.th?O.th.e:O.bt!=null?O.bt:O.rn?endOf(e):0;if(c<0){const q=clip(DVS[j.style==="fwd"?0:j.s],t);return m.cup("dh",q,mixP(L,midH(q),sm01(.05,.25,t)),1,1,1,18)}
  if(c>1.0)return m.move("rf",READY_F,7);m.turnTo(te?.75:.05,te?18.1:-.4,13);const q=throwK(c,O.dived);m.cup("th",q,O.dived||O.fum?midH(q):mixP(L,midH(q),sm01(0,.09,c)),1-sm01(.09,.2,c),has,1,has?20:12)};
 const doChase=(m,j,tE)=>{const t=T-tE,g=m.g.position,e=O.e;m.mood=t>0?-.8:0;if(j.dv){const f=dirOf(m.g.rotation.y),s=1.7*(1-Math.exp(-(t+.36)*4.5));g.x=j.dx+f[0]*s;g.z=j.dz+f[1]*s;return t<1.12?m.go("dv",clip(DVS[0],t),16):m.go("ds",DESPAIR(t-1.12),6)}
  if(T>.3&&t<.1){m.seek(j.tx,j.tz,7.2,8);m.turnTo(j.tx,j.tz,8)}else if(t>=.1){const s=m.S_||{x:0,z:0};m.seek(g.x+s.x*.25,g.z+s.z*.25,4,9)}
@@ -65,7 +65,7 @@ const fieldAnim=(e,tE)=>{const p=[ball.position.x,ball.position.y,ball.position.
   if(O.out&&t>.12+n*.03){m.mood=1;const c=O.held===undefined?null:(O.held===9?kp:O.held===10?bwl:fld[O.held]).g.position,d=c?Math.hypot(c.x-g.x,c.z-g.z):99;if(d<26&&d>2.3){const a=Math.atan2(g.x-c.x,g.z-c.z);m.seek(c.x+Math.sin(a)*2,c.z+Math.cos(a)*2,5.6,8);m.turnTo(c.x,c.z,9)}m.move("cz",CHEER(clock+n*.21,n%3),9,{over:q=>{armTo(q,0,150,50,.6);armTo(q,1,150,50,.6)}});return}
   if(n>8){const kpr=n===9,at=kpr?KPE:[.9,18.2],T0=S.edge?.9:.32;m.mood=O.runs>=4&&t>0?-.5:0;
    if(live&&T>T0)m.seek(at[0],at[1],kpr?6.4:4.6,8);else if(!kpr&&T<.6)m.seek(g.x,g.z-.3,1.2,6);if(T>.12&&Math.hypot(p[0]-g.x,p[2]-g.z)>1.5)live&&T>T0?m.runFace(at[0],at[1],p[0],p[2],7,.35):m.turnTo(p[0],p[2],7,.35);
-   const mineT=live&&!O.ow&&O.k<9&&T>=throwAt()&&(kpr?!O.te:O.te),near=Math.hypot(p[0]-g.x,p[2]-g.z);
+   const mineT=live&&!O.ow&&(O.k<9||O.bt!=null&&!btHit())&&T>=throwAt()&&(kpr?!O.te:O.te),near=Math.hypot(p[0]-g.x,p[2]-g.z);
    if(mineT&&(O.kc||near<9)&&Math.hypot(m.S_?m.S_.x:0,m.S_?m.S_.z:0)<1){m.cup("ca"+(O.kc?1:0),O.kc?HIGH(1.05):READY_F,O.kc||near>2.2?[0,1.02,.42]:p,1,+!!O.kc,+(!!O.kc||near>2.2),O.kc?9:13);return}
    return O.runs>=4&&t>.1?m.move("ds",kpr?alive(HANDSHIP,clock):DESPAIR(t),5):m.move("rf",READY_F,8,{arms:kpr&&near<9?READY_F:undefined})}
   /* the others move towards the ball to back up */
@@ -78,7 +78,7 @@ const runMan=(f,x,far,u,n,rev)=>{const g=f.g.position,l=Math.min(Math.max(0,u|0)
  if(f.r0===undefined||f.rO!==O){f.r0=g.z;f.rO=O}const a=l===0?f.r0:A,b=last?(up?17.35:.55):B,z=mix(a,b,glide(cl(w+(rev?-.03:.03)),.17,last?.05:.13)),done=u>=n-1e-4;
  const oz=g.z;if(done){const tz=(up?17.35:.55)+(up?.75:-.75);f.seek(x*1.12,tz,2.6,6);/* the way they are really moving, also when they pull up and go back */if(Math.abs(f.S_.z)>.8)f.turn(f.S_.z>0?0:PI,11)}else{const dz=z-g.z,h=Math.max(DT,1e-4),v0=f.S_&&f.S_.c>clock-.2?f.S_.z:0,vt=Math.sign(dz)*Math.min(Math.abs(dz)*(1-Math.exp(-h*11))/h,8.8),m=(v0+cl(vt-v0,-34*h,34*h))*h;g.z+=m;g.x+=(x-g.x)*Math.min(1,DT*4);f.S_={x:0,z:m/Math.max(DT,1e-4),c:clock}}
  const v=(g.z-oz)/Math.max(DT,1e-4);if(Math.abs(v)>1&&!done)f.turn(v>0?0:PI,11);
- const turning=!last&&(up?g.z>14.9:g.z<3)&&w>.5||l>0&&w<.05,tight=last&&!rev&&w>.8&&w<.999&&T>=throwAt()&&O.runs<4;
+ const turning=!last&&(up?g.z>14.9:g.z<3)&&w>.5||l>0&&w<.05,tight=last&&T>=throwAt()&&O.runs<4&&(rev?O.bt!=null&&w<.16&&w>.002:w>.8&&w<.999);
  turning||tight?Math.abs(v)>1.3?f.loco({bat:1,k:"s",low:.2,w:16,over:STRETCH}):f.go("sl",SLIDE,17):f.move(done?"wait2":"rn",done?LEANB(clock):BACKUP,7,{bat:1})};
 /* the last strides with the bat reaching out along the ground */
 const STRETCH=q=>{q.neck=[.04,q.neck[1]-.12,q.neck[2]+.16];q.nod=[.1,0,0];q.hR=[.17,.6,.74];q.tip=RIG.add(q.hR,RIG.nm([.06,-.62,.78]),.9);q.wr=[0,0,0];q.yaw=[q.yaw[0],-.25,0]};

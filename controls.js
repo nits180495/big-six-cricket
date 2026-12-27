@@ -7,20 +7,20 @@ const aimVec=()=>{if(Math.hypot(...padV)>.35)return padV;if(Math.hypot(...stickV
 const aimDir=()=>{const[x,y]=aimVec();return Math.hypot(x,y)<.25?null:fldA(Math.atan2(x,y)*180/Math.PI)};
 /* play a shot at an angle, as it is on the screen: a left-hander's off side is on the left */
 const hitAt=(a,ground,lag=0)=>{if(a===null)return swing(0,null,ground,lag);a*=LH;if(Math.abs(a)>135)return swing(9,null,ground,lag);a=cl(a,-112,112);swing(Math.abs(a)<24?0:a<0?-1:1,a,ground,lag)};
-const hitStick=g=>hitAt(aimDir(),g);
+const hitStick=(g,lag)=>hitAt(aimDir(),g,lag);
 /* one tap: the batter reads the ball for you */
-const hitAuto=()=>{if(ph==="fly"&&D)swing(D.len==="yorker"?9:D.len==="full"&&Math.abs(D.xc-.12)<.4?0:D.xc>.17?1:-1)};
+const hitAuto=lag=>{if(ph==="fly"&&D)swing(D.len==="yorker"?9:D.len==="full"&&Math.abs(D.xc-.12)<.4?0:D.xc>.17?1:-1,null,undefined,lag)};
 
 /* touch and mouse on the pitch */
 let ptr=null,aim0=null;
 const flash=(x,y,dx,dy)=>{const l=$("sw"),n=Math.hypot(dx,dy);l.style.cssText=`left:${x}px;top:${y}px;width:${Math.max(90,n)}px;transform:rotate(${Math.atan2(dy,dx)}rad)`;l.classList.remove("on");void l.offsetWidth;l.classList.add("on")};
 const grab=e=>{aim0={...aim};held.ptr=1;ptr.g=aimGrab(e.clientX,e.clientY)};
 $("c").addEventListener("pointerdown",e=>{if(ph==="show")return skipScene();if(paused||!M||ptr&&ptr.id!==e.pointerId)return;wake();if(fcOn()){if((D?.stf||O.fc).k!=="t")fcDo(0);return}const m=mode_();ptr={id:e.pointerId,h:[[e.clientX,e.clientY,performance.now()]],t:performance.now(),done:0};
- if(batting()){if(m==="tap")hitAuto();return}
- if(ph==="run"&&(m==="swipe"||m==="tap")){ptr.done=1;return bowlGo()}
+ if(batting()){if(m==="tap")hitAuto(tapLag(e));return}
+ if(ph==="run"&&(m==="swipe"||m==="tap")){ptr.done=1;return bowlGo(tapLag(e))}
  if(ph==="aim"){if(m==="tap"){ptr.done=1;if(T>.4)bowlGo();return}grab(e)}});
 addEventListener("pointermove",e=>{if(!ptr||e.pointerId!==ptr.id)return;const now=performance.now(),h=ptr.h;h.push([e.clientX,e.clientY,now]);while(h.length>2&&now-h[0][2]>130)h.shift();if(ptr.done)return;const dx=e.clientX-h[0][0],dy=e.clientY-h[0][1],n=Math.hypot(dx,dy),m=mode_();
- if(batting()){if(m!=="swipe"||n<26)return;ptr.done=1;flash(h[0][0],h[0][1],dx,dy);/* the swing began when the finger did */hitAt(fldA(Math.atan2(dx,-dy)*180/Math.PI),undefined,Math.min(.025,(now-h[0][2])/2000))}
+ if(batting()){if(m!=="swipe"||n<26)return;ptr.done=1;flash(h[0][0],h[0][1],dx,dy);/* the swing began when the finger did */hitAt(fldA(Math.atan2(dx,-dy)*180/Math.PI),undefined,Math.min(.025,(now-h[0][2])/2000)+tapLag(e))}
  else if(ph==="aim"&&m!=="tap"){if(!held.ptr)return grab(e);/* swipe: a quick flick up bowls, unless it began on the ring */const up=m==="swipe"&&!ptr.g.on&&now-ptr.t<260&&dy<0&&Math.abs(dx)<-dy*.8;if(!up)aimDrag(ptr.g,e.clientX,e.clientY);else if(dy<-55){Object.assign(aim,aim0);held.ptr=0;ptr.done=1;flash(h[0][0],h[0][1],dx,dy);bowlGo()}}});
 const lift=e=>{if(!ptr||e.pointerId!==ptr.id)return;if(e.type==="pointerup"&&!ptr.done&&ptr.g&&held.ptr)aimDrag(ptr.g,e.clientX,e.clientY);ptr=null;held.ptr=0};addEventListener("pointerup",lift);addEventListener("pointercancel",lift);
 
@@ -29,8 +29,8 @@ const SK_R=44,knob=()=>{$("stick").firstElementChild.style.transform=`translate(
 const stickTo=e=>{const r=$("stick").getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/SK_R,y=-(e.clientY-r.top-r.height/2)/SK_R,n=Math.max(1,Math.hypot(x,y));stickV=[x/n,y/n];knob()};
 $("stick").addEventListener("pointerdown",e=>{e.preventDefault();wake();skId=e.pointerId;$("stick").setPointerCapture(skId);stickTo(e)});$("stick").addEventListener("pointermove",e=>{if(e.pointerId===skId)stickTo(e)});
 for(const t of["pointerup","pointercancel","lostpointercapture"])$("stick").addEventListener(t,e=>{if(e.pointerId!==skId)return;skId=null;stickV=[0,0];knob()});
-const hitBtn=b=>b.id==="hbowl"?bowlGo():hitStick(+b.dataset.g);
-$("hits").addEventListener("pointerdown",e=>{const b=e.target.closest("button");if(!b)return;e.preventDefault();wake();hitBtn(b)});$("hits").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&e.detail===0)hitBtn(b)});
+const hitBtn=(b,lag=0)=>b.id==="hbowl"?bowlGo(lag):hitStick(+b.dataset.g,lag);
+$("hits").addEventListener("pointerdown",e=>{const b=e.target.closest("button");if(!b)return;e.preventDefault();wake();hitBtn(b,tapLag(e))});$("hits").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&e.detail===0)hitBtn(b)});
 
 /* arrow on the pitch showing where the stick points */
 const arrowG=(()=>{const g=new THREE.BufferGeometry(),q=[-.07,0,.5,.07,0,.5,.07,0,2.9,-.07,0,.5,.07,0,2.9,-.07,0,2.9,-.24,0,2.9,.24,0,2.9,0,0,3.5].map((v,i)=>v);g.setAttribute("position",new THREE.Float32BufferAttribute(q,3));return g})();

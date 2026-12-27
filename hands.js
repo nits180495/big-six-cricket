@@ -19,7 +19,7 @@ const lead_=w=>Math.min(1,w+.1*Math.min(1,w*6)),fastU=(u,n)=>{const l=Math.min(M
 const fcRuns=()=>{let n=O.out?O.dr:O.runs;if(O.k>8||!live_())return;const rt=2.5*runT(),e=O.pts[O.end],in_=throwAt()+flyT(e,endOf(e))*.92;/* sensible batters often settle for one fewer when it is tight */if(n&&!D.nb&&.62+rt*n-in_>(M.tst?-.1:.15)&&Math.random()<(M.tst?.94:.7))n--;const late=.62+rt*(n+1)-in_,more=O.fm>1&&!O.out&&n<3&&late>-.6&&late<.9&&Math.random()<(late<.45?.2:.07)*(M.tst?.3:1)?1:0;
  if(n+more){O.rn={done:0,u:0,dir:0,want:n+more,rt,from:.62,sl:Math.random()<.62?0:1};if(more&&O.view!==3)O.view=0}};
 /* seconds by which each end would be short of home if a good throw went there; below 0 they are in */
-const fcShort=()=>{const R=O.rn,e=O.pts[O.end],p=R.done+R.u,th=throwAt();return[0,1].map(end=>{const at=th+flyT(e,end)*.92,g=Math.min(R.want,p+Math.max(0,at-Math.max(T,R.from))/R.rt),l=Math.min(R.want-1,Math.floor(g)),w=g-l,far=l%2===0?1:0,slow=(far===end)===(R.sl===0);
+const fcShort=()=>{const R=O.rn,e=O.pts[O.end],p=R.done+R.u,th=throwAt();if(R.scr)return[0,1].map(end=>2*R.scr-R.from-th-flyT(e,end)*.92);return[0,1].map(end=>{const at=th+flyT(e,end)*.92,g=Math.min(R.want,p+Math.max(0,at-Math.max(T,R.from))/R.rt),l=Math.min(R.want-1,Math.floor(g)),w=g-l,far=l%2===0?1:0,slow=(far===end)===(R.sl===0);
  if(g<R.want)return(1-(slow?w:lead_(w)))*R.rt;return T+(R.want-p-(slow?0:.1))*R.rt-at})};
 const fcSteal=end=>T+(O.rn.want+1-O.rn.done-O.rn.u)*O.rn.rt<=throwAt()+flyT(O.pts[O.end],end)*1.9-.1&&O.rn.want<3;
 
@@ -29,7 +29,7 @@ const fcOpen=()=>{if(O.fc&&!O.fc.done)return;
  if(duBowls()){const m=du.fo;if(!m||m.n!==duN()||T<m.T-.02)return;du.fo=null;if(m.k==="t"?O.rn:O.out){fcStart(m.k==="t"?"t":"c",+m.b)}return}
  const tE=O.end*.02,th=throwAt();
  if(O.out){if(!O.fcC&&!D.nb&&!M.I.free&&T>=tE-Math.min(.62,tE*.62)){O.fcC=1;fcStart("c",Math.max(.01,tE-.02))}}
- else if(O.fm>1&&!O.fcT&&thrown()&&O.rn&&!O.rn.dead&&T>=th-.4&&T<th-.03){O.fcT=1;/* only when the throw can change something */const s=fcShort();if(Math.max(...s)>-.45||!O.rn.man&&Math.random()<.4&&(fcSteal(0)||fcSteal(1)))fcStart("t",th-.02)}};
+ else if(O.fm>1&&!O.fcT&&thrown()&&O.rn&&!O.rn.dead&&T>=th-.4&&T<th-.03){O.fcT=1;/* only when the throw can change something */const s=fcShort();if(Math.max(...s)>-.45||!O.rn.man&&!O.rn.scr&&Math.random()<.4&&(fcSteal(0)||fcSteal(1)))fcStart("t",th-.02)}};
 /* how far the match moves on in this frame; null at normal speed */
 const fcRun=dt=>{if(stLive())return stRun(dt);if(ph!=="play"||!O||!O.fm)return null;fcOpen();const f=O.fc;if(!f||f.done)return null;f.u+=dt/f.s;
  if(duBats()){const m=du.fg;if(m&&m.n===duN()&&m.k===f.k){du.fg=null;fcSet(cl(m.q|0,0,2),!!m.ok,m.e?1:0);return null}if(du.him.pz)f.u=Math.min(f.u,1);if(f.u>7)fcSet(0,false,endOf(O.pts[O.end]))}
@@ -38,7 +38,7 @@ const fcRun=dt=>{if(stLive())return stRun(dt);if(ph!=="play"||!O||!O.fm)return n
 /* the player's press: e is the end to throw to, -1 when time ran out */
 const fcDo=e=>{if(stLive())return stDo();const f=O&&O.fc;if(!f||f.done||mineBats()||e>=0&&f.u<.12)return;const q=e<0?0:fcGrade(f.u),ok=q===2||q===1&&Math.random()<fcSure(fcWho(),f.k),to=e<0?endOf(O.pts[O.end]):e;f.late=f.u>FSW;if(isDu())duSend({t:"fd",n:duN(),k:f.k,q,ok,e:to});fcSet(q,ok,to)};
 const fcSet=(q,ok,e)=>{const f=O.fc;f.done=1;f.q=q;f.at=clock;tone(...q===2?[720,1080,.14,.14]:q?[560,620,.12,.09]:[250,150,.14,.2]);
- if(f.k==="t"){O.th={ok,e,f:q?.92:1.9};f.hot=f.sh[e]>-.35;if(!q&&!duBowls()&&!O.rn.man&&fcSteal(e)){O.rn.want++;f.more=1}return}
+ if(f.k==="t"){O.th={ok,e,f:q?.92:1.9};f.hot=f.sh[e]>-.35;if(!q&&!duBowls()&&!O.rn.man&&!O.rn.scr&&fcSteal(e)){O.rn.want++;f.more=1}return}
  if(ok)return;/* put down: the ball is live again */const j=O.jobs&&O.jobs[O.k];O.out=false;O.drop=1;O.runs=O.dr|0;D.ap=undefined;O.dived=!!(j&&j.dive);if(j&&j.up&&O.k<9)O.fum=.6};
 
 /* ---- cameras: behind the hands for a catch, behind the thrower, then across the stumps ---- */

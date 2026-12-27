@@ -3152,7 +3152,30 @@ Copy code=कोड कॉपी करें
 Copy link=लिंक कॉपी करें
 Copy invite=न्योता कॉपी करें
 Send it to your friend. The link in the message opens the game and joins your match. Or on the other device, open Two players, choose Join an online match, and type the code. Keep this screen open.=इसे अपने दोस्त को भेजें। संदेश का लिंक गेम खोलकर सीधे आपके मैच में ले आता है। या दूसरे डिवाइस पर दो खिलाड़ी खोलें, ऑनलाइन मैच में शामिल हों चुनें और कोड लिखें। यह स्क्रीन खुली रखें।
-A full ball reaches you just after it lands. Play as the gold ring closes on the landing mark. For a short ball, wait until it has bounced up to you.=फ़ुल गेंद टप्पा खाते ही आप तक पहुँच जाती है। जब सुनहरा घेरा टप्पे के निशान पर बंद हो, तब शॉट खेलें। शॉर्ट गेंद के लिए उसके उछलकर आप तक आने का इंतज़ार करें।`;
+Join your friend's match=अपने दोस्त के मैच में शामिल हों
+You have the Big Six Cricket app on this phone. Where do you want to play?=इस फ़ोन में Big Six Cricket ऐप है। आप कहाँ खेलना चाहते हैं?
+Where do you want to play?=आप कहाँ खेलना चाहते हैं?
+Open in the app=ऐप में खोलें
+Play in the browser=ब्राउज़र में खेलें
+Play in the browser instead=ब्राउज़र में ही खेलें
+The match opens in the app. You can close this page.=मैच ऐप में खुल रहा है। आप यह पेज बंद कर सकते हैं।
+# km/h=# किमी/घंटा
+Swings away=बाहर की ओर स्विंग
+Swings in=अंदर की ओर स्विंग
+Turns away=बाहर की ओर टर्न
+Turns in=अंदर की ओर टर्न
+Turns either way=किसी भी ओर टर्न
+Seams away=बाहर की ओर सीम
+Seams in=अंदर की ओर सीम
+Seams either way=किसी भी ओर सीम
+Goes straight=सीधी जाती है
+Before you bowl you see how fast the ball will be and how much it swings or turns. After every ball you see the real speed and movement.=गेंद डालने से पहले आपको दिखता है कि गेंद कितनी तेज़ होगी और कितनी स्विंग या टर्न होगी। हर गेंद के बाद असली रफ़्तार और हरकत दिखती है।
+Bowl to the batter's weakness for more misses and wickets and fewer sixes. Mix your balls, because after a few in a row they start to expect it.=बल्लेबाज़ की कमज़ोरी पर गेंद डालें, तो ज़्यादा चूक और विकेट मिलेंगे और छक्के कम लगेंगे। गेंदें बदलते रहें, क्योंकि लगातार एक जैसी गेंद की उन्हें आदत हो जाती है।
+On Beginner, Easy and Medium a gold ring closes on the landing mark as the ball lands. It does not show when to play. A full ball reaches you just after it lands, a short ball later.=शुरुआती, आसान और मीडियम पर एक सुनहरा घेरा टप्पे के निशान पर ठीक तब बंद होता है जब गेंद टप्पा खाती है। यह नहीं बताता कि शॉट कब खेलना है। फ़ुल गेंद टप्पे के तुरंत बाद पहुँचती है, शॉर्ट गेंद थोड़ी देर में।
+On Hard there is only the red landing mark. On Expert it appears just before the ball lands, and on Legend there is no mark at all.=हार्ड पर सिर्फ़ टप्पे का लाल निशान दिखता है। एक्सपर्ट पर वह गेंद गिरने से ज़रा पहले दिखता है, और लीजेंड पर कोई निशान नहीं होता।
+Quick throw, but they are back in time=तेज़ थ्रो, पर बल्लेबाज़ समय पर लौट आए
+If the ball comes back to the bowler, the batters may be out of their ground. Throw at the end that says Run-out chance.=गेंद सीधे गेंदबाज़ के पास आए, तो बल्लेबाज़ क्रीज़ से बाहर हो सकते हैं। जिस छोर पर रन आउट का मौका लिखा हो, वहाँ थ्रो करें।
+Last=पिछली`;
 let hiX=null,hiR=null,hiO=null;const hiC=new Map,hiN=new WeakMap,hiA=new WeakMap,HIAT=["aria-label","placeholder","label"];
 const hiOn=()=>store.lang==="hi";
 const hiMake=()=>{const num="(\\d[\\d,.]*\\d|\\d)";hiX=new Map;hiR=[];for(const l of HITX.split("\n")){const i=l.indexOf("=");if(i<1)continue;const k=l.slice(0,i),v=l.slice(i+1);

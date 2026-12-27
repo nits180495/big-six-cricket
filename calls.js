@@ -26,5 +26,5 @@ const capBowl=()=>{const I=M.I,q=quota(M.overs)*6,o=I.balls/6|0;const x=wx();M.c
  {...capF,f(v){M.cf=aim.f=+v;const y=$("card").scrollTop,b=$("card").querySelector(".box")?.scrollTop;capBowl();$("card").scrollTop=y;if(b)$("card").querySelector(".box").scrollTop=b},w(v){I.cur=+v;if(x[v].id==="me")aim.ty=0;else capOver();capGo()}})};
 /* on the screen while you bat: what your partner does with the balls you don't face */
 const capUi=()=>{const b=$("cplan"),on=capOn()&&mineBats()&&!C.pb;b.hidden=!on;if(on)b.textContent=`Partner: ${CBAT[M.cb??1][0].toLowerCase()}`};
-$("cplan").onclick=()=>{if(!capOn())return;M.cb=((M.cb??1)+1)%3;hud()};
+
 const capSel=()=>isCap()?`<label for="ccc">Captain's calls<select id="ccc"><option value="1">I decide</option><option value="0" ${C.cc===0?"selected":""}>The game decides</option></select></label><p class="dn">${C.cc===0?"The game picks the bowlers and the field.":"Before each over you choose who bowls, how the field is set and how your team bats."}</p>`:"";

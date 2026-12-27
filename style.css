@@ -444,3 +444,11 @@ html[lang=hi] :is(h2,h3,.go,.play,.modes button b,.minis b,#hdr b,#hdr h2,#hdr s
 @media(prefers-reduced-motion:reduce){#cel>b,#cel p,#htk{animation:none}}
 /* the code for a friend: send it or copy it */
 .dsh{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.dsh .go{margin:0;text-align:center;justify-content:center;padding-left:8px;padding-right:8px}.dsh .go:not(.main){background:#3b0b17;color:#fff;box-shadow:0 4px 0 #1d050b}
+/* the speed of the ball and how much it moves */
+#spd,#bsp{background:var(--glass);color:#fff;font-size:14px;line-height:1.25;font-weight:600;white-space:nowrap}#spd b,#bsp b{color:var(--sun);font-weight:700}#spd i,#bsp i{font-style:normal}
+#spd{padding:2px 7px 3px;border-radius:8px;text-align:right;font-size:11px;line-height:1.2}#spd b{font-size:13px}#spd small{font-size:11px;opacity:.85;margin-right:4px}#spd b::after{content:"\A";white-space:pre}#spd i{margin-left:3px}#spd[hidden],#bsp[hidden]{display:none}
+#bsp{display:flex;gap:7px;padding:4px 12px;border-radius:14px}.show #spd,.show #bsp,.gd #spd,.gd #bsp,.trc #bsp{display:none!important}
+/* the room between and around the shot buttons belongs to them */
+#keys{position:relative;pointer-events:auto;touch-action:none}#keys::before{content:"";position:absolute;inset:-3px -10px calc(-1*var(--b));z-index:-1}
+/* two choices on a white card */
+.dc>.go{text-align:center}.dc>.go:not(.main){background:#3b0b17;color:#fff;box-shadow:0 4px 0 #1d050b}

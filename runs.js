@@ -1,8 +1,14 @@
 /* running between the wickets, run outs, free hits and umpire reviews. Loaded before game.js */
 /* ---- running: rn holds the runs finished, how far through this one, and which way they are going ---- */
 const manRun=()=>store.run==="man"&&batting(),live_=()=>M.mode!=="nets";
-const endOf=e=>Math.hypot(e[0],e[2])<=Math.hypot(e[0],e[2]-18)?0:1,flyT=(e,end)=>Math.max(.35,Math.hypot(e[0],e[2]-end*18)/29);
-const rnInit=()=>{if(S.block||O.k>=9&&O.runs<4||O.out&&O.k>=9)return;if(manRun()){O.rn={done:0,u:0,dir:0,want:0,rt:2.25*runT(),from:.35,man:1};if(O.view!==3)O.view=0;return}
+const endOf=e=>Math.hypot(e[0],e[2])<=Math.hypot(e[0],e[2]-18)?0:1,flyT=(e,end)=>Math.max(O?.bt!=null?.2:.35,Math.hypot(e[0],e[2]-end*18)/29);
+/* hit straight back to the bowler: the batters have set off for a quick single and have to turn round, while the bowler snatches the ball up and throws at the stumps, at their own end or to the keeper (bt: which end).
+   Who wins is settled here: tH is when the batters are home, tA when the ball gets there. When you do the fielding yourself they are more often in trouble, but only a good throw to the right end gets there in time.
+   Not in a two-player match, where both phones have to see the same thing */
+const scramble=()=>{if(O.k!==10||O.out||O.drop||O.runs||S.block||isDu()||!live_()||D.nb||O.end*.02>2.1||Math.random()>.7)return false;const e=O.pts[O.end],own=O.fm>1&&!mineBats();O.bt=e[2]>7&&(own||Math.random()<.75)?1:0;const from=.42,tA=throwAt()+flyT(e,O.bt)*(own?.92:1),lose=!manRun()&&Math.random()<(own?.5:batting()?.045:.12)*(M.tst?.5:1),tH=tA+(lose?rnd(.17,.34):-rnd(.05,.3)),rt=2.5*runT();O.bh=Math.random()<.45;O.rn={done:0,u:0,dir:0,want:1,rt,from,scr:Math.max(from+.14,(tH+from)/2)};return true};
+/* the end the ball goes to, and whether it is the bowler's own throw at the stumps there */
+const btEnd=()=>O.th?O.th.e:O.bt,btHit=()=>O.bt!=null&&btEnd()===1;
+const rnInit=()=>{if(scramble())return;if(S.block||O.k>=9&&O.runs<4||O.out&&O.k>=9)return;if(manRun()){O.rn={done:0,u:0,dir:0,want:0,rt:2.25*runT(),from:.35,man:1};if(O.view!==3)O.view=0;return}
  if(O.fm&&(O.fm>1||O.out))return fcRuns();
  /* automatic: now and then they push for one run too many */
  if(O.runs>2||O.out||O.drop||D.nb||!live_())return;if(owLuck()){O.rn={done:0,u:0,dir:0,want:O.runs,rt:2.5*runT(),from:.62,wild:1};return}const rt=2.5*runT(),e=O.pts[O.end],late=.62+rt*(O.runs+1)-(throwAt()+flyT(e,endOf(e)));if(late>-.5&&late<1.1&&Math.random()<(late<.05?.12:batting()?.05:.08)*(M.tst?.4:1)){O.rn={done:0,u:0,dir:0,want:O.runs+1,rt,from:.62};O.view=0}};
@@ -10,6 +16,7 @@ const runGo=()=>{const R=O?.rn;if(ph!=="play"||paused||!R?.man||R.dead)return;if
 const runBack=()=>{const R=O?.rn;if(ph!=="play"||paused||!R?.man||R.dead||R.dir<=0)return;if(R.want>R.done+1)R.want=R.done+1;else if(R.u<.55)R.dir=-1};
 const breakAt=end=>{(end?stumps2:stumps).forEach(o=>o.userData={v:V(rnd(-1.4,1.4),rnd(1.5,3.4),rnd(-2,2)),r:rnd(-9,9)});sfx.wkt()};
 const rnStep=dt=>{if(duBowls())duRn();const R=O.rn;if(!R)return;if(R.out){runMen(R.done+R.u,R.dir?R.done+1:R.done,R.dir<0);(R.out.st===(R.done%2===0)?bat:non).mood=-1;return}if(duBowls()){const t=R.done+R.u,n=R.dir?R.done+1:R.done;if(n)runMen(t,n,R.dir<0);return}if(!R.dir&&R.want>R.done&&T>=R.from&&(!R.dead||O.ow)){R.dir=1;R.u=0}
+ if(R.scr&&R.dir>0&&T>=R.scr){R.dir=-1;R.want=0}
  if(R.dir){R.u+=R.dir*dt/R.rt;if(R.u>=1){R.done++;R.u=0;R.dir=0;R.at=T;if(R.want>R.done&&(!R.dead||O.ow))R.dir=1}else if(R.u<=0){R.u=0;R.dir=0;R.want=R.done;R.at=T}}
  const t=R.done+R.u,n=R.dir?R.done+1:R.done;if(n)runMen(t,n,R.dir<0)};
 /* the ball reaches the stumps: are they home? */
