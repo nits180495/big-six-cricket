@@ -3186,7 +3186,16 @@ The black circles are the kinds of ball: the arrow shows what the ball does. Dra
 Ball speed=गेंद की रफ़्तार
 Swing or turn=स्विंग या टर्न
 Gold ring=सुनहरा घेरा
-Advanced bowling=एडवांस्ड बॉलिंग`;
+Advanced bowling=एडवांस्ड बॉलिंग
+Batter movement=बल्लेबाज़ की चाल
+left and right=बाएँ और दाएँ
+Move left=बाएँ जाएँ
+Move right=दाएँ जाएँ
+Keyboard, bowling: arrows move the ring, 1 to 9 choose the ball, minus and plus change the speed, comma and full stop change the swing or turn.=कीबोर्ड, गेंदबाज़ी: तीर वाले बटन घेरा खिसकाते हैं, 1 से 9 गेंद चुनते हैं, माइनस और प्लस रफ़्तार बदलते हैं, कॉमा और फ़ुल स्टॉप स्विंग या टर्न बदलते हैं।
+Keyboard, batting: Q chooses a special shot. When Batter movement is on left and right, comma and full stop move the batter.=कीबोर्ड, बल्लेबाज़ी: Q ख़ास शॉट चुनता है। जब बल्लेबाज़ की चाल बाएँ और दाएँ पर हो, तो कॉमा और फ़ुल स्टॉप बल्लेबाज़ को खिसकाते हैं।
+Gamepad: left stick aims, A ground, B loft, X block. When you bowl, A bowls and releases, X and LB change the delivery. The right stick changes the swing or turn and the speed. Y is star power. RB changes the camera.=गेमपैड: बाईं स्टिक से निशाना, A से ज़मीनी शॉट, B से हवाई, X से ब्लॉक। गेंदबाज़ी में A से गेंद डालें और छोड़ें, X और LB से गेंद बदलें। दाईं स्टिक से स्विंग या टर्न और रफ़्तार बदलती है। Y स्टार पावर है। RB से कैमरा बदलता है।
+Gamepad, batting: LB chooses a special shot. The right stick, or LT and RT, move the batter.=गेमपैड, बल्लेबाज़ी: LB ख़ास शॉट चुनता है। दाईं स्टिक या LT और RT बल्लेबाज़ को खिसकाते हैं।
+The batter steps to the ball alone. If you want to do that yourself, set Batter movement in Settings to left and right. Then move before you play: closer to the ball for a clean hit, or away from it to make room for the shot you want.=बल्लेबाज़ खुद गेंद की ओर कदम बढ़ाता है। अगर यह आप करना चाहते हैं, तो सेटिंग्स में बल्लेबाज़ की चाल को बाएँ और दाएँ पर करें। फिर शॉट से पहले खिसकें: साफ़ शॉट के लिए गेंद के पास, या मनचाहे शॉट की जगह बनाने के लिए उससे दूर।`;
 let hiX=null,hiR=null,hiO=null;const hiC=new Map,hiN=new WeakMap,hiA=new WeakMap,HIAT=["aria-label","placeholder","label"];
 const hiOn=()=>store.lang==="hi";
 const hiMake=()=>{const num="(\\d[\\d,.]*\\d|\\d)";hiX=new Map;hiR=[];for(const l of HITX.split("\n")){const i=l.indexOf("=");if(i<1)continue;const k=l.slice(0,i),v=l.slice(i+1);

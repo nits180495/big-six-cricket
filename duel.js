@@ -99,6 +99,8 @@ const duGot=m=>{const now=performance.now(),b=du.b;switch(m.t){
  /* to the bowler's phone */
  case"rdy":du.rdy=m;if(duBowls()&&ph==="aim")ui();return;
  case"sw":b.sw=m;return;
+ /* the batter moves in the crease */
+ case"bx":if(duBowls()&&m.n===duN())b.bx=+m.x||0;return;
  case"tk":if(m.n!==b.n)return;if(m.p>b.p||m.p===b.p&&m.T>b.T){b.p=m.p;b.T=m.T}return;
  case"hit":b.hit=m;b.p=2;b.T=0;return;
  case"past":b.past=m;b.p=3;return;
@@ -124,8 +126,8 @@ const duBall=()=>{const k=bowler().k;D=aimed(k,BALLS[k][0],0,6,70);ph="run";T=0}
 /* how far the bowler's phone may move on: never past the moment the batter's phone last reported, and a little faster when this phone has fallen behind */
 const duPace=dt=>{const b=du.b,p=ph==="fly"?1:ph==="play"?2:3;if(ph==="miss"||b.p>p){du.held=0;return ph==="miss"?dt:dt*1.3}const room=b.p<p?0:Math.max(0,b.T-T);if(room<.004)du.held+=dt;else du.held=0;return Math.min(room,dt*(cl(room/cl(du.lag*.5,.015,.06),.12,1)+cl((room-du.lag-.04)*3,0,.35)))};
 const duTick=()=>{if(!duBats()||!/fly|play/.test(ph))return;const p=ph==="fly"?1:2,t=performance.now();if(du.tp===p&&t-du.tt<(duOnl(du)?40:15))return;du.tp=p;du.tt=t;if(du.up)du.tx.tick({t:"tk",n:duN(),p,T:+T.toFixed(3)})};
-const duSw=()=>{const{s,g,e,at,a,sp,arm}=pressed;duSend({t:"sw",n:duN(),p:{s,g,e,at,a,sp:sp?sp.id:0},S})};
-const duSwung=()=>{const w=du.b.sw;if(!w||pressed||T<w.p.at)return;pressed={...w.p,sp:w.p.sp?XS.find(x=>x.id===w.p.sp)||null:null};S=w.S};
+const duSw=()=>{const{s,g,e,at,a,sp,arm}=pressed;duSend({t:"sw",n:duN(),p:{s,g,e,at,a,sp:sp?sp.id:0,bx:+(D.bx||0).toFixed(3)},S})};
+const b_x=v=>cl(+v||0,-.42,.34),duSwung=()=>{const w=du.b.sw;if(!w||pressed||T<w.p.at)return;D.bx=b_x(w.p.bx);if(D.bx)du.b.bx=D.bx;pressed={...w.p,sp:w.p.sp?XS.find(x=>x.id===w.p.sp)||null:null};S=w.S};
 const rnOf=R=>R?{done:R.done,u:R.u,dir:R.dir,want:R.want,rt:R.rt,from:R.from,dead:R.dead||0,at:R.at||0,miss:R.miss||0,close:R.close||0,out:R.out||0,sl:R.sl??-1}:0,rnKey=R=>[R.done,R.dir,R.want,!!R.dead,!!R.miss,!!R.close,!!R.out].join();
 const duHit=p=>{const{end,k,by,out,drop,runs,slow,dr,fm}=O;du.fg=null;du.rk=O.rn?rnKey(O.rn):"";duSend({t:"hit",n:duN(),p,O:{end,k,by,out,drop,runs,slow,dr,fm},ap:D.ap||0,rn:rnOf(O.rn)})};
 const duO=()=>{const h=du.b.hit,o=h.O,pts=path(h.p,S.v);while(pts.length<=o.end)pts.push(pts[pts.length-1].slice());return{pts,end:o.end,k:o.k??undefined,by:o.by??undefined,out:!!o.out,drop:o.drop||undefined,runs:o.runs,dr:o.dr|0,fm:cl(o.fm|0,0,2)}};

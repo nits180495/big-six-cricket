@@ -464,3 +464,5 @@ html[lang=hi] :is(h2,h3,.go,.play,.modes button b,.minis b,#hdr b,#hdr h2,#hdr s
 /* everything in the row above the shot buttons has one height */
 #opts{align-items:center}#mid button,#spb button{min-height:34px;height:34px;border-radius:17px;font-size:14px;padding-top:0;padding-bottom:0}#spb button{padding:0 11px}.bigc #mid button,.bigc #spb button{min-height:42px;height:42px;border-radius:21px;font-size:16px}
 #aimr #binfo .bi,#aimr #tip:not(:empty){box-sizing:border-box;height:28px;min-height:0;line-height:20px;padding-top:4px;padding-bottom:4px}
+/* the two buttons that move the batter: above the shot buttons, one under each thumb */
+#mvb{width:100%;display:flex;justify-content:space-between;pointer-events:none}#mvb[hidden],.show #mvb,.cine #mvb,.trx #mvb{display:none}#mvb button{width:50px;height:50px;min-height:0;padding:0;border-radius:50%;background:#1f0c11d9;color:#fff;display:grid;place-items:center;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}#mvb button.on{background:var(--sun);color:var(--ink)}.bigc #mvb button{width:60px;height:60px}@media(max-height:480px){#mvb button{width:46px;height:46px}}

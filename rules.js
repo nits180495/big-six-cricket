@@ -44,10 +44,11 @@ const deliver=(kind,lv,slow=1,p=null)=>{const tr=p&&p.id!=="me"?traits(p):null,s
 const where=(d,t)=>{const s=t/d.D;if(s<d.tb){const u=s/d.tb;return[mix(d.x0,d.xb,u)+d.sw*.72*(u*u*u-u),2.08+d.loop*u-(2.044+d.loop)*u*u,RZ-(RZ-1.1)*d.sb*u]}
  const u=(s-d.tb)/(1-d.tb),tp=(1-d.tb)*d.D,q=u*tp,vy=(d.hc-.036+4.9*tp*tp)/tp;let y=.036+vy*q-4.9*q*q;if(u>1&&vy>6)y=d.hc+(q-tp)*1.2;return[mix(d.xb,d.xc,Math.min(u,1+(s-1)/(1-Math.min(d.tb,.8)))),Math.max(.036,y),mix(RZ-(RZ-1.1)*d.sb,1.1,u)]};
 const timing=a=>a<.02?1:a<.06?mix(.96,.6,(a-.02)/.04):a<.12?mix(.6,.25,(a-.06)/.06):a<.18?.15:0;
-const stroke=(shot,e,d,win,ground,pw=67,dir=null,mv=null)=>{const ft=mv&&suits(mv,d);const a_=Math.abs(e)/win;let q=timing(a_);if(Math.abs(d.xc)>1.05)return{miss:1,q:0};if(!q)return a_<.24&&Math.random()<.22*edgeK()?nick(d,shot,ground,1):{miss:1,q:0};
- const pe=(a_<.045?0:a_<.08?.05:a_<.12?.17:.42)*(ground?.75:1)*(1+Math.abs(d.sw)*.15+(shot<0&&d.xc>.35||shot>0&&d.xc<-.05?.5:0))*edgeK()*(mv?ft?1.6:2:1);if(Math.random()<pe*(shot===9?.3:1))return nick(d,shot,ground,shot===9);
+/* what counts is where the ball is for the batter: d.bx is how far they have moved, d.bm says that they place themselves */
+const stroke=(shot,e,d,win,ground,pw=67,dir=null,mv=null)=>{const xb=d.xc-(d.bx||0);const ft=mv&&suits(mv,d);const a_=Math.abs(e)/win;let q=timing(a_);if(Math.abs(xb)>(d.bm?.92:1.05))return{miss:1,q:0};if(!q)return a_<.24&&Math.random()<.22*edgeK()?nick(d,shot,ground,1):{miss:1,q:0};
+ const pe=(a_<.045?0:a_<.08?.05:a_<.12?.17:.42)*(ground?.75:1)*(1+Math.abs(d.sw)*.15+(shot<0&&xb>.35||shot>0&&xb<-.05?.5:0))*edgeK()*(mv?ft?1.6:2:1);if(Math.random()<pe*(shot===9?.3:1))return nick(d,shot,ground,shot===9);
  if(shot===9)return{q,v:[rnd(-1,1.5),.4,rnd(2,5)],block:1};
- const x=d.xc,fit=mv?(ft?1:.5):shot<0?1-cl((x-.18)/.45)*.45:shot>0?1-cl((.12-x)/.4)*.45:1-cl(Math.abs(x-.12)-.2)*.6-(d.len==="short"?.25:0);q*=fit*(d.len==="yorker"?(mv?ft?1:.6:shot?.68:.84):1);
+ const x=xb,fit=(d.bm&&!mv?1-cl((Math.abs(x-(shot<0?.02:shot>0?.3:.12))-.24)/.5)*.3:1)*(mv?(ft?1:.5):shot<0?1-cl((x-.18)/.45)*.45:shot>0?1-cl((.12-x)/.4)*.45:1-cl(Math.abs(x-.12)-.2)*.6-(d.len==="short"?.25:0));q*=fit*(d.len==="yorker"?(mv?ft?1:.6:shot?.68:.84):1);
  let th=mv?mv.d:shot<0?(d.len==="short"?-78:d.len==="good"?-58:-36):shot>0?(d.len==="short"?82:d.len==="good"?58:36):0;if(dir!==null&&!mv){/* aimed shots: go where you point, at a cost if the ball is not there to be hit that way */q*=1-cl((Math.abs(dir-th)-40)/90)*.35;th=mix(th,dir,.85)}th+=e/win*230+rnd(-13,13);let sp,lo;const r=Math.random();
  if(q>=.9){if(ground){sp=rnd(33,42);lo=rnd(1,6)}else{sp=rnd(34,40);lo=rnd(29,39)}}
  else if(q>=.6){if(ground){sp=rnd(25,37);lo=rnd(1,6)}else if(r<.62){sp=rnd(25,33);lo=rnd(3,9)}else{sp=rnd(26,33);lo=rnd(23,36)}}

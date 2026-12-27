@@ -9,7 +9,7 @@ const aimDir=()=>{const[x,y]=aimVec();return Math.hypot(x,y)<.25?null:fldA(Math.
 const hitAt=(a,ground,lag=0)=>{if(a===null)return swing(0,null,ground,lag);a*=LH;if(Math.abs(a)>135)return swing(9,null,ground,lag);a=cl(a,-112,112);swing(Math.abs(a)<24?0:a<0?-1:1,a,ground,lag)};
 const hitStick=(g,lag)=>hitAt(aimDir(),g,lag);
 /* one tap: the batter reads the ball for you */
-const hitAuto=lag=>{if(ph==="fly"&&D)swing(D.len==="yorker"?9:D.len==="full"&&Math.abs(D.xc-.12)<.4?0:D.xc>.17?1:-1,null,undefined,lag)};
+const hitAuto=lag=>{if(ph==="fly"&&D)swing(D.len==="yorker"?9:D.len==="full"&&Math.abs(D.xc-batX()-.12)<.4?0:D.xc-batX()>.17?1:-1,null,undefined,lag)};
 
 /* touch and mouse on the pitch */
 let ptr=null,aim0=null;
@@ -36,23 +36,23 @@ $("hits").addEventListener("pointerdown",e=>{const b=e.target.closest("button");
 const arrowG=(()=>{const g=new THREE.BufferGeometry(),q=[-.07,0,.5,.07,0,.5,.07,0,2.9,-.07,0,.5,.07,0,2.9,-.07,0,2.9,-.24,0,2.9,.24,0,2.9,0,0,3.5].map((v,i)=>v);g.setAttribute("position",new THREE.Float32BufferAttribute(q,3));return g})();
 const arrow=add(arrowG,new THREE.MeshBasicMaterial({color:"#ffb400",toneMapped:false,transparent:true,opacity:.95,side:THREE.DoubleSide,depthWrite:false}),.1,.05,1.1,W);arrow.visible=false;
 
-/* gamepad: stick aims, A ground or bowl, B loft, X block or next delivery, Y star power, RB camera, Start pause */
+/* gamepad: stick aims, A ground or bowl, B loft, X block or next delivery, LB special shot or the delivery before, Y star power, RB camera, Start pause. The right stick is in crease.js */
 const padMenu=(d,ok,back)=>{const box=scr&&$(scr);if(!box)return;const l=[...box.querySelectorAll("button,select")].filter(b=>!b.disabled&&b.offsetParent);if(!l.length)return;let i=l.indexOf(document.activeElement);if(d){i=i<0?0:(i+d+l.length)%l.length;l[i].focus({focusVisible:true});l[i].scrollIntoView({block:"nearest"})}if(ok){if(i<0)l[0].focus({focusVisible:true});else if(l[i].tagName==="SELECT"){l[i].selectedIndex=(l[i].selectedIndex+1)%l[i].options.length;for(const t of["input","change"])l[i].dispatchEvent(new Event(t,{bubbles:true}))}else l[i].click()}if(back)(box.querySelector("#cont,#cback,#fback,#scback,#pfback,#wback")||box.querySelector('[data-go="menu"]'))?.click()};
 let padBad=0;
-const padPoll=()=>{if(padBad||!navigator.getGamepads)return;let p;try{p=[...navigator.getGamepads()].find(g=>g&&g.connected)}catch(e){padBad=1;return}if(!p){if(padOn){padOn=0;padV=[0,0];ctlNote()}return}if(!padOn){padOn=1;ctlNote()}
- const b=p.buttons.map(x=>x.pressed),hit=i=>b[i]&&!padLast[i],dx=(b[15]?1:0)-(b[14]?1:0),dy=(b[12]?1:0)-(b[13]?1:0);padV=dx||dy?[dx,dy]:[p.axes[0]||0,-(p.axes[1]||0)];if(Math.hypot(...padV)<.3)padV=[0,0];if(b.some(Boolean)||padV[0]||padV[1])padUsed=1;
+const padPoll=()=>{if(padBad||!navigator.getGamepads)return;let p;try{p=[...navigator.getGamepads()].find(g=>g&&g.connected)}catch(e){padBad=1;return}if(!p){if(padOn){padOn=0;padV=[0,0];bmP=0;ctlNote()}return}if(!padOn){padOn=1;ctlNote()}
+ const b=p.buttons.map(x=>x.pressed),hit=i=>b[i]&&!padLast[i],dx=(b[15]?1:0)-(b[14]?1:0),dy=(b[12]?1:0)-(b[13]?1:0);padV=dx||dy?[dx,dy]:[p.axes[0]||0,-(p.axes[1]||0)];if(Math.hypot(...padV)<.3)padV=[0,0];if(b.some(Boolean)||padV[0]||padV[1])padUsed=1;if(scr===null&&!paused)padExtra(p,b);else bmP=0;
  if(scr!==null){const v=padV[1]>.5?-1:padV[1]<-.5?1:0,now=performance.now();let d=0;if(!v)padFocus=0;else if(now>padFocus){d=v;padFocus=now+230}padMenu(d,hit(0),hit(1)||scr==="paused"&&hit(9))}
  else if(M&&ph==="review"){if(hit(0))apChoose(true);else if(hit(1))apChoose(false)}else if(fcOn()){const k=hit(14)||hit(2)?"left":hit(15)||hit(1)?"right":hit(0)?"ok":"";if(k)fcKey(k)}else if(M&&ph==="play"&&O?.rn?.man){if(hit(0))runGo();else if(hit(1))runBack()}
  else if(ph==="show"){const i=b.findIndex((x,i)=>x&&!padLast[i]);if(i>=0)skipScene(scn?.tap&&$("lt").querySelector(".ans")?i<3?i:undefined:undefined)}
  else if(M){if(hit(9))pause();else if(hit(5))camNext();else if(hit(3)){if(!$("star").hidden)$("star").click()}
   else if(batting()){if(hit(0))mode_()==="tap"?hitAuto():hitStick(1);else if(hit(1))mode_()==="tap"?hitAuto():hitStick(0);else if(hit(2))swing(9);else if(hit(4))armNext()}
-  else{if(hit(0))bowlGo();else if(hit(2)&&ph==="aim"){aim.ty=(aim.ty+1)%types().length;ui()}}}
+  else{if(hit(0))bowlGo();else if(hit(2))ballNext(1);else if(hit(4))ballNext(-1)}}
  padLast=b};
 const ctlNote=()=>{$("gpad").textContent=padOn?"Gamepad connected":"Gamepad: plug one in and press any button"};
 
 /* every frame */
 const HINT={btn:"Press a shot as the ball reaches you",swipe:"Swipe as the ball reaches you",tap:"Tap as the ball reaches you",stick:"Aim with the stick, then press Ground or Loft"},/* from the bowler's end */HINTR={btn:"The side buttons have swapped to match this camera",swipe:"Swipe where the ball should go: down is straight, up is a block",tap:"Tap as the ball reaches the batter",stick:"Point the stick where the ball should go. Down is straight"};
-const ctlFrame=dt=>{padPoll();if(paused||!M){arrow.visible=false;return}const m=mode_(),bt=batting();
+const ctlFrame=dt=>{padPoll();mvFrame(dt);if(paused||!M){arrow.visible=false;return}const m=mode_(),bt=batting();
  if(!bt&&ph==="aim"){const[x,y]=Math.hypot(...padV)>.3?padV:stickV;if(x||y){const sd=camSd();aim.x=cl(aim.x-x*LH*dt*1.2*sd,-.9,.9);aim.z=cl(aim.z-y*dt*5*sd,1.5,9.8);tipSay(aimTip(),aimWeak())}else if(m==="tap"&&!padUsed){aim.x=Math.sin(clock*2.7)*.42;aim.z=5.6+Math.sin(clock*1.6)*3.7;tipSay(aimTip(),aimWeak())}}
  const a=bt&&(m==="stick"||padUsed&&padOn)&&/idle|run|fly/.test(ph)&&!pressed?aimDir():null;arrow.visible=a!==null&&Math.abs(a)<=135;if(arrow.visible)arrow.rotation.y=cl(a,-112,112)*LH*Math.PI/180;
  const rv=batRev()&&(store.seen?.rv||0)<6,lh=!rv&&!batRev()&&LH<0&&(store.seen?.lh||0)<5,show_=bt&&!M.gd&&/idle|run/.test(ph)&&(lh||rv||(store.seen?.[m]||0)<4)&&$("cap").hidden,tx=lh?"Left-hander: the off side is on the left":batRev()?HINTR[m]:HINT[m];if($("ctip").hidden===show_||show_&&$("ctip").textContent!==tx){$("ctip").hidden=!show_;$("ctip").textContent=tx}};
