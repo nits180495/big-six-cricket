@@ -34,7 +34,7 @@ const benchShot=(team,skip,d,ms)=>{let F;const Z=9+R-7;return{d,grp:"cel",init()
  act:t=>F.forEach((f,i)=>{f.mood=1;i%3===1?f.go("cl",CLAP(t+i*.2),9):f.go("c"+i%2,CHEER(t+i*.17,i%4),9)}),cam:t=>[[2.6-t*1.3,1.35,Z-(portrait()?5.6:5)],[.5-t*.45,1.3,Z],portrait()?46:42]}};
 /* the ground from above, with the fireworks behind the far stand */
 const skyShot=(d,yy)=>({d,grp:"cel",init(){tvClear();yay(d,yy,2);fwGo(d+.4,PI*.86,.75)},act(){},cam:t=>{const a=-.5+t*.07;return[[Math.sin(a)*13,2.4+t*.9,9+Math.cos(a)*16],[Math.sin(PI*.86)*(R+20),portrait()?15:19,9+Math.cos(PI*.86)*(R+20)],portrait()?54:52]}});
-const mileScenes=b=>{const t=M.T[M.side],mine=M.side===0,ton=b.mile===100,L_=[],x=-.6,z=4,say_=()=>{const w=cmtr();com(comLine(ton?"hundred":"fifty",w),2,1);if(ton)com(comLine("hundred",CMTR[store.vox]?w:1-w),1,1)};
+const mileScenes=b=>{const t=M.T[M.side],mine=M.side===0,ton=b.mile===100,L_=[],x=-.6,z=4,say_=()=>{const w=cmtr();com(comLine(ton?"hundred":"fifty",w),2,1);if(ton)com(comLine("hundred",CMTR[voxOf()]?w:1-w),1,1)};
  const start=()=>{celOn(b.mile,b.n,milT(b));tune(ton?"ton":"fifty",mine?.95:.5);say_()};
  const who=(f,p,o)=>{f.kit(t,o?{...p,...o}:p);f.g.visible=true};
  /* the jump and the raised bat, with the partner coming to join */
@@ -46,7 +46,7 @@ const mileScenes=b=>{const t=M.T[M.side],mine=M.side===0,ton=b.mile===100,L_=[],
  if(mine)L_.push(benchShot(t,[b.n],ton?2.3:2));L_.at(-1).end=1;return L_};
 const hatScenes=()=>{const s=1-M.side,t=M.T[s],mine=s===0,I=M.I,p=bowler_(),L_=[],A=.35,z0=13,v=5.2;let F,c;const l=(I.bats||[]).filter(q=>q.o).sort((a,b)=>(I.fw||[]).findIndex(w=>w[2]===a.n)-(I.fw||[]).findIndex(w=>w[2]===b.n)).slice(-3).map(q=>`<i>${esc(sn(q.n))}</i>`).join(" ");
  /* the run, arms out, everyone after the bowler */
- L_.push({d:2.7,grp:"cel",init(){F=[...fld.slice(0,6),kp];tvClear(bwl,...F);bwl.kit(t,p);bwl.g.visible=true;bwl.at(0,z0,A);bwl.set(STAND);F.forEach((f,i)=>{f.g.visible=true;f.at(Math.sin(A)*(-3.2-i*.7)+(i%2?1:-1)*(.9+i*.28)*Math.cos(A),z0+Math.cos(A)*(-3.2-i*.7)-(i%2?1:-1)*(.9+i*.28)*Math.sin(A),A);f.set(READY_F);f.S_=null});celOn("Hat-trick!",p.n,l);tune("hat",mine?1:.5);{const w=cmtr();com(comLine("hat",w),2,1);if(mine&&!CMTR[store.vox])com(comLine("hat",1-w),1,1)}yay(5,s,mine?2:1);if(mine)burst(Math.sin(A)*6,z0+Math.cos(A)*6)},
+ L_.push({d:2.7,grp:"cel",init(){F=[...fld.slice(0,6),kp];tvClear(bwl,...F);bwl.kit(t,p);bwl.g.visible=true;bwl.at(0,z0,A);bwl.set(STAND);F.forEach((f,i)=>{f.g.visible=true;f.at(Math.sin(A)*(-3.2-i*.7)+(i%2?1:-1)*(.9+i*.28)*Math.cos(A),z0+Math.cos(A)*(-3.2-i*.7)-(i%2?1:-1)*(.9+i*.28)*Math.sin(A),A);f.set(READY_F);f.S_=null});celOn("Hat-trick!",p.n,l);tune("hat",mine?1:.5);{const w=cmtr();com(comLine("hat",w),2,1);if(mine)com(comLine("hat",CMTR[voxOf()]?w:1-w),1,1)}yay(5,s,mine?2:1);if(mine)burst(Math.sin(A)*6,z0+Math.cos(A)*6)},
   act(q){const at=(d)=>[Math.sin(A)*d,z0+Math.cos(A)*d],w=at(v*q);bwl.mood=1;bwl.at(w[0],w[1],A);bwl.loco({min:3,over:PLANE(q)});F.forEach((f,i)=>{f.mood=1;const g=f.g.position,m=v*DT*1.02;f.at(g.x+Math.sin(A)*m,g.z+Math.cos(A)*m,A);f.loco({min:3,over:y=>{if(i%2){armTo(y,0,160,40,.6);armTo(y,1,160,40,.6)}}})})},
   cam(q){const d=v*q,k=portrait()?5.4:4.9,a=A+.32-q*.1,X=Math.sin(A)*d,Z=z0+Math.cos(A)*d;return[[X+Math.sin(a)*k,1+q*.05,Z+Math.cos(a)*k],[X,1.25,Z],portrait()?48:42]}});
  /* the huddle: jumping round the bowler */

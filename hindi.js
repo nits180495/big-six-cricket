@@ -230,7 +230,6 @@ large=बड़ा
 small=छोटा
 left=बाईं
 right=दाईं
-Edmund Hale and Clara Whitby=Edmund Hale और Clara Whitby
 Pick one to hear them=आवाज़ सुनने के लिए एक चुनें
 On a computer, make the window {} to get this view=कंप्यूटर पर यह नज़ारा पाने के लिए विंडो {1} करें
 tall and narrow=लंबी और पतली
@@ -2120,7 +2119,6 @@ If the throw beats you, you are run out=थ्रो पहले पहुँ�
 White dots on the field circle are your batters=फ़ील्ड के गोले में सफ़ेद बिंदु आपके बल्लेबाज़ हैं
 Keyboard: R or space to run, B to go back=कीबोर्ड: दौड़ने के लिए R या स्पेस, वापसी के लिए B
 No-balls: one extra run, and the next ball is a free hit, when only a run out counts=नो बॉल: एक अतिरिक्त रन, और अगली गेंद फ़्री हिट, जिसमें सिर्फ़ रन आउट माना जाता है
-Commentators: Edmund Hale and Clara Whitby take turns, or pick one in Settings=कमेंटेटर: Edmund Hale और Clara Whitby बारी-बारी से बोलते हैं, या सेटिंग्स में एक चुनें
 Grounds, weather and pitch: there are six grounds, played by day, evening or night=मैदान, मौसम और पिच: छह मैदान हैं, दिन, शाम या रात में
 Clouds and mist help swing, rain slows the outfield, and wind moves high hits the way the arrow points=बादल और धुंध से स्विंग बढ़ती है, बारिश से आउटफ़ील्ड धीमा होता है, और हवा ऊँचे शॉट को तीर की दिशा में ले जाती है
 Green pitches help fast bowlers, dry ones help spinners, and flat ones help batters=हरी पिच तेज़ गेंदबाज़ों की, सूखी स्पिनरों की और सपाट बल्लेबाज़ों की मदद करती है
@@ -3120,7 +3118,11 @@ Reputation=प्रतिष्ठा
 A Nits Gaming game=Nits Gaming का गेम
 Hat-trick!=हैट्रिक!
 Hat-trick ball=हैट्रिक बॉल
-# ball(s)=# गेंदें`;
+# ball(s)=# गेंदें
+Arnav Sethi and Clara Whitby=Arnav Sethi और Clara Whitby
+Commentator: Arnav Sethi=कमेंटेटर: Arnav Sethi
+In Settings you can pick Clara Whitby, or both taking turns=सेटिंग्स में आप Clara Whitby को चुन सकते हैं, या दोनों को बारी-बारी से
+Indian, full of energy=भारतीय, जोश से भरपूर`;
 let hiX=null,hiR=null,hiO=null;const hiC=new Map,hiN=new WeakMap,hiA=new WeakMap,HIAT=["aria-label","placeholder","label"];
 const hiOn=()=>store.lang==="hi";
 const hiMake=()=>{const num="(\\d[\\d,.]*\\d|\\d)";hiX=new Map;hiR=[];for(const l of HITX.split("\n")){const i=l.indexOf("=");if(i<1)continue;const k=l.slice(0,i),v=l.slice(i+1);
