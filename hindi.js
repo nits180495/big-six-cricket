@@ -3181,10 +3181,12 @@ The connection was lost. Keep this screen open.=कनेक्शन टूट 
 Nobody has answered yet. Your friend may still be in another app. Ask them to open the game again, and check the letters.=अभी तक किसी ने जवाब नहीं दिया। हो सकता है आपका दोस्त किसी और ऐप में हो। उनसे गेम फिर से खोलने को कहें और अक्षर जाँच लें।
 Waiting for {} to come back={1} के वापस आने का इंतज़ार
 In another app=दूसरे ऐप में
-The red mark shows where the ball will bounce. On Beginner, Easy and Medium a gold ring travels with the ball and closes on it: hit just as it closes.=लाल निशान बताता है कि गेंद कहाँ टप्पा खाएगी। शुरुआती, आसान और मीडियम पर एक सुनहरा घेरा गेंद के साथ चलता है और उस पर सिकुड़ता है: जैसे ही वह बंद हो, शॉट खेलें।
-Drag the bars to set the speed and the swing or turn. A faster ball, or one that moves more, is harder to land exactly, so the red ring grows. A change of speed troubles the batter. If it says Wide, move the ring.=पट्टियाँ खिसकाकर रफ़्तार और स्विंग या टर्न तय करें। तेज़ या ज़्यादा घूमने वाली गेंद को सही जगह डालना कठिन है, इसलिए लाल घेरा बड़ा हो जाता है। रफ़्तार बदलने से बल्लेबाज़ परेशान होता है। वाइड लिखा हो, तो घेरा खिसकाएँ।
+The red mark shows where the ball will bounce. On Beginner, Easy and Medium a gold ring on the pitch closes on the red mark: hit just as it closes. You can turn it off in Settings.=लाल निशान बताता है कि गेंद कहाँ टप्पा खाएगी। शुरुआती, आसान और मीडियम पर पिच पर एक सुनहरा घेरा लाल निशान पर सिकुड़ता है: जैसे ही वह बंद हो, शॉट खेलें। इसे सेटिंग्स में बंद कर सकते हैं।
+The black circles are the kinds of ball: the arrow shows what the ball does. Drag the bars to set the speed and the swing or turn. A faster ball, or one that moves more, is harder to land exactly, so the red ring grows. A change of speed troubles the batter. If it says Wide, move the ring. You can turn the bars off in Settings under Advanced bowling.=काले गोले गेंद के प्रकार हैं: तीर दिखाता है कि गेंद क्या करेगी। पट्टियाँ खिसकाकर रफ़्तार और स्विंग या टर्न तय करें। तेज़ या ज़्यादा घूमने वाली गेंद को सही जगह डालना कठिन है, इसलिए लाल घेरा बड़ा हो जाता है। रफ़्तार बदलने से बल्लेबाज़ परेशान होता है। वाइड लिखा हो, तो घेरा खिसकाएँ। पट्टियाँ सेटिंग्स में एडवांस्ड बॉलिंग से बंद की जा सकती हैं।
 Ball speed=गेंद की रफ़्तार
-Swing or turn=स्विंग या टर्न`;
+Swing or turn=स्विंग या टर्न
+Gold ring=सुनहरा घेरा
+Advanced bowling=एडवांस्ड बॉलिंग`;
 let hiX=null,hiR=null,hiO=null;const hiC=new Map,hiN=new WeakMap,hiA=new WeakMap,HIAT=["aria-label","placeholder","label"];
 const hiOn=()=>store.lang==="hi";
 const hiMake=()=>{const num="(\\d[\\d,.]*\\d|\\d)";hiX=new Map;hiR=[];for(const l of HITX.split("\n")){const i=l.indexOf("=");if(i<1)continue;const k=l.slice(0,i),v=l.slice(i+1);
