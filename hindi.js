@@ -2010,7 +2010,7 @@ Drag the red ring to where you want the ball to land=लाल घेरा व�
 You can drag from anywhere on the pitch, so your finger does not hide it=पिच पर कहीं से भी घसीट सकते हैं, ताकि उंगली घेरे को न ढके
 With one tap, the ring moves by itself and you tap to stop it=एक टैप में घेरा ख़ुद चलता है और आप टैप करके रोकते हैं
 Start the run-up, then release in the green=रन-अप शुरू करें, फिर हरे में छोड़ें
-Release in the red and it's a no ball=लाल में छोड़ा तो नो बॉल
+Release in the red, or not at all, and it's a no ball=लाल में छोड़ा या बिल्कुल नहीं छोड़ा, तो नो बॉल
 When you bowl, tap the field circle to choose a field or drag fielders to make your own=गेंदबाज़ी में फ़ील्ड के गोले पर दबाकर फ़ील्ड चुनें या फ़ील्डर घसीटकर अपनी बनाएँ
 You can keep three=आप तीन फ़ील्ड रख सकते हैं
 Only five can be outside the ring, and only two behind square on the leg side=घेरे के बाहर सिर्फ़ पाँच, और लेग साइड में स्क्वेयर के पीछे सिर्फ़ दो फ़ील्डर हो सकते हैं
@@ -3175,7 +3175,15 @@ On Beginner, Easy and Medium a gold ring closes on the landing mark as the ball 
 On Hard there is only the red landing mark. On Expert it appears just before the ball lands, and on Legend there is no mark at all.=हार्ड पर सिर्फ़ टप्पे का लाल निशान दिखता है। एक्सपर्ट पर वह गेंद गिरने से ज़रा पहले दिखता है, और लीजेंड पर कोई निशान नहीं होता।
 Quick throw, but they are back in time=तेज़ थ्रो, पर बल्लेबाज़ समय पर लौट आए
 If the ball comes back to the bowler, the batters may be out of their ground. Throw at the end that says Run-out chance.=गेंद सीधे गेंदबाज़ के पास आए, तो बल्लेबाज़ क्रीज़ से बाहर हो सकते हैं। जिस छोर पर रन आउट का मौका लिखा हो, वहाँ थ्रो करें।
-Last=पिछली`;
+Last=पिछली
+Slower=धीमी
+Faster=तेज़
+More in=ज़्यादा अंदर
+More away=ज़्यादा बाहर
+Less swing or turn=कम स्विंग या टर्न
+More swing or turn=ज़्यादा स्विंग या टर्न
+Set the speed and the swing or turn yourself with − and +. A faster ball, or one that moves more, is harder to land exactly, so the ring grows. A change of speed troubles the batter. If it says Wide, move the ring.=− और + से रफ़्तार और स्विंग या टर्न खुद तय करें। तेज़ या ज़्यादा घूमने वाली गेंद को सही जगह डालना कठिन है, इसलिए घेरा बड़ा हो जाता है। रफ़्तार बदलने से बल्लेबाज़ परेशान होता है। वाइड लिखा हो, तो घेरा खिसकाएँ।
+You didn't press Release. One extra=आपने गेंद नहीं छोड़ी। एक अतिरिक्त रन`;
 let hiX=null,hiR=null,hiO=null;const hiC=new Map,hiN=new WeakMap,hiA=new WeakMap,HIAT=["aria-label","placeholder","label"];
 const hiOn=()=>store.lang==="hi";
 const hiMake=()=>{const num="(\\d[\\d,.]*\\d|\\d)";hiX=new Map;hiR=[];for(const l of HITX.split("\n")){const i=l.indexOf("=");if(i<1)continue;const k=l.slice(0,i),v=l.slice(i+1);
