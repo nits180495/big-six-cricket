@@ -3171,19 +3171,20 @@ Seams either way=किसी भी ओर सीम
 Goes straight=सीधी जाती है
 Before you bowl you see how fast the ball will be and how much it swings or turns. After every ball you see the real speed and movement.=गेंद डालने से पहले आपको दिखता है कि गेंद कितनी तेज़ होगी और कितनी स्विंग या टर्न होगी। हर गेंद के बाद असली रफ़्तार और हरकत दिखती है।
 Bowl to the batter's weakness for more misses and wickets and fewer sixes. Mix your balls, because after a few in a row they start to expect it.=बल्लेबाज़ की कमज़ोरी पर गेंद डालें, तो ज़्यादा चूक और विकेट मिलेंगे और छक्के कम लगेंगे। गेंदें बदलते रहें, क्योंकि लगातार एक जैसी गेंद की उन्हें आदत हो जाती है।
-On Beginner, Easy and Medium a gold ring closes on the landing mark as the ball lands. It does not show when to play. A full ball reaches you just after it lands, a short ball later.=शुरुआती, आसान और मीडियम पर एक सुनहरा घेरा टप्पे के निशान पर ठीक तब बंद होता है जब गेंद टप्पा खाती है। यह नहीं बताता कि शॉट कब खेलना है। फ़ुल गेंद टप्पे के तुरंत बाद पहुँचती है, शॉर्ट गेंद थोड़ी देर में।
 On Hard there is only the red landing mark. On Expert it appears just before the ball lands, and on Legend there is no mark at all.=हार्ड पर सिर्फ़ टप्पे का लाल निशान दिखता है। एक्सपर्ट पर वह गेंद गिरने से ज़रा पहले दिखता है, और लीजेंड पर कोई निशान नहीं होता।
 Quick throw, but they are back in time=तेज़ थ्रो, पर बल्लेबाज़ समय पर लौट आए
 If the ball comes back to the bowler, the batters may be out of their ground. Throw at the end that says Run-out chance.=गेंद सीधे गेंदबाज़ के पास आए, तो बल्लेबाज़ क्रीज़ से बाहर हो सकते हैं। जिस छोर पर रन आउट का मौका लिखा हो, वहाँ थ्रो करें।
 Last=पिछली
-Slower=धीमी
-Faster=तेज़
-More in=ज़्यादा अंदर
-More away=ज़्यादा बाहर
-Less swing or turn=कम स्विंग या टर्न
-More swing or turn=ज़्यादा स्विंग या टर्न
-Set the speed and the swing or turn yourself with − and +. A faster ball, or one that moves more, is harder to land exactly, so the ring grows. A change of speed troubles the batter. If it says Wide, move the ring.=− और + से रफ़्तार और स्विंग या टर्न खुद तय करें। तेज़ या ज़्यादा घूमने वाली गेंद को सही जगह डालना कठिन है, इसलिए घेरा बड़ा हो जाता है। रफ़्तार बदलने से बल्लेबाज़ परेशान होता है। वाइड लिखा हो, तो घेरा खिसकाएँ।
-You didn't press Release. One extra=आपने गेंद नहीं छोड़ी। एक अतिरिक्त रन`;
+You didn't press Release. One extra=आपने गेंद नहीं छोड़ी। एक अतिरिक्त रन
+Finding {} again={1} को फिर से ढूँढ रहे हैं
+The connection was lost. Keep this screen open.=कनेक्शन टूट गया। यह स्क्रीन खुली रखें।
+Nobody has answered yet. Your friend may still be in another app. Ask them to open the game again, and check the letters.=अभी तक किसी ने जवाब नहीं दिया। हो सकता है आपका दोस्त किसी और ऐप में हो। उनसे गेम फिर से खोलने को कहें और अक्षर जाँच लें।
+Waiting for {} to come back={1} के वापस आने का इंतज़ार
+In another app=दूसरे ऐप में
+The red mark shows where the ball will bounce. On Beginner, Easy and Medium a gold ring travels with the ball and closes on it: hit just as it closes.=लाल निशान बताता है कि गेंद कहाँ टप्पा खाएगी। शुरुआती, आसान और मीडियम पर एक सुनहरा घेरा गेंद के साथ चलता है और उस पर सिकुड़ता है: जैसे ही वह बंद हो, शॉट खेलें।
+Drag the bars to set the speed and the swing or turn. A faster ball, or one that moves more, is harder to land exactly, so the red ring grows. A change of speed troubles the batter. If it says Wide, move the ring.=पट्टियाँ खिसकाकर रफ़्तार और स्विंग या टर्न तय करें। तेज़ या ज़्यादा घूमने वाली गेंद को सही जगह डालना कठिन है, इसलिए लाल घेरा बड़ा हो जाता है। रफ़्तार बदलने से बल्लेबाज़ परेशान होता है। वाइड लिखा हो, तो घेरा खिसकाएँ।
+Ball speed=गेंद की रफ़्तार
+Swing or turn=स्विंग या टर्न`;
 let hiX=null,hiR=null,hiO=null;const hiC=new Map,hiN=new WeakMap,hiA=new WeakMap,HIAT=["aria-label","placeholder","label"];
 const hiOn=()=>store.lang==="hi";
 const hiMake=()=>{const num="(\\d[\\d,.]*\\d|\\d)";hiX=new Map;hiR=[];for(const l of HITX.split("\n")){const i=l.indexOf("=");if(i<1)continue;const k=l.slice(0,i),v=l.slice(i+1);

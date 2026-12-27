@@ -5,11 +5,11 @@ const FCN=["automatic","you catch","you catch and throw"],FSW=.8,FEND=["Keeper's
 const fcMode=()=>!M||M.mode==="nets"?M?.gd?2:M?.tr?.k==="cat"?1:0:!mineBats()?cl(store.fld??2,0,2):isDu()&&du.set&&du.set.n===duN()?cl(du.set.fm|0,0,2):0;
 /* how good a player's hands are, 55 to 96 */
 const fieldR=(p,k)=>p.id==="me"?cl(skill(k==="t"?"thr":"agi"),50,96):cl(58+hash(p.n+"hands")%27+(p.role==="WK"?11:p.role==="AR"?4:0),55,96);
-const fcWho=()=>{if(M.tr)return heroP();const q=posts();return(O.k===9?q.k:O.k===10?q.b:q.rest[O.k])||q.b},fcSure=(p,k)=>.6+.1*cl((fieldR(p,k)-55)/40);
+const fcWho=()=>{if(M.tr)return heroP();const q=posts();return(O.k===9?q.k:O.k===10?q.b:q.rest[O.k])||q.b},/* from Hard up catching and throwing are a real test: a quicker bar, less green, and yellow is less often good. 0 up to Medium, 1 Hard, 2 Expert, 3 Legend. Practice stays as it is */fcHard=()=>M&&!M.tr&&!M.gd&&M.mode!=="nets"?cl(diffNow()-2,0,3):0,fcSure=(p,k)=>.6+.1*cl((fieldR(p,k)-55)/40)-[0,.1,.18,.25][fcHard()];
 /* half the width of the green: better hands get more, quick chances, a wet ball and harder matches less */
-const fcGreen=()=>(.031+fieldR(fcWho(),O.fc.k)*.00018)*hCatch(fcWho(),O.fc.k)*(O.fc.k==="c"&&O.end*.02<.8?.85:1)*(cdWet()?.88:1)*cl(1.12-.02*M.lv,.82,1.12)*(1-.16*bowF(wx().indexOf(fcWho())).d);
-/* how long the bar takes: about 1.1 seconds for poor hands up to 1.8 for the best, a little less on harder levels. A throw gets a moment more, because there is an end to choose */
-const fcDur=k=>(1.12+.62*cl((fieldR(fcWho(),k)-55)/37)+(k==="t"?.2:0))*cl(1.08-.015*M.lv,.88,1.1);
+const fcGreen=()=>(.031+fieldR(fcWho(),O.fc.k)*.00018)*hCatch(fcWho(),O.fc.k)*(O.fc.k==="c"&&O.end*.02<.8?.85:1)*(cdWet()?.88:1)*cl(1.12-.02*M.lv,.82,1.12)*[1,.78,.67,.58][fcHard()]*(1-.16*bowF(wx().indexOf(fcWho())).d);
+/* how long the bar takes: about 1.1 seconds for poor hands up to 1.8 for the best, much less from Hard up. A throw gets a moment more, because there is an end to choose */
+const fcDur=k=>Math.max(k==="t"?.86:.72,(1.12+.62*cl((fieldR(fcWho(),k)-55)/37)+(k==="t"?.2:0))*cl(1.08-.015*M.lv,.88,1.1)*[1,.74,.62,.53][fcHard()]);
 const fcGrade=u=>Math.abs(u-FSW)<=fcGreen()?2:u>=FSW-.22&&u<=FSW+.12?1:0;
 const fcOn=()=>stLive()&&!mineBats()&&!paused&&scr===null||!!O&&!!O.fc&&!O.fc.done&&ph==="play"&&!mineBats()&&!paused&&scr===null;
 
