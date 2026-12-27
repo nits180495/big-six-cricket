@@ -30,7 +30,7 @@ const capTap=v=>{const[k,i]=v.split(":"),q=squadC(),p=q.all[i],l=q.xi.slice(),sa
 
 /* ---- the match page ---- */
 /* how many people fit, when it opened, and one thing to know */
-const GRF=[["24,000",1911,"The clock tower end fills up first"],["98,000",1988,"The loudest crowd of the six grounds"],["18,000",1974,"Fans watch from the grass, a few steps from the sea"],["26,000",1953,"The highest of the six grounds"],["62,000",2011,"Famous for its lights and its night matches"],["3,500",1884,"The oldest and smallest of the six grounds"]];
+const GRF=[["24,000",1911,"The clock tower end fills up first"],["98,000",1988,"The loudest crowd of the ten grounds"],["18,000",1974,"Fans watch from the grass, a few steps from the sea"],["26,000",1953,"The highest of the ten grounds"],["62,000",2011,"Famous for its lights and its night matches"],["3,500",1884,"The oldest and smallest of the ten grounds"],["82,000",2024,"Home of the ninja, and the newest of the ten grounds"],["31,000",1926,"People watch from the top of the old walls"],["15,000",1938,"A little train goes round the ground during the match"],["21,000",1902,"Families watch from their roofs and fly kites"]];
 /* o the match, re makes your team again after a change, ti the number of the team on the Pick your team page */
 let prM={o:null,from:"menu",v:""};
 /* look at a match that has not started as if it had, so everyone wears the right kit */

@@ -13,7 +13,7 @@ const fwBurst=(x,y,z)=>{const N=FWN[gfLv()],n=Math.round(N/6),c=pick(FWC),d=pick
 /* s seconds of them, seen past the point the camera looks at: dir is the way to look, in the player's own space. big: for a cup or a series, otherwise a few for a won match */
 const fwGo=(s,dir=0,wide=.9,big=1)=>{fwOn();fw.t=s;fw.q=0;fw.d=dir;fw.w=wide;fw.g=big;fw.p.visible=true;fw.b=4.7;boom()};
 const boom=()=>playB(buf.fire,fw.g?.8:.5);
-const fwFrame=dt=>{if(!fw.p?.visible)return;let live=0;if(fw.t>0){fw.t-=dt;live=1;if((fw.b-=dt)<=0&&fw.t>1.5){fw.b=4.7;boom()}if((fw.q-=dt)<=0){fw.q=fw.g?rnd(.12,.34):rnd(.38,.75);const a=fw.d+rnd(-fw.w,fw.w),r=rnd(R+34,R+62);/* higher where the stands are higher */fwBurst(Math.sin(a)*r,(fw.g?rnd(48,72):rnd(46,62))+({1:15,4:5}[M?.cd?.s]||0),9+Math.cos(a)*r)}}
+const fwFrame=dt=>{if(!fw.p?.visible)return;let live=0;if(fw.t>0){fw.t-=dt;live=1;if((fw.b-=dt)<=0&&fw.t>1.5){fw.b=4.7;boom()}if((fw.q-=dt)<=0){fw.q=fw.g?rnd(.12,.34):rnd(.38,.75);const a=fw.d+rnd(-fw.w,fw.w),r=rnd(R+34,R+62);/* higher where the stands are higher */fwBurst(Math.sin(a)*r,(fw.g?rnd(48,72):rnd(46,62))+({1:15,4:5,6:9}[M?.cd?.s]||0),9+Math.cos(a)*r)}}
  const N=720,q=Math.exp(-dt*1.35);for(let i=0;i<N;i++){if(fw.l[i]<=0)continue;fw.l[i]-=dt;const b=i*3;if(fw.l[i]<=0){fw.P[b+1]=-999;fw.C[i*4+3]=0;continue}live=1;fw.v[b]*=q;fw.v[b+1]=fw.v[b+1]*q-5.5*dt;fw.v[b+2]*=q;for(let j=0;j<3;j++)fw.P[b+j]+=fw.v[b+j]*dt;const f=Math.min(1,fw.l[i]/.8)*(fw.l[i]<.5&&Math.random()<.3?.3:1);fw.C.set([fw.k[b],fw.k[b+1],fw.k[b+2],f],i*4)}
  const g=fw.p.geometry.attributes;g.position.needsUpdate=g.color.needsUpdate=true;if(!live)fw.p.visible=false};
 /* ---- the big words ---- */
@@ -33,7 +33,7 @@ const celCam=(x,z,a,r,h,y,f)=>[[x+Math.sin(a)*r,h,z+Math.cos(a)*r],[x,y,z],f];
 const benchShot=(team,skip,d,ms)=>{let F;const Z=9+R-7;return{d,grp:"cel",init(){F=fld.slice(0,7);tvClear(...F);const l=team.xi.filter(p=>!skip.includes(p.n));F.forEach((f,i)=>{f.kit(team,{...l[i%l.length],bare:i%3?1:0});f.g.visible=true;f.at((i-3)*.92,Z+(i%2)*.55,PI);f.set(STAND)});yay(d,M.T.indexOf(team),1);ms?.()},
  act:t=>F.forEach((f,i)=>{f.mood=1;i%3===1?f.go("cl",CLAP(t+i*.2),9):f.go("c"+i%2,CHEER(t+i*.17,i%4),9)}),cam:t=>[[2.6-t*1.3,1.35,Z-(portrait()?5.6:5)],[.5-t*.45,1.3,Z],portrait()?46:42]}};
 /* the whole ground, with the fireworks behind the far stand: when a cup or a series is won */
-const skyShot=(d,yy)=>({d,grp:"win",init(){tvClear();yay(d,yy,2);fwGo(d+.6,PI*.86,.75);roar(.8,[1,2,3])},act(){},cam:t=>{const a=-.5+t*.07;return[[Math.sin(a)*13,2.4+t*.9,9+Math.cos(a)*16],[Math.sin(PI*.86)*(R+20),portrait()?15:M?.cd?.s===1?29:21,9+Math.cos(PI*.86)*(R+20)],portrait()?54:M?.cd?.s===1?58:54]}});
+const skyShot=(d,yy)=>({d,grp:"win",init(){tvClear();yay(d,yy,2);fwGo(d+.6,PI*.86,.75);roar(.8,[1,2,3])},act(){},cam:t=>{const a=-.5+t*.07;return[[Math.sin(a)*13,2.4+t*.9,9+Math.cos(a)*16],[Math.sin(PI*.86)*(R+20),portrait()?15:/^[16]$/.test(M?.cd?.s)?29:21,9+Math.cos(PI*.86)*(R+20)],portrait()?54:/^[16]$/.test(M?.cd?.s)?58:54]}});
 const mileScenes=b=>{const t=M.T[M.side],mine=M.side===0,ton=b.mile===100,L_=[],x=-.6,z=4,say_=()=>{const w=cmtr();com(comLine(ton?"hundred":"fifty",w),2,1);if(ton)com(comLine("hundred",CMTR[voxOf()]?w:1-w),1,1)};
  const start=()=>{celOn(b.mile,b.n,milT(b));tune(ton?"ton":"fifty",mine?.95:.5);say_()};
  const who=(f,p,o)=>{f.kit(t,o?{...p,...o}:p);f.g.visible=true};

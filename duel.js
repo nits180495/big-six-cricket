@@ -39,7 +39,7 @@ const roomLink=async code=>{const me=du,host=du.host,again=()=>setTimeout(()=>{i
  put({r:host?"h":"g",o:[],a:0,pt:""});if(!host)setTimeout(()=>{if(du===me&&!me.up&&!me.on)duFail()},9000)};
 
 /* ---- connection ---- */
-const duHi=()=>duSend({t:"hi",v:DUV,c:DUK,id:du.id,n:du.me.n,on:du.on?1:0});
+const duHi=()=>duSend({t:"hi",v:DUV,c:DUK,id:du.id,n:du.me.n,on:du.on?1:0,gr:GRD.length});/* grounds the other phone knows: versions before 5.5 have six and don't say so */const duGr=s=>s===""||+s<(du.him.gr||6);
 const duUp=()=>{du.up=true;du.last=performance.now();duErr="";du.him.pz=0;duHi();if(!du.on){du.st="lobby";duLobby()}};
 const duDown=()=>{if(!du)return;du.up=false;du.him.in=du.him.ok=0;du.tx?.close?.();du.tx=null;if(du.on)return duLost();if(scr==="end")return;du.st="wait";if(!du.host){duErr="The connection was lost.";duQuit(1)}if(scr==="duelp"||scr==="card"){show("duelp");duelV()}};
 const duOnl=d=>d.kind==="room"||d.kind==="net";
@@ -61,8 +61,8 @@ document.addEventListener("visibilitychange",()=>{if(!du)return;du.last=performa
 
 /* ---- the lobby, the toss ---- */
 const nat_=t=>t>=0&&t<TEAMS.length||t>=100&&t<100+CLUBS.length?t|0:100,duTeams=()=>[nat(nat_(+du.me.t)),nat(nat_(+du.him.t),1)];
-const duLobby=()=>{du.st="lobby";if(scr!=="duelp")show("duelp");duelV();duTell()},duTell=()=>duSend({t:"lb",n:du.me.n,tm:+du.me.t,ok:du.me.ok,o:du.host?du.o:undefined});
-const duStart=()=>{if(!du.host||!du.him.in||!du.him.ok)return;if(+du.me.t===+du.him.t){duErr=`You have both picked the same team.`;return duelV()}const cd=cdFor({mode:"duel",key:Math.random().toString(36)});if(du.o.g!=="")cd.s=+du.o.g;const m={t:"ts",w:Math.random()<.5?"h":"g",f:Math.random()<.5?"Heads":"Tails",o:{ov:du.o.ov,lv:du.o.lv},cd,h:du.me.t,g:du.him.t};duSend(m);duToss(m)};
+const duLobby=()=>{du.st="lobby";if(scr!=="duelp")show("duelp");duelV();duTell()},duTell=()=>duSend({t:"lb",n:du.me.n,tm:+du.me.t,ok:du.me.ok,o:du.host?duGr(du.o.g)?du.o:{...du.o,g:""}:undefined});
+const duStart=()=>{if(!du.host||!du.him.in||!du.him.ok)return;if(+du.me.t===+du.him.t){duErr=`You have both picked the same team.`;return duelV()}const cd=cdFor({mode:"duel",key:Math.random().toString(36)});if(du.o.g!==""&&duGr(du.o.g))cd.s=+du.o.g;if(!duGr(cd.s))cd.s%=6;const m={t:"ts",w:Math.random()<.5?"h":"g",f:Math.random()<.5?"Heads":"Tails",o:{ov:du.o.ov,lv:du.o.lv},cd,h:du.me.t,g:du.him.t};duSend(m);duToss(m)};
 const duToss=m=>{du.st="toss";du.o.ov=+m.o.ov;du.o.lv=+m.o.lv;du.cd=m.cd;du.me.t=+(du.host?m.h:m.g);du.him.t=+(du.host?m.g:m.h);duErr="";const won=(m.w==="h")===du.host,[a,b]=duTeams(),top=`<div class="coin up" aria-hidden="true"></div><h2>${m.f==="Tails"?"Tails":"Heads"}. ${won?"You":esc(himN())} won the toss</h2><p>${a.name} v ${b.name}, ${plur(du.o.ov,"over")} a side.</p>${cdCard(du.cd)}`;
  won?card(top+`<div class="row"><button class="go main" data-k="go:1">Bat first</button><button class="go main" data-k="go:0">Bowl first</button></div>`,{go:v=>{const g={t:"go",b:(v==="1")===du.host?"h":"g"};duSend(g);duPlay(g)}}):card(top+`<p>${esc(himN())} is choosing whether to bat or bowl.</p>`,{})};
 const duPlay=g=>{du.on=true;du.st="play";du.back=0;du.set=du.run=du.rel=du.rdy=du.drs=null;du.b={p:1,T:0,rn:[]};du.kp="";lanApp?.fast?.(true);newMatch({mode:"duel",T:duTeams(),lv:du.o.lv,overs:du.o.ov,venue:0,cd:du.cd,label:"Two players"},(g.b==="h")===du.host?0:1)};
@@ -76,7 +76,7 @@ const duGot=m=>{const now=performance.now(),b=du.b;switch(m.t){
  case"pg":return duSend({t:"po",s:m.s});
  case"po":du.rtt=mix(du.rtt,cl((now-m.s)/1000,.002,1),.35);return;
  case"full":if(du.host)return;duErr="Someone else is already playing that match.";duQuit(1);show("duelp");return duelV();
- case"hi":if(m.v!==DUV||m.c!==DUK){duErr="The two phones have different versions of the game. Put the same version on both.";const on=du.on;duQuit(1);if(on)idle();show("duelp");return duelV()}du.him.n=duName(m.n);du.him.id=m.id;if(du.on){if(!M.over_&&!du.back){duHold();du.back=1;duHi()}duSend(duState())}else if(m.on)duSend(duState());else if(scr==="duelp")duelV();return;
+ case"hi":if(m.v!==DUV||m.c!==DUK){duErr="The two phones have different versions of the game. Put the same version on both.";const on=du.on;duQuit(1);if(on)idle();show("duelp");return duelV()}du.him.n=duName(m.n);du.him.id=m.id;du.him.gr=+m.gr||6;if(du.on){if(!M.over_&&!du.back){duHold();du.back=1;duHi()}duSend(duState())}else if(m.on)duSend(duState());else if(scr==="duelp")duelV();return;
  case"lb":du.him.n=duName(m.n);du.him.t=nat_(+m.tm);du.him.ok=m.ok?1:0;du.him.in=1;if(!du.host&&m.o){du.o.ov=+m.o.ov;du.o.lv=+m.o.lv;du.o.g=m.o.g}if(scr==="duelp")duelV();return;
  case"ts":if(!du.on&&!du.host)duToss(m);return;
  case"go":if(!du.on)duPlay(m);return;

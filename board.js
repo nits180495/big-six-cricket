@@ -1,0 +1,20 @@
+/* the Nits Gaming hoardings: a big one behind each set of stumps, always in the picture while you play, and the name painted on the grass at both ends. Loaded after gfx.js.
+   The ninja and the letters are the ones of the start picture, see nits.js */
+const NIC={hdN:"#232a4c",skN:"#ffd6ab",bdN:"#ffc83a",knN:"#fab52a",nwa:"#ffffff",nwb:"#ffc83a"};
+const svgInk=(g,n)=>{for(const e of n.children){const t=e.tagName.toLowerCase();if(t==="defs"||e.classList.contains("nli"))continue;const A=k=>e.getAttribute(k),c=v=>v&&v.startsWith("url(")?NIC[v.slice(5,-1)]||"#fff":v;g.save();const m=/translate\(([-\d.]+)[ ,]+([-\d.]+)/.exec(A("transform")||"");if(m)g.translate(+m[1],+m[2]);if(A("opacity"))g.globalAlpha*=+A("opacity");
+ if(t==="g"||t==="svg"){const q=A("clip-path"),k=q&&window.NITSA[0].querySelector(q.slice(4,-1)+" path");if(k)g.clip(new Path2D(k.getAttribute("d")));svgInk(g,e)}
+ else{let P=null;if(t==="path")P=new Path2D(A("d"));else if(t==="circle"){P=new Path2D();P.arc(+A("cx"),+A("cy"),+A("r"),0,7)}else if(t==="rect"){const x=+A("x"),y=+A("y"),w=+A("width"),h=+A("height"),r=+A("rx")||0;P=new Path2D();P.moveTo(x+r,y);P.arcTo(x+w,y,x+w,y+h,r);P.arcTo(x+w,y+h,x,y+h,r);P.arcTo(x,y+h,x,y,r);P.arcTo(x,y,x+w,y,r);P.closePath()}
+  if(P){const f=c(A("fill")),s=c(A("stroke"));if(f!=="none"){g.fillStyle=f||"#000";g.fill(P)}if(s&&s!=="none"){g.strokeStyle=s;g.lineWidth=+(A("stroke-width")||1);g.lineJoin=g.lineCap="round";g.stroke(P)}}}g.restore()}};
+/* the ninja in a square of side s, and one of the two words with letters h high; it returns how wide the word is */
+const nitFace=(g,x,y,s)=>{const A=window.NITSA?.[0];if(!A)return;g.save();g.translate(x,y);g.scale(s/850,s/850);g.translate(-150,-90);svgInk(g,A);g.restore()};
+const nitWord=(g,k,x,y,h)=>{const e=window.NITSA?.[1]?.querySelector(k?".nw2":".nw1"),[bx,by,w,l]=k?[7,-167,957,169]:[16,-288,945,292],q=h/l;if(e){g.save();g.translate(x-bx*q,y-by*q);g.scale(q,q);svgInk(g,e);g.restore()}else{g.fillStyle=k?"#ffc83a":"#fff";g.font=`${h*1.3}px 'Arial Black',Impact,sans-serif`;g.textBaseline="top";g.fillText(k?"GAMING":"NITS",x,y,w*q)}return w*q};
+const nitT=tex(1536,320,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,"#ee3b33");q.addColorStop(1,"#a90f22");g.fillStyle=q;g.fillRect(0,0,w,h);g.save();g.globalAlpha=.1;g.fillStyle="#fff";g.translate(180,h/2);for(let i=0;i<24;i++){g.rotate(Math.PI/12);g.beginPath();g.moveTo(0,0);g.lineTo(1700,-95);g.lineTo(1700,95);g.fill()}g.restore();g.strokeStyle="#12162c";g.lineWidth=20;g.strokeRect(10,10,w-20,h-20);g.strokeStyle="#ffc83a";g.lineWidth=5;g.strokeRect(23,23,w-46,h-46);nitFace(g,36,14,298);const x=nitWord(g,0,366,102,122);nitWord(g,1,366+x+44,102,122)});nitT.anisotropy=8;
+const nitP=tex(1024,384,(g,w,h)=>{g.clearRect(0,0,w,h);nitFace(g,10,64,256);const x=nitWord(g,0,284,140,76);nitWord(g,1,310+x,140,76)});
+const HRD=new THREE.Group(),nitM=new THREE.MeshBasicMaterial({map:nitT}),nitG=new THREE.MeshLambertMaterial({map:nitP,transparent:true,opacity:.88,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3});G.add(HRD);
+/* s: 1 behind the bowler, above the sight screen, -1 behind the batter, just above the boards */
+const brdAt=(s,w,y,h)=>{const g=new THREE.Group(),dk=mat("#1b2036"),z=R+(s>0?5.9:5.3);g.position.set(0,0,s*z);if(s>0)g.rotation.y=PI_;HRD.add(g);add(new THREE.PlaneGeometry(w,h),nitM,0,y+h/2,.16,g);add(box(w+.3,h+.3,.22),dk,0,y+h/2,0,g);for(let i=0;i<3;i++)add(box(.26,y+.3,.26),dk,(i-1)*w/2.3,y/2,-.1,g);for(let i=0;i<4;i++){const x=(i-1.5)*w/4;add(box(.08,.08,.7),dk,x,y+h+.26,.3,g);add(box(.8,.16,.26),lamp,x,y+h+.25,.66,g)}return g};
+const brdB=brdAt(1,14.4,6.7,3),brdK=brdAt(-1,14.4,1.55,3);
+/* painted on the grass, each one the right way up for the camera that looks at it */
+for(const[z,r]of[[32,PI_],[-12,0]]){const o=add(new THREE.PlaneGeometry(10.5,5.2),nitG,0,.02,z-9,HRD);o.rotation.set(-PI_/2,0,r);o.renderOrder=1}
+/* the village has no sight screen, so its hoarding stands lower */
+const brdFit=(s,t)=>{brdB.position.y=s===5?-3.6:0;nitM.color.set(t===0?"#eeeeee":"#ffffff")};

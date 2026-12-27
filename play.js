@@ -132,8 +132,8 @@ const frame=n=>{requestAnimationFrame(frame);if(gfSkip(n-lastF))return;const dt=
  {const c=ph==="show"?"show":ph==="review"?"show rv":/play|miss|done/.test(ph)?"cine":"";if($("hud").className!==c)$("hud").className=c}
  {const e=$("board"),v=Math.round((M?.gd?$("coach"):e).getBoundingClientRect().bottom);if(v&&v!==e.bb&&!/show/.test(ph)){e.bb=v;document.body.style.setProperty("--bb",v+"px")}}
  if(want&&!paused&&/aim|idle/.test(ph))wantOpen();
- cheer=Math.max(0,cheer-dt);crowdFrame(dt);fwFrame(paused&&ph!=="off"?0:dt);stfFrame(dt);gfFrame(dt);stands.forEach((s,i)=>{s.userData.y??=s.position.y;s.position.y=s.userData.y+(cheer>0?Math.abs(Math.sin(clock*11+i))*.35*Math.min(1,cheer):0)});clouds.forEach(c=>c.position.x+=dt*.7);
+ cheer=Math.max(0,cheer-dt);crowdFrame(dt);fwFrame(paused&&ph!=="off"?0:dt);stfFrame(dt);gfFrame(dt);stands.forEach((s,i)=>{s.userData.y??=s.position.y;s.position.y=s.userData.y+Math.sin(clock*4.6+i)*.1*Math.min(1,cheer)});clouds.forEach(c=>c.position.x+=dt*.7);
  confetti.forEach(o=>{if(!o.visible)return;const u=o.userData;u.t-=dt;u.v.y-=9*dt;u.v.multiplyScalar(1-dt*.8);o.position.addScaledVector(u.v,dt);o.rotation.x+=dt*6;o.rotation.y+=dt*4;if(u.t<0||o.position.y<0)o.visible=false});
  /* the landing marker belongs to aiming and the ball in the air, never to replays, cut scenes or menus */
  if(!/aim|fly/.test(ph))mark.visible=markP.visible=false;
- if(scr==="wear"&&mod)wearCam(dt);else if(scr==="pre")preCam(dt);else if(!paused||ph==="off")camera(dt);tailDraw();if(!(hdrK&&(innerWidth<900||scr!=="career")))ren.render(sc,cam)};
+ if(scr==="wear"&&mod)wearCam(dt);else if(scr==="pre")preCam(dt);else if(!paused||ph==="off")camera(dt);tailDraw();if(!(hdrK&&(innerWidth<900||scr!=="career"))){figLod();ren.render(sc,cam)}};
