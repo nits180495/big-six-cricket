@@ -442,3 +442,5 @@ html[lang=hi] :is(h2,h3,.go,.play,.modes button b,.minis b,#hdr b,#hdr h2,#hdr s
 #hud:has(#cel:not([hidden]):not(.lite)) #cmt,#hud:has(#cel:not([hidden])) #call{display:none}
 @media(max-height:480px){#cel{text-align:left;left:calc(var(--l) + 14px);right:auto;max-width:44vw;bottom:calc(var(--b) + 20px)}#cel>b{font-size:clamp(52px,9vw,88px)}#cel p>b{font-size:23px}#cel p>span{font-size:14px}#cel.lite{top:auto}}
 @media(prefers-reduced-motion:reduce){#cel>b,#cel p,#htk{animation:none}}
+/* the code for a friend: send it or copy it */
+.dsh{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.dsh .go{margin:0;text-align:center;justify-content:center;padding-left:8px;padding-right:8px}.dsh .go:not(.main){background:#3b0b17;color:#fff;box-shadow:0 4px 0 #1d050b}

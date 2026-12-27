@@ -3147,7 +3147,12 @@ Used in one-day, T20 and league matches=एकदिवसीय, टी20 औ�
 Used in Tests that end under lights=रोशनी में खत्म होने वाले टेस्ट के लिए
 The ball is red in a day Test, pink in a day-night Test, and white in one-day, T20 and league matches. The sight screen is black for the white ball, so you can see it well. For a day-night Test, choose Day-night or Night as the time in Quick match.=दिन के टेस्ट में गेंद लाल होती है, दिन-रात के टेस्ट में गुलाबी, और एकदिवसीय, टी20 और लीग मैचों में सफ़ेद। सफ़ेद गेंद के लिए साइट स्क्रीन काली होती है, ताकि गेंद साफ़ दिखे। दिन-रात के टेस्ट के लिए त्वरित मैच में समय के रूप में दिन-रात या रात चुनें।
 Day #, night=दिन #, रात
-Dinner=रात के खाने का विराम`;
+Dinner=रात के खाने का विराम
+Copy code=कोड कॉपी करें
+Copy link=लिंक कॉपी करें
+Copy invite=न्योता कॉपी करें
+Send it to your friend. The link in the message opens the game and joins your match. Or on the other device, open Two players, choose Join an online match, and type the code. Keep this screen open.=इसे अपने दोस्त को भेजें। संदेश का लिंक गेम खोलकर सीधे आपके मैच में ले आता है। या दूसरे डिवाइस पर दो खिलाड़ी खोलें, ऑनलाइन मैच में शामिल हों चुनें और कोड लिखें। यह स्क्रीन खुली रखें।
+A full ball reaches you just after it lands. Play as the gold ring closes on the landing mark. For a short ball, wait until it has bounced up to you.=फ़ुल गेंद टप्पा खाते ही आप तक पहुँच जाती है। जब सुनहरा घेरा टप्पे के निशान पर बंद हो, तब शॉट खेलें। शॉर्ट गेंद के लिए उसके उछलकर आप तक आने का इंतज़ार करें।`;
 let hiX=null,hiR=null,hiO=null;const hiC=new Map,hiN=new WeakMap,hiA=new WeakMap,HIAT=["aria-label","placeholder","label"];
 const hiOn=()=>store.lang==="hi";
 const hiMake=()=>{const num="(\\d[\\d,.]*\\d|\\d)";hiX=new Map;hiR=[];for(const l of HITX.split("\n")){const i=l.indexOf("=");if(i<1)continue;const k=l.slice(0,i),v=l.slice(i+1);
