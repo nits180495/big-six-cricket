@@ -3122,7 +3122,15 @@ Hat-trick ball=हैट्रिक बॉल
 Indian, full of energy=भारतीय, जोश से भरपूर
 Arnav Sethi and Tara Anand=Arnav Sethi और Tara Anand
 Commentators: Arnav Sethi and Tara Anand take turns, or pick one in Settings=कमेंटेटर: Arnav Sethi और Tara Anand बारी-बारी से बोलते हैं, या सेटिंग्स में एक चुनें
-Indian, quick and joyful=भारतीय, तेज़ और खुशमिज़ाज`;
+Indian, quick and joyful=भारतीय, तेज़ और खुशमिज़ाज
+Mattresses=गद्दे
+Network=नेटवर्क
+Noodles=नूडल्स
+Airways=एयरवेज़
+Spices=मसाले
+Tyres=टायर
+Water=पानी
+Phones=फ़ोन`;
 let hiX=null,hiR=null,hiO=null;const hiC=new Map,hiN=new WeakMap,hiA=new WeakMap,HIAT=["aria-label","placeholder","label"];
 const hiOn=()=>store.lang==="hi";
 const hiMake=()=>{const num="(\\d[\\d,.]*\\d|\\d)";hiX=new Map;hiR=[];for(const l of HITX.split("\n")){const i=l.indexOf("=");if(i<1)continue;const k=l.slice(0,i),v=l.slice(i+1);

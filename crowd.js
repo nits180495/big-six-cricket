@@ -54,5 +54,5 @@ const crowdFrame=dt=>{crU.uT.value+=dt;const hush_=M&&ph==="play"&&O&&(O.runs===
  const nt=cdNow.split(",")[1]==="2";crU.uN.value=nt?cheer>0?2.2:M&&(ph==="run"||ph==="fly")?1:.35:0;
  crDress();/* slow phones get a thinner crowd */if(document.visibilityState==="visible"&&dt>.034&&gfOn)crSlow+=dt;else crSlow=Math.max(0,crSlow-dt*.6);if(crSlow>5&&crQ>.4){crQ=crQ>.8?.7:.4;crSlow=0}
  for(const d of crAll){if(!d.p.visible)continue;const x=cam.position.x-d.c[0],y=cam.position.y-d.c[1],z=cam.position.z-9-d.c[2],q=(Math.hypot(x,y,z)-d.rad*.6)*cam.fov/46,l=q<(crQ>.8?13:7)?0:q<48?1:2;d.hi.visible=l===0;d.lo.visible=l===1;d.far.visible=l===2;d.hi.count=d.lo.count=d.far.count=Math.max(1,d.n*(l?crQ:1)|0)}};
-/* the first ground: four red-roofed stands of two tiers */
-{const m=crSeat("#9c2b25","#cfc6b4");for(const[a,b]of[[.42,1.35],[1.95,1.1],[3.25,1.1],[4.5,1.36]]){crStand(GA,R+7,R+19,1.6,8.5,a,b,m,.93);crStand(GA,R+19,R+28.8,11,17.6,a,b,m,.88)}crDone(GA)}
+/* the first ground: four red-roofed stands of three tiers */
+{const m=crSeat("#9c2b25","#cfc6b4");for(const[a,b]of[[.41,1.38],[1.91,1.19],[3.21,1.18],[4.49,1.38]]){crStand(GA,R+7,R+19,1.6,8.5,a,b,m,.93);crStand(GA,R+19,R+28.8,11,17.6,a,b,m,.8);crStand(GA,R+28.9,R+37.6,20.6,27.4,a,b,m,.56)}crDone(GA)}
