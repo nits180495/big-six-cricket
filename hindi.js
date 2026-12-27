@@ -3116,7 +3116,11 @@ Pick the club you hope for and watch the clubs bid=जिस क्लब की
 The contract is for three seasons=क़रार तीन सीज़न का होता है
 Then your club may offer to keep you, or you go back to the auction=फिर क्लब आपको रखने का प्रस्ताव दे सकता है, या आप दोबारा नीलामी में जाएँ
 Form=फ़ॉर्म
-Reputation=प्रतिष्ठा`;
+Reputation=प्रतिष्ठा
+A Nits Gaming game=Nits Gaming का गेम
+Hat-trick!=हैट्रिक!
+Hat-trick ball=हैट्रिक बॉल
+# ball(s)=# गेंदें`;
 let hiX=null,hiR=null,hiO=null;const hiC=new Map,hiN=new WeakMap,hiA=new WeakMap,HIAT=["aria-label","placeholder","label"];
 const hiOn=()=>store.lang==="hi";
 const hiMake=()=>{const num="(\\d[\\d,.]*\\d|\\d)";hiX=new Map;hiR=[];for(const l of HITX.split("\n")){const i=l.indexOf("=");if(i<1)continue;const k=l.slice(0,i),v=l.slice(i+1);

@@ -51,7 +51,8 @@ for(const [z,s] of [[0,1],[18,-1]]){line(2.7,.06,0,z);line(3.1,.06,0,z+1.25*s);l
 const rope=add(new THREE.TorusGeometry(R,.17,6,120),mat("#fffaf0"),0,.15,9);rope.rotation.x=Math.PI/2;
 /* ring pieces are centred on the middle of the ground */
 const G=new THREE.Group();G.position.z=9;sc.add(G);
-const ads=tex(2048,64,(g,w,h)=>{const a=[["#d3231b","#fff","BIG SIX CRICKET"],["#fffaf0","#d3231b","PLAY IT STRAIGHT"],["#ffc629","#1d1714","HIT IT HARD"],["#0e6f86","#fff","CATCHES WIN MATCHES"]];a.forEach((q,i)=>{g.fillStyle=q[0];g.fillRect(i*w/4,0,w/4,h);g.fillStyle=q[1];g.font="42px 'Arial Black',Impact,sans-serif";g.textAlign="center";g.fillText(q[2],(i+.5)*w/4,47,w/4-30)})},-9,1);
+/* one of the four boards. A second colour and word make it two-coloured */const adBox=(g,i,w,h,q)=>{g.fillStyle=q[0];g.fillRect(i*w/4,0,w/4,h);g.fillStyle=q[1];g.font="42px 'Arial Black',Impact,sans-serif";if(!q[4]){g.textAlign="center";return g.fillText(q[2],(i+.5)*w/4,47,w/4-30)}g.textAlign="left";const a=g.measureText(q[2]+" ").width,b=g.measureText(q[4]).width,k=Math.min(1,(w/4-30)/(a+b)),x=(i+.5)*w/4-(a+b)*k/2;g.fillText(q[2],x,47,a*k);g.fillStyle=q[3];g.fillText(q[4],x+a*k,47,b*k)};
+const ads=tex(2048,64,(g,w,h)=>{const a=[["#d3231b","#fff","BIG SIX CRICKET"],["#fffaf0","#d3231b","PLAY IT STRAIGHT"],["#ffc629","#1d1714","HIT IT HARD"],["#12162c","#fff","NITS","#ffc629","GAMING"]];a.forEach((q,i)=>adBox(g,i,w,h,q))},-9,1);
 const adsO=add(new THREE.CylinderGeometry(R+4,R+4,1.3,96,1,true),new THREE.MeshLambertMaterial({map:ads,side:THREE.BackSide}),0,.65,0,G);
 const GA=new THREE.Group();G.add(GA);const stands=[],ring=(r1,r2,y1,y2,a,b,m)=>{const g=new THREE.CylinderGeometry(r2,r1,y2-y1,40,1,true,a,b);return add(g,m,0,(y1+y2)/2,0,GA)};
 const conc=mat("#f4e7cf",{side:THREE.DoubleSide}),roof=mat("#d3231b",{side:THREE.DoubleSide});

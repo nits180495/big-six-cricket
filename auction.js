@@ -15,7 +15,7 @@ const aucT=ms=>{clearTimeout(AU.tm);const a=AU;a.tm=setTimeout(()=>{a.tm=0;if(AU
 const aucStep=()=>{const a=AU,n=a.ev[a.i+1];if(n&&!(n[2]&&!a.w)){a.i++;a.w=0;[a.h,a.p]=n;a.t=aucSay(a.h,a.p,a.i+a.h);tone(520+a.i*9,620+a.i*9,.12,.07);aucUi();return aucT(a.i<4?760:a.ev.length-a.i<5?880:Math.max(330,620-a.i*12))}
  a.w=(a.w||0)+1;if(a.w===1){a.t="Going once...";tone(300,260,.14,.1);aucUi();return aucT(1000)}if(a.w===2&&!n){a.t="Going twice...";tone(300,240,.16,.12);aucUi();return aucT(1100)}
  aucEnd()};
-const aucEnd=()=>{const a=AU,l=a.ev.at(-1);clearTimeout(a.tm);[a.h,a.p]=l;a.i=a.ev.length-1;a.s="sold";a.t=`Sold to ${CLUBS[a.h][0]}!`;sfx.pad();setTimeout(()=>sfx.clap(),160);jingle("fifty");career();$("career").scrollTop=0};
+const aucEnd=()=>{const a=AU,l=a.ev.at(-1);clearTimeout(a.tm);[a.h,a.p]=l;a.i=a.ev.length-1;a.s="sold";a.t=`Sold to ${CLUBS[a.h][0]}!`;sfx.pad();setTimeout(()=>sfx.clap(),160);career();$("career").scrollTop=0};
 /* the club c for x lakh */
 const signC=(c,x)=>{const same=C.club===c;C.club=c;C.cash+=x;C.cy=C.season;C.rn=null;C.kp=same?1:0;AU=null;cmsg=`You've signed for ${CLUBS[c][0]} for ${plur(CTY,"season")}. `;if(evOf(C.wi,3))startEv(3);else{/* a career from before 4.6 signs between two seasons */C.offers=null;C.top=C.old=C.nw=3;C.pl[3]=1;nextEv()}C.kp=0};
 /* the contract has run out. The club wants to keep good players, at a little under what an auction could bring */

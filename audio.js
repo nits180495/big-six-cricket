@@ -1,13 +1,13 @@
 /* Sound: crowd, bat and stumps, music and commentary. Loaded after controls.js.
    snd/: crowd sounds made by tools/crowd.py from freesound.org recordings, all CC0 (public domain), none from a professional match: Bansemer (160493), SoundsExciting (365132), kyles (453866), ShangusBurger (763881, 764631) and LudwigMueller (459162).
-   Music written for this game and played with the FluidR3 GM soundfont, MIT License, (c) 2000-2008 Frank Wen. The commentators' voices were recorded with Kokoro-82M, Apache License 2.0. */
+   The menu music and the big moments are made by tools/ground.py, again only from CC0 recordings: a sports crowd cheering a win (FoolBoyMedia, 397435), people celebrating in the streets of an Indian city (siddharthgovindan, 847506), a college sports crowd (timmyg62, 328623), applause and whistles (kyles 455659, craigsmith 480725), a rock track for the menu (bainmack, 678218) and fireworks (Andy_Gardner, 367486). The commentators' voices were recorded with Kokoro-82M, Apache License 2.0. */
 let au=null;
 const auOn=()=>!!(ac&&store.snd&&ac.state==="running");
 const auInit=()=>{if(!ac||au)return;const g=(v,to)=>{const n=ac.createGain();n.gain.value=v;n.connect(to);return n},lim=ac.createDynamicsCompressor();lim.threshold.value=-10;lim.ratio.value=8;lim.connect(ac.destination);
  au={out:g(.9,lim)};au.fx=g(1,au.out);au.cr=g(1,au.out);au.amb=g(0,au.out);au.mus=g(0,au.out);au.vo=g(1.55,au.out);crowdBufs()};
 /* recordings: loaded once when the game opens, the menu music first */
-const SND=["crowd","roar1","roar2","roar3","roar4","roar5","cheer","ooh","clap","theme","j_four","j_six","j_over","j_fifty","j_win","j_lose"],buf={};
-const sndGet=n=>fetch(`snd/${n}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(d=>new Promise((y,x)=>{const p=ac.decodeAudioData(d,y,x);p?.catch?.(()=>{})})).then(b=>{buf[n]=b;if(n==="crowd")loopB(b,au.amb,.5,26.5,0);if(n==="theme")loopB(b,au.mus,1,1+60/104*64,2)}).catch(()=>{});
+const SND=["crowd","roar1","roar2","roar3","roar4","roar5","cheer","ooh","clap","theme","j_fifty","j_ton","j_hat","j_win","fire"],buf={};
+const sndGet=n=>fetch(`snd/${n}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(d=>new Promise((y,x)=>{const p=ac.decodeAudioData(d,y,x);p?.catch?.(()=>{})})).then(b=>{buf[n]=b;if(n==="crowd")loopB(b,au.amb,.5,26.5,0);if(n==="theme")loopB(b,au.mus,2.5,50.5,0)}).catch(()=>{});
 const crowdBufs=()=>Promise.race([sndGet("theme"),new Promise(r=>setTimeout(r,3000))]).then(()=>{SND.forEach(n=>n==="theme"||sndGet(n));if((store.com??2)===2)[0,1].forEach(sayGet)});
 const loopB=(b,to,a,z,from)=>{const s=ac.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=a;s.loopEnd=z;s.connect(to);s.start(0,from)};
 let lastR=0;const roar=(v,set=[1,2,3,4,5])=>{let r;do r=set[Math.random()*set.length|0];while(r===lastR&&set.length>1);lastR=r;playB(buf["roar"+r],v,.97+Math.random()*.06)};
@@ -23,13 +23,15 @@ Object.assign(sfx,{
  step:v=>{if(auOn()&&au){knock([[75,1]],.16*v,.06);hiss(420,.8,.06*v,.06,ac.currentTime,au.fx)}},
  wkt:()=>{[0,.035,.09,.17,.26].forEach((d,i)=>knock([[780-i*95+Math.random()*60,.8],[1650-i*120,.5],[2900,.2]],.6-i*.09,.09,d));roar(.75,[1,4,5])},
  out:()=>roar(.75,[1,4,5]),
- four:()=>{playB(buf.cheer,.75);roar(.4,[3,4]);playB(buf.clap,.35);jingle("four")},
- six:()=>{roar(1,[1,2,3]);playB(buf.cheer,.55,1.04);jingle("six")},
+ four:()=>{playB(buf.cheer,.75);roar(.4,[3,4]);playB(buf.clap,.35)},
+ six:()=>{roar(1,[1,2,3]);playB(buf.cheer,.55,1.04)},
  clap:()=>playB(buf.clap,.5,.95+Math.random()*.1),ooh:()=>playB(buf.ooh,.8,.97+Math.random()*.06),
  tick:()=>{if(auOn()&&au)knock([[900,.5]],.12,.03)}});
 
-/* ---- music: the theme plays in the menus; short tunes mark the big moments ---- */
-const jingle=k=>{if(store.mus!==0)playB(buf["j_"+k],.5)};
+/* ---- a rock track plays in the menus. The big moments have a crowd of their own, one at a time ---- */
+let tuS=null;const tuneOff=(s=.8)=>{if(!tuS)return;const{n,g}=tuS,t=ac.currentTime;tuS=null;try{g.gain.setTargetAtTime(0,t,s/3);n.stop(t+s*1.7)}catch(e){}};
+const tune=(k,v=.5)=>{const b=buf["j_"+k];if(!auOn()||!au||!b)return;tuneOff(.4);const n=ac.createBufferSource(),g=ac.createGain();n.buffer=b;g.gain.value=v;n.connect(g);g.connect(au.cr);n.start();const me=tuS={n,g,k};n.onended=()=>{if(tuS===me)tuS=null}};
+
 
 /* ---- commentary ---- */
 let talk=0,comT=0,comQ=[],talkEnd=0,talkId=0,nearI=null;
@@ -50,23 +52,25 @@ const callBall=()=>{if(M.tr)return;const b=lastB,said=D&&D.cm,I=M.I,two_=k=>Math
   else if(O&&O.drop){sfx.ooh();com(comLine("drop"),2)}else if(O&&S&&S.edge&&b.r<4&&!b.extra)com(comLine("edged"),1);else if(b.r)com(comLine("r"+Math.min(3,b.r)),b.r===3?1:0);
   else if(past_(2,1).join()==="0,0"&&!b.extra&&two_(.6))com(comLine("dot3"));
   else if(ph==="miss"&&pressed){sfx.ooh();com(comLine("miss"),1)}else if(ph==="miss")com(comLine("leave"));else if(S&&S.block){if(two_(.6))com(comLine("block"))}else if(two_(.75))com(comLine("dot"))}
- if(M.mode==="nets")return;if(b.mile){jingle("fifty");com(comLine(b.mile===100?"hundred":"fifty"),2,1)}
+ if(M.mode==="nets")return;/* with cut scenes on, the celebration brings its own music and words */if(b.mile&&isDu()){tune(b.mile===100?"ton":"fifty");com(comLine(b.mile===100?"hundred":"fifty"),2,1)}else if(b.mile||b.hat===3){if(store.cuts!==2)celLite(b)}
+ else if(b.hat===2&&!M.over_)com(comLine("hatb",cmtr2()),1,1);
  /* a quick word from the other commentator */
  else if(b.out&&!b.runs)com(comLine("duck",cmtr2()),1,1);else if(b.out&&b.out!=="run out"&&two_(.5))com(comLine("cwkt",cmtr2()),0,1);else if(b.r===6&&two_(.4))com(comLine("csix",cmtr2()),0,1);else if(b.r===4&&S&&!S.edge&&two_(.3))com(comLine("cfour",cmtr2()),0,1);else if(O&&O.drop&&two_(.6))com(comLine("cdrop",cmtr2()),0,1);
  if(M.over_)return;const need=M.target-I.runs,left=bLeft(),close_=two()&&M.target&&need>0&&need<=6&&nearI!==I;
- if(!b.extra&&I.balls%6===0&&I.balls&&(M.overs||M.tst)){const o=I.ov[I.balls/6-1]||0;jingle("over");com(comLine(left===6?"last":o>=12?"eovg":o<=3?"eovb":!M.target||two_(.35)?"eov":need/left<1?"easy":need/left>2?"hard":"eov"),left===6?1:0,1)}
+ if(!b.extra&&I.balls%6===0&&I.balls&&(M.overs||M.tst)){const o=I.ov[I.balls/6-1]||0;if(!b.mile&&b.hat!==3)playB(buf.clap,.2);com(comLine(left===6?"last":o>=12?"eovg":o<=3?"eovb":!M.target||two_(.35)?"eov":need/left<1?"easy":need/left>2?"hard":"eov"),left===6?1:0,1)}
  else if(close_){nearI=I;com(comLine("near"),1,1)}};
 /* watches the match each frame and makes the right noise; the rules never need to know */
 let wasPh="",wasB=null,wasM=null,wasI=null,wasScr="",stepT=0,ambT=0;
 const audFrame=dt=>{if(ac&&!au&&store.snd)try{auInit()}catch(e){au=null}
  if(comT>0&&(comT-=dt)<=0){$("cmt").classList.remove("on")}if(talk&&performance.now()>talkEnd)talk=0;if(comQ.length&&!talk&&comT<=.4&&!paused){const q=comQ.shift();/* too late to be worth saying, or the next ball is on its way */if(clock-q[2]<7&&(q[1]||!/fly|play/.test(ph)))com(q[0],q[1])}
- if(scr==="end"&&wasScr!=="end"){comQ=[];const t=enTx($("etitle")),k=/tied|drawn/.test(t)?"tie":/won/.test(t)?"win":/lost/.test(t)?"lose":"";if(k){jingle(k==="tie"?"over":k);com(comLine(k),k==="lose"?0:2)}}if(scr==="paused"&&wasScr!==scr)hush();if(scr==="menu"&&wasScr==="end")hush();wasScr=scr;
+ if(scr==="end"&&wasScr!=="end"){comQ=[];const t=enTx($("etitle")),k=/tied|drawn/.test(t)?"tie":/won/.test(t)?"win":/lost/.test(t)?"lose":"";if(k){k==="win"?tune("win",.7):sfx.clap();com(comLine(k),k==="lose"?0:2)}}if(scr==="paused"&&wasScr!==scr)hush();if(scr==="menu"&&wasScr==="end")hush();wasScr=scr;
  if(M){if(!paused&&M.I!==wasI&&ph!=="off"){if(M.mode!=="nets"&&M.I.balls===0&&!(M.tst&&M.inn.length&&!M.target))com(comLine(M.target&&M.mode!=="slog"?"chase":"start"),1);wasI=M.I;wasB=lastB}
   if(!paused&&ph==="play"&&O&&O.snd&&!D.cm&&D){D.cm=1;com(comLine(O.out?outLine():hitLine(O.runs)),2);if(D.nb)D.cm=0,comT=.5}
   if(lastB!==wasB){wasB=lastB;if(D&&lastB.n)callBall()}
   if(!paused&&ph==="run"){const v=isSpin(bowler().k)?.3:.17;if((stepT+=dt)>v){stepT=0;sfx.step(isSpin(bowler().k)?.5:1)}}
   if(!paused&&ph==="miss"&&D&&D.tm&&T>=D.tm&&!D.gl&&D.how!=="b"&&D.how!=="l"){D.gl=1;sfx.glove()}
   if(!paused&&ph==="play"&&O&&!O.gl&&T>=O.end*.02&&O.runs<4){O.gl=1;sfx.glove()}}
+ /* the noise dies down when the next ball is on its way */if(tuS&&(scr==="paused"||/run|fly/.test(ph)&&tuS.k!=="win"))tuneOff(1.2);
  if(tapOn&&scr!=="menu")tapIn(0);if(!au||ac.state!=="running")return;const t=ac.currentTime,live=!!M&&ph!=="off",on=store.snd?1:0,duck=talk&&(store.com??2)===2?.55:1,tense=live&&M.target&&M.overs&&M.overs*6-M.I.balls<=12?1.4:1;
  au.out.gain.setTargetAtTime(on*.9,t,.05);au.amb.gain.setTargetAtTime(live&&scr!=="paused"?(ph==="run"?.75:.55)*tense*duck:0,t,.35);
  const menu=!live||scr!==null&&scr!=="paused";au.cr.gain.setTargetAtTime(talk&&(store.com??2)===2?.48:1,t,.09);au.mus.gain.setTargetAtTime(store.mus!==0&&menu?.5*duck:0,t,.3)};
