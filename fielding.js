@@ -22,7 +22,7 @@ const kpTake=()=>{const k=kpPlan(),u=(T-k.t0)/k.tm,e=k.e,y=e[1];kpReady();if(u<=
  else{const t=T-k.t0-k.tm,s=sm01(.05,.45,t),L=kp.local(e);kp.cup("tk2",HIGH(1.05),mixP(L,[0,1.05,.32],s),1,1,1,9);const g=kp.grab();setBall(t<.05?lerp3(q,g,t/.05):g,1)}};
 
 /* ---- the ball is hit: each player gets a job ---- */
-const planJob=(m,n,e,tE,old)=>{const g=m.g.position,k=m.g.scale.x,dx=e[0]-g.x,dz=e[2]-g.z,d=Math.hypot(dx,dz)||.01,ux=dx/d,uz=dz/d,t0=n===9?.08:n===10?.1:.24,av=Math.max(.12,tE-t0),up=(O.out||O.drop)&&e[1]>.3;
+const planJob=(m,n,e,tE,old)=>{const g=m.g.position,k=m.g.scale.x,dx=e[0]-g.x,dz=e[2]-g.z,d=Math.hypot(dx,dz)||.01,ux=dx/d,uz=dz/d,t0=n===9?.08:n===10?.1:.24,av=Math.max(.12,tE-t0),up=(O.out||O.drop)&&e[1]>(/* both phones must agree */isDu()?.3:.1);
  const b=O.pts[Math.max(0,O.end-14)];let fx=b[0]-e[0],fz=b[2]-e[2],l=Math.hypot(fx,fz);if(l<.4){fx=-e[0];fz=9-e[2];l=Math.hypot(fx,fz)||1}fx/=l;fz/=l;
  const j={t0,sx:g.x,sz:g.z,style:e[1]>1?"high":"low",k,up},quick=av<.95||n===9&&(old||/* a ball further away: turn round and run after it */d<2.8),long=!old&&d>2.6,to=(x,z,ry)=>{j.tx=x;j.tz=z;j.ry=ry},ry=Math.atan2(fx,fz),lx=dx*fz-dz*fx;
  if(quick&&!long&&Math.abs(lx)>.85&&e[1]<1.15){const s=Math.sign(lx);j.style="side";j.s=s*m.mx;to(e[0]-k*(s*1.36*fz+.25*fx),e[2]-k*(-s*1.36*fx+.25*fz),ry)}

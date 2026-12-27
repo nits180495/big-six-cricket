@@ -4,7 +4,7 @@ const mode_=()=>CTL[store.ctl]?store.ctl:"btn",batting=()=>!!M&&mineBats();
 let stickV=[0,0],padV=[0,0],padOn=0,padLast=[],padUsed=0,padFocus=0;
 /* aim: 0 is straight, positive is to the right, in degrees; null when nothing is held */
 const aimVec=()=>{if(Math.hypot(...padV)>.35)return padV;if(Math.hypot(...stickV)>.25)return stickV;if(mode_()!=="stick")return[0,0];const h=k=>held[k]?1:0;return[(h("ArrowRight")||h("d"))-(h("ArrowLeft")||h("a")),(h("ArrowUp")||h("w"))-(h("ArrowDown")||h("s"))]};
-const aimDir=()=>{const[x,y]=aimVec();return Math.hypot(x,y)<.25?null:Math.atan2(x,y)*180/Math.PI};
+const aimDir=()=>{const[x,y]=aimVec();return Math.hypot(x,y)<.25?null:fldA(Math.atan2(x,y)*180/Math.PI)};
 /* play a shot at an angle, as it is on the screen: a left-hander's off side is on the left */
 const hitAt=(a,ground,lag=0)=>{if(a===null)return swing(0,null,ground,lag);a*=LH;if(Math.abs(a)>135)return swing(9,null,ground,lag);a=cl(a,-112,112);swing(Math.abs(a)<24?0:a<0?-1:1,a,ground,lag)};
 const hitStick=g=>hitAt(aimDir(),g);
@@ -20,7 +20,7 @@ $("c").addEventListener("pointerdown",e=>{if(ph==="show")return skipScene();if(p
  if(ph==="run"&&(m==="swipe"||m==="tap")){ptr.done=1;return bowlGo()}
  if(ph==="aim"){if(m==="tap"){ptr.done=1;if(T>.4)bowlGo();return}grab(e)}});
 addEventListener("pointermove",e=>{if(!ptr||e.pointerId!==ptr.id)return;const now=performance.now(),h=ptr.h;h.push([e.clientX,e.clientY,now]);while(h.length>2&&now-h[0][2]>130)h.shift();if(ptr.done)return;const dx=e.clientX-h[0][0],dy=e.clientY-h[0][1],n=Math.hypot(dx,dy),m=mode_();
- if(batting()){if(m!=="swipe"||n<26)return;ptr.done=1;flash(h[0][0],h[0][1],dx,dy);/* the swing began when the finger did */hitAt(Math.atan2(dx,-dy)*180/Math.PI,undefined,Math.min(.025,(now-h[0][2])/2000))}
+ if(batting()){if(m!=="swipe"||n<26)return;ptr.done=1;flash(h[0][0],h[0][1],dx,dy);/* the swing began when the finger did */hitAt(fldA(Math.atan2(dx,-dy)*180/Math.PI),undefined,Math.min(.025,(now-h[0][2])/2000))}
  else if(ph==="aim"&&m!=="tap"){if(!held.ptr)return grab(e);/* swipe: a quick flick up bowls, unless it began on the ring */const up=m==="swipe"&&!ptr.g.on&&now-ptr.t<260&&dy<0&&Math.abs(dx)<-dy*.8;if(!up)aimDrag(ptr.g,e.clientX,e.clientY);else if(dy<-55){Object.assign(aim,aim0);held.ptr=0;ptr.done=1;flash(h[0][0],h[0][1],dx,dy);bowlGo()}}});
 const lift=e=>{if(!ptr||e.pointerId!==ptr.id)return;if(e.type==="pointerup"&&!ptr.done&&ptr.g&&held.ptr)aimDrag(ptr.g,e.clientX,e.clientY);ptr=null;held.ptr=0};addEventListener("pointerup",lift);addEventListener("pointercancel",lift);
 
@@ -44,19 +44,19 @@ const padPoll=()=>{if(padBad||!navigator.getGamepads)return;let p;try{p=[...navi
  if(scr!==null){const v=padV[1]>.5?-1:padV[1]<-.5?1:0,now=performance.now();let d=0;if(!v)padFocus=0;else if(now>padFocus){d=v;padFocus=now+230}padMenu(d,hit(0),hit(1)||scr==="paused"&&hit(9))}
  else if(M&&ph==="review"){if(hit(0))apChoose(true);else if(hit(1))apChoose(false)}else if(fcOn()){const k=hit(14)||hit(2)?"left":hit(15)||hit(1)?"right":hit(0)?"ok":"";if(k)fcKey(k)}else if(M&&ph==="play"&&O?.rn?.man){if(hit(0))runGo();else if(hit(1))runBack()}
  else if(ph==="show"){const i=b.findIndex((x,i)=>x&&!padLast[i]);if(i>=0)skipScene(scn?.tap&&$("lt").querySelector(".ans")?i<3?i:undefined:undefined)}
- else if(M){if(hit(9))pause();else if(hit(5)){store.view=((store.view||0)+1)%3;keep();camSnap=true}else if(hit(3)){if(!$("star").hidden)$("star").click()}
+ else if(M){if(hit(9))pause();else if(hit(5))camNext();else if(hit(3)){if(!$("star").hidden)$("star").click()}
   else if(batting()){if(hit(0))mode_()==="tap"?hitAuto():hitStick(1);else if(hit(1))mode_()==="tap"?hitAuto():hitStick(0);else if(hit(2))swing(9);else if(hit(4))armNext()}
   else{if(hit(0))bowlGo();else if(hit(2)&&ph==="aim"){aim.ty=(aim.ty+1)%types().length;ui()}}}
  padLast=b};
 const ctlNote=()=>{$("gpad").textContent=padOn?"Gamepad connected":"Gamepad: plug one in and press any button"};
 
 /* every frame */
-const HINT={btn:"Press a shot as the ball reaches you",swipe:"Swipe as the ball reaches you",tap:"Tap as the ball reaches you",stick:"Aim with the stick, then press Ground or Loft"};
+const HINT={btn:"Press a shot as the ball reaches you",swipe:"Swipe as the ball reaches you",tap:"Tap as the ball reaches you",stick:"Aim with the stick, then press Ground or Loft"},/* from the bowler's end */HINTR={btn:"The side buttons have swapped to match this camera",swipe:"Swipe where the ball should go: down is straight, up is a block",tap:"Tap as the ball reaches the batter",stick:"Point the stick where the ball should go. Down is straight"};
 const ctlFrame=dt=>{padPoll();if(paused||!M){arrow.visible=false;return}const m=mode_(),bt=batting();
- if(!bt&&ph==="aim"){const[x,y]=Math.hypot(...padV)>.3?padV:stickV;if(x||y){aim.x=cl(aim.x-x*LH*dt*1.2,-.9,.9);aim.z=cl(aim.z-y*dt*5,1.5,9.8);tipSay(aimTip(),aimWeak())}else if(m==="tap"&&!padUsed){aim.x=Math.sin(clock*2.7)*.42;aim.z=5.6+Math.sin(clock*1.6)*3.7;tipSay(aimTip(),aimWeak())}}
+ if(!bt&&ph==="aim"){const[x,y]=Math.hypot(...padV)>.3?padV:stickV;if(x||y){const sd=camSd();aim.x=cl(aim.x-x*LH*dt*1.2*sd,-.9,.9);aim.z=cl(aim.z-y*dt*5*sd,1.5,9.8);tipSay(aimTip(),aimWeak())}else if(m==="tap"&&!padUsed){aim.x=Math.sin(clock*2.7)*.42;aim.z=5.6+Math.sin(clock*1.6)*3.7;tipSay(aimTip(),aimWeak())}}
  const a=bt&&(m==="stick"||padUsed&&padOn)&&/idle|run|fly/.test(ph)&&!pressed?aimDir():null;arrow.visible=a!==null&&Math.abs(a)<=135;if(arrow.visible)arrow.rotation.y=cl(a,-112,112)*LH*Math.PI/180;
- const lh=LH<0&&(store.seen?.lh||0)<5,show_=bt&&!M.gd&&/idle|run/.test(ph)&&(lh||(store.seen?.[m]||0)<4)&&$("cap").hidden,tx=lh?"Left-hander: the off side is on the left":HINT[m];if($("ctip").hidden===show_||show_&&$("ctip").textContent!==tx){$("ctip").hidden=!show_;$("ctip").textContent=tx}};
-const seenOne=()=>{const m=mode_();store.seen={...store.seen,[m]:(store.seen?.[m]||0)+1};if(LH<0)store.seen.lh=(store.seen.lh||0)+1};
+ const rv=batRev()&&(store.seen?.rv||0)<6,lh=!rv&&!batRev()&&LH<0&&(store.seen?.lh||0)<5,show_=bt&&!M.gd&&/idle|run/.test(ph)&&(lh||rv||(store.seen?.[m]||0)<4)&&$("cap").hidden,tx=lh?"Left-hander: the off side is on the left":batRev()?HINTR[m]:HINT[m];if($("ctip").hidden===show_||show_&&$("ctip").textContent!==tx){$("ctip").hidden=!show_;$("ctip").textContent=tx}};
+const seenOne=()=>{const m=mode_();store.seen={...store.seen,[m]:(store.seen?.[m]||0)+1};if(batRev())store.seen.rv=(store.seen.rv||0)+1;if(LH<0)store.seen.lh=(store.seen.lh||0)+1};
 /* the length you are aiming at. How to aim is only spelled out for the first few balls */
 const aimLen=()=>aim.z<2.4?"yorker":aim.z<5?"full":aim.z<7.7?"good":"short",aimWeak=()=>{const b=M&&bx()[M.I.a];return!!b&&b.bat>=35&&traits(b).bad===aimLen()},tipSay=(t,w)=>{const e=$("tip");if(e.textContent!==t)e.textContent=t;e.classList.toggle("ws",!!w)};
 const aimTip=()=>{const l={yorker:"Toe-crusher",full:"Full",good:"Good length",short:"Short"}[aimLen()];if((store.seen?.aim||0)>3)return l;return l+({swipe:". Drag to aim, flick up to bowl",tap:". Tap to bowl there",stick:". Aim with the stick or drag"}[mode_()]||". Drag to move the ring")};

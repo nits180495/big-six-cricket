@@ -190,7 +190,7 @@ Cutscenes=सीन
 Player intros=खिलाड़ी परिचय
 Interviews=इंटरव्यू
 Left-handers=बाएँ हाथ के बल्लेबाज़
-Batting camera=बल्लेबाज़ी कैमरा
+Batting camera=बल्लेबाज़ी का कैमरा
 Ball marker=गेंद का निशान
 Fielding=फ़ील्डिंग
 Umpire reviews=अंपायर रिव्यू
@@ -2968,7 +2968,27 @@ Home series against {}, match # of #={1} के ख़िलाफ़ घरे�
 Your district left you out this time=आपके ज़िले ने इस बार आपको नहीं चुना
 Your state left you out this time=आपके राज्य ने इस बार आपको नहीं चुना
 Your league club left you out this time=आपके लीग क्लब ने इस बार आपको नहीं चुना
-The goals get harder as you play better=आप जितना अच्छा खेलेंगे, लक्ष्य उतने मुश्किल होंगे`;
+The goals get harder as you play better=आप जितना अच्छा खेलेंगे, लक्ष्य उतने मुश्किल होंगे
+One bounce to {}={1} के पास एक टप्पे में
+Bowling camera=गेंदबाज़ी का कैमरा
+Batter's eyes=बल्लेबाज़ की नज़र से
+Behind the bowler=गेंदबाज़ के पीछे से
+Bowler's eyes=गेंदबाज़ की नज़र से
+Batter's end=बल्लेबाज़ के छोर से
+Change camera=कैमरा बदलें
+You can also change the camera during a match with the camera button at the top=मैच के दौरान ऊपर दिए कैमरा बटन से भी कैमरा बदल सकते हैं
+The side buttons have swapped to match this camera=इस कैमरे के हिसाब से दाएँ-बाएँ के बटन बदल गए हैं
+Swipe where the ball should go: down is straight, up is a block=जहाँ गेंद भेजनी है उधर स्वाइप करें: नीचे सीधा शॉट, ऊपर रोकना
+Tap as the ball reaches the batter=गेंद बल्लेबाज़ तक पहुँचे तो टैप करें
+Point the stick where the ball should go. Down is straight=जहाँ गेंद भेजनी है उधर स्टिक घुमाएँ। नीचे यानी सीधा शॉट
+Close-up=पास से
+C changes the camera=C से कैमरा बदलता है
+RB changes the camera=RB से कैमरा बदलता है
+There are six cameras for batting and six for bowling, from the TV view to the player's own eyes=बल्लेबाज़ी के लिए छह और गेंदबाज़ी के लिए छह कैमरे हैं, टीवी वाले से लेकर खिलाड़ी की अपनी नज़र तक
+Tap the camera button at the top of the match to change it, or choose one in Settings=बदलने के लिए मैच में ऊपर दिया कैमरा बटन दबाएँ, या सेटिंग्स में चुनें
+In the batting camera called TV you look from the bowler's end, so the off side is on the other side=बल्लेबाज़ी के टीवी कैमरे में आप गेंदबाज़ के छोर से देखते हैं, इसलिए ऑफ़ साइड दूसरी तरफ़ होती है
+With Swipe or Joystick, down is then a straight shot=तब स्वाइप या जॉयस्टिक में नीचे की ओर सीधा शॉट होता है
+Cameras=कैमरे`;
 let hiX=null,hiR=null,hiO=null;const hiC=new Map,hiN=new WeakMap,hiA=new WeakMap,HIAT=["aria-label","placeholder","label"];
 const hiOn=()=>store.lang==="hi";
 const hiMake=()=>{const num="(\\d[\\d,.]*\\d|\\d)";hiX=new Map;hiR=[];for(const l of HITX.split("\n")){const i=l.indexOf("=");if(i<1)continue;const k=l.slice(0,i),v=l.slice(i+1);
