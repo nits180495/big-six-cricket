@@ -6,14 +6,14 @@ const TLN=[{n:"Short",d:6,w:4,f:30,pw:.082,k:1.4},{n:"Medium",d:12,w:7,f:50,pw:.
 const tstO=z=>({overs:0,tst:{z,s:0},mw:TLN[z].w}),tName=z=>`${TLN[z].n} Test`,tInfo=z=>`${TLN[z].d*5} overs in all, ${TLN[z].w} wickets an innings`;
 const tLen=()=>TLN[M.tst.z],tAll=()=>tLen().d*30,tInns=()=>[...M.inn,M.I],tUsed=()=>tInns().reduce((a,I)=>a+I.balls,0),tLeft=()=>Math.max(0,tAll()-tUsed());
 const tSum=s=>tInns().reduce((a,I)=>a+(I.tm===s?I.runs:0),0),tLead=()=>tSum(M.side)-tSum(1-M.side);
-const tDay=(u=tUsed())=>Math.min(5,(u/(tLen().d*6)|0)+1),SESN=["morning","afternoon","evening"],tSes=(u=tUsed())=>Math.min(2,u%(tLen().d*6)/(tLen().d*2)|0);
+const tDay=(u=tUsed())=>Math.min(5,(u/(tLen().d*6)|0)+1),SESN=["morning","afternoon","evening"],tSes=(u=tUsed())=>Math.min(2,u%(tLen().d*6)/(tLen().d*2)|0),/* a day-night Test starts after lunch */sesN=()=>(M.cd?.dn?["afternoon","evening","night"]:SESN)[tSes()];
 /* balls left in this innings, or in the whole match */
 const bLeft=()=>M.tst?tLeft():M.overs*6-M.I.balls;
 const tBoss=()=>M.mode!=="career"||isCap(),tOvs=b=>plur(+ovT(b),"over");
 /* where the match stands */
 const tLd=x=>x>0?`lead by ${x}`:x<0?`trail by ${-x}`:"are level";
 const tStat=()=>{const n=M.T[M.side].name;if(M.target){const d=M.target-M.I.runs;return d>0?`${n} need ${d} to win with ${tOvs(tLeft())} left`:`${n} have won`}return M.inn.length?`${n} ${tLd(tLead())}`:`${n} are ${M.I.runs}/${M.I.w}`};
-const tNeed=()=>{if(M.target){const d=M.target-M.I.runs;return d>0?`Day ${tDay()}. ${mineBats()?"Need":"Defend"} ${d}, ${ovT(tLeft())} overs left`:"Target reached"}const x=tLead();return`Day ${tDay()}, ${SESN[tSes()]}${M.inn.length?`. ${x>0?`Lead by ${x}`:x<0?`Trail by ${-x}`:"Scores level"}`:""}`};
+const tNeed=()=>{if(M.target){const d=M.target-M.I.runs;return d>0?`Day ${tDay()}. ${mineBats()?"Need":"Defend"} ${d}, ${ovT(tLeft())} overs left`:"Target reached"}const x=tLead();return`Day ${tDay()}, ${sesN()}${M.inn.length?`. ${x>0?`Lead by ${x}`:x<0?`Trail by ${-x}`:"Scores level"}`:""}`};
 const inTx=I=>`${I.runs}/${I.w}${I.dec?" dec":""}`,tNth=I=>tInns().filter(x=>x.tm===I.tm).indexOf(I),tInN=I=>["1st innings","2nd innings"][tNth(I)]||"";
 /* how the match ended, or null if it goes on */
 const tRes=()=>{const I=M.I,n=M.inn.length+1,s=M.side,o=1-s,T=M.T,all=I.w>=M.max||I.dec;
@@ -51,7 +51,7 @@ const tSimAll=(A,B,z)=>{const was=M;M={mode:"sim",T:[A,B],side:Math.random()<.5?
 const tDue=()=>(tUsed()/(tLen().d*2)|0)>M.tst.s;
 /* a rest, and the light and the pitch move on */
 const tRest=()=>{const s=Math.min(15,tUsed()/(tLen().d*2)|0),nt=(s/3|0)>(M.tst.s/3|0),I=M.I;M.tst.s=s;if(I.bt)I.bt=I.bt.map(t=>t*(nt?.35:.8));I.bats.forEach(q=>{q.t=(q.t||0)*(nt?.45:.85)});if(!M.tst.sim)tSky(nt);return nt};
-const tSky=nt=>{const c=M.cd;if(!c)return;const s=M.tst.s,d=Math.min(5,(s/3|0)+1);if(M.tst.p0===undefined)M.tst.p0=c.p;const p=M.tst.p0;c.t=s%3===2?1:0;c.p=d<3?p:d===3?(p===2||p===5?0:p):3;if(nt&&Math.random()<.45){c.w=pick([0,0,1,3]);c.f=0}cdShow(c,0)};
+const tSky=nt=>{const c=M.cd;if(!c)return;const s=M.tst.s,d=Math.min(5,(s/3|0)+1);if(M.tst.p0===undefined)M.tst.p0=c.p;const p=M.tst.p0;c.t=c.dn?s%3:s%3===2?1:0;c.p=d<3?p:d===3?(p===2||p===5?0:p):3;if(nt&&Math.random()<.45){c.w=pick([0,0,1,3]);c.f=0}cdShow(c,0)};
 const tPitT=()=>{const s=M.tst.s,p=M.tst.p0;return s===9&&p!==3?"The pitch has dried out. Spinners will turn it more now.":s===6&&(p===2||p===5)?"The pitch has settled down.":""};
 /* innings so far, one line each */
 const tLines=()=>`<div class="tst">${tInns().filter(I=>I.balls||I.runs||I.dec).map(I=>`<p><span>${match_(M.T[I.tm].color)}${esc(M.T[I.tm].name)}<small>${tInN(I)}</small></span><b>${inTx(I)}</b></p>`).join("")}</div>`;
@@ -64,13 +64,13 @@ $("tdec").onclick=()=>tapSheet("dec");
 /* called before each ball. Lunch and tea are only a few words, the end of the day is a page. Returns true if the page is up */
 const tBreak=()=>{if(!M.tst||M.I.balls%6||!tDue())return false;const nt=tRest();if(!nt){M.tst.say=1;return false}const d=M.tst.s/3|0;ph="pick";setUp();hud();store.save=M;keep();sfx.clap();
  card(`<h2>End of day ${d}</h2><p>${esc(tStat())}.${tPitT()?` ${tPitT()}`:""}</p>${tLines()}<button class="go main" data-k="go">Start day ${d+1}${d===4?", the last one":""}</button>${tDecl()?`<button class="go" data-k="dec">Declare<small>Stop batting and send ${esc(M.T[1].name)} in</small></button>`:""}<button class="go" data-k="skip">Skip day ${d+1}<small>The computer plays it for both teams</small></button>`,{go:()=>{show(null);paused=false;camSnap=true;ready(.6)},dec:tDeclare,skip:tSkip});return true};
-const tSay=()=>{if(!M.tst||!M.tst.say)return false;M.tst.say=0;holdT=Math.max(holdT,1.7);say(M.tst.s%3===1?"Lunch":"Tea",`${tStat()}`);return true};
+const tSay=()=>{if(!M.tst||!M.tst.say)return false;M.tst.say=0;holdT=Math.max(holdT,1.7);say((M.cd?.dn?["Tea","Dinner"]:["Lunch","Tea"])[M.tst.s%3===1?0:1],`${tStat()}`);return true};
 /* play the rest of the day for both teams */
 const tSkip=()=>{const b=tLen().d*6,u=tUsed(),I0=M.I,h0=skHero(I0);M.auto=1;skStop();const f=tPlay(((u/b|0)+1)*b);M.au=(M.au||0)+tUsed()-u;M.auH=(M.auH||0)+skHero(I0)-h0;if(f)return endInn();show(null);paused=false;camSnap=true;ready(0)};
 /* the end of an innings */
 const tEnd=()=>{if(tRes())return finish();const f=tFol(),o=1-M.side;if(f===1){ph="pick";paused=true;const l=-tLead();store.save=M;keep();return card(`<h2>Follow-on?</h2><p>${esc(M.T[1].name)} are ${plur(l,"run")} behind. You can make them bat again straight away, or bat yourself.</p>${tLines()}<p>${tOvs(tLeft())} left in the match.</p><button class="go main" data-k="on">Make them bat again</button><button class="go main" data-k="off">Bat again ourselves</button>`,{on:()=>tNext(M.side,1),off:()=>tNext(o)})}tNext(f===2?M.side:o,f===2)};
 const tNext=(s,fo)=>{const a=M.T[M.side],I=M.I;tTurn(s);mem=[];ph="pick";store.save=M;keep();const me=mineBats(),l=tLead(),t=M.T[s].name;
- card(`<h2>${fo?"Follow-on":M.target?"Last innings":"Innings break"}</h2><p>${esc(a.name)} ${I.dec?"declared at":"made"} ${I.runs}/${I.w}. ${fo?`${me?"You have":`${esc(t)} have`} to bat again, ${plur(-l,"run")} behind.`:M.target?`${me?"You need":`${esc(t)} need`} ${M.target} to win, with ${tOvs(tLeft())} left. ${me?"Bat out the time and it's a draw.":"If you don't get them all out in time, it's a draw."}`:M.inn.length>1?`${me?"You":esc(t)} ${me?tLd(l).replace("are","are"):tLd(l)}.`:""}</p>${tLines()}<p>Day ${tDay()}, ${SESN[tSes()]}. ${tOvs(tLeft())} left in the match.</p><button class="go main" data-k="go">${me?"Start batting":"Start bowling"}</button><button class="go" data-k="skip">Skip to the end of day ${tDay()}<small>The computer plays it for both teams</small></button>`,{go:begin,skip:()=>{M.cd=M.cd||cdFor(M);tSkip()}})};
+ card(`<h2>${fo?"Follow-on":M.target?"Last innings":"Innings break"}</h2><p>${esc(a.name)} ${I.dec?"declared at":"made"} ${I.runs}/${I.w}. ${fo?`${me?"You have":`${esc(t)} have`} to bat again, ${plur(-l,"run")} behind.`:M.target?`${me?"You need":`${esc(t)} need`} ${M.target} to win, with ${tOvs(tLeft())} left. ${me?"Bat out the time and it's a draw.":"If you don't get them all out in time, it's a draw."}`:M.inn.length>1?`${me?"You":esc(t)} ${me?tLd(l).replace("are","are"):tLd(l)}.`:""}</p>${tLines()}<p>Day ${tDay()}, ${sesN()}. ${tOvs(tLeft())} left in the match.</p><button class="go main" data-k="go">${me?"Start batting":"Start bowling"}</button><button class="go" data-k="skip">Skip to the end of day ${tDay()}<small>The computer plays it for both teams</small></button>`,{go:begin,skip:()=>{M.cd=M.cd||cdFor(M);tSkip()}})};
 /* ---- records of their own ---- */
 const tstT=ok=>[store.recT=store.recT||{},e=>e.n,ok];
 /* ---- a Test in a career: one a season for your country, on top of the other matches ---- */

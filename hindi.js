@@ -3138,7 +3138,16 @@ An old town square with kites in the sky=पुराने शहर का च
 Home of the ninja, and the newest of the ten grounds=निंजा का घर, और दस मैदानों में सबसे नया
 People watch from the top of the old walls=लोग पुरानी दीवारों के ऊपर से मैच देखते हैं
 A little train goes round the ground during the match=मैच के दौरान एक छोटी रेल मैदान के चारों ओर घूमती है
-Families watch from their roofs and fly kites=परिवार अपनी छतों से मैच देखते हैं और पतंग उड़ाते हैं`;
+Families watch from their roofs and fly kites=परिवार अपनी छतों से मैच देखते हैं और पतंग उड़ाते हैं
+Red ball=लाल गेंद
+White ball=सफ़ेद गेंद
+Pink ball=गुलाबी गेंद
+Used in Tests played by day=दिन में खेले जाने वाले टेस्ट के लिए
+Used in one-day, T20 and league matches=एकदिवसीय, टी20 और लीग मैचों के लिए
+Used in Tests that end under lights=रोशनी में खत्म होने वाले टेस्ट के लिए
+The ball is red in a day Test, pink in a day-night Test, and white in one-day, T20 and league matches. The sight screen is black for the white ball, so you can see it well. For a day-night Test, choose Day-night or Night as the time in Quick match.=दिन के टेस्ट में गेंद लाल होती है, दिन-रात के टेस्ट में गुलाबी, और एकदिवसीय, टी20 और लीग मैचों में सफ़ेद। सफ़ेद गेंद के लिए साइट स्क्रीन काली होती है, ताकि गेंद साफ़ दिखे। दिन-रात के टेस्ट के लिए त्वरित मैच में समय के रूप में दिन-रात या रात चुनें।
+Day #, night=दिन #, रात
+Dinner=रात के खाने का विराम`;
 let hiX=null,hiR=null,hiO=null;const hiC=new Map,hiN=new WeakMap,hiA=new WeakMap,HIAT=["aria-label","placeholder","label"];
 const hiOn=()=>store.lang==="hi";
 const hiMake=()=>{const num="(\\d[\\d,.]*\\d|\\d)";hiX=new Map;hiR=[];for(const l of HITX.split("\n")){const i=l.indexOf("=");if(i<1)continue;const k=l.slice(0,i),v=l.slice(i+1);

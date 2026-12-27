@@ -8,13 +8,12 @@ const svgInk=(g,n)=>{for(const e of n.children){const t=e.tagName.toLowerCase();
 /* the ninja in a square of side s, and one of the two words with letters h high; it returns how wide the word is */
 const nitFace=(g,x,y,s)=>{const A=window.NITSA?.[0];if(!A)return;g.save();g.translate(x,y);g.scale(s/850,s/850);g.translate(-150,-90);svgInk(g,A);g.restore()};
 const nitWord=(g,k,x,y,h)=>{const e=window.NITSA?.[1]?.querySelector(k?".nw2":".nw1"),[bx,by,w,l]=k?[7,-167,957,169]:[16,-288,945,292],q=h/l;if(e){g.save();g.translate(x-bx*q,y-by*q);g.scale(q,q);svgInk(g,e);g.restore()}else{g.fillStyle=k?"#ffc83a":"#fff";g.font=`${h*1.3}px 'Arial Black',Impact,sans-serif`;g.textBaseline="top";g.fillText(k?"GAMING":"NITS",x,y,w*q)}return w*q};
-const nitT=tex(1536,320,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,"#ee3b33");q.addColorStop(1,"#a90f22");g.fillStyle=q;g.fillRect(0,0,w,h);g.save();g.globalAlpha=.1;g.fillStyle="#fff";g.translate(180,h/2);for(let i=0;i<24;i++){g.rotate(Math.PI/12);g.beginPath();g.moveTo(0,0);g.lineTo(1700,-95);g.lineTo(1700,95);g.fill()}g.restore();g.strokeStyle="#12162c";g.lineWidth=20;g.strokeRect(10,10,w-20,h-20);g.strokeStyle="#ffc83a";g.lineWidth=5;g.strokeRect(23,23,w-46,h-46);nitFace(g,36,14,298);const x=nitWord(g,0,366,102,122);nitWord(g,1,366+x+44,102,122)});nitT.anisotropy=8;
+const nitT=tex(1280,320,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,"#e02b2f");q.addColorStop(1,"#b81226");g.fillStyle=q;g.fillRect(0,0,w,h);nitFace(g,26,22,276);const x=nitWord(g,0,322,111,98);nitWord(g,1,322+x+34,111,98)});nitT.anisotropy=8;
 const nitP=tex(1024,384,(g,w,h)=>{g.clearRect(0,0,w,h);nitFace(g,10,64,256);const x=nitWord(g,0,284,140,76);nitWord(g,1,310+x,140,76)});
 const HRD=new THREE.Group(),nitM=new THREE.MeshBasicMaterial({map:nitT}),nitG=new THREE.MeshLambertMaterial({map:nitP,transparent:true,opacity:.88,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3});G.add(HRD);
-/* s: 1 behind the bowler, above the sight screen, -1 behind the batter, just above the boards */
-const brdAt=(s,w,y,h)=>{const g=new THREE.Group(),dk=mat("#1b2036"),z=R+(s>0?5.9:5.3);g.position.set(0,0,s*z);if(s>0)g.rotation.y=PI_;HRD.add(g);add(new THREE.PlaneGeometry(w,h),nitM,0,y+h/2,.16,g);add(box(w+.3,h+.3,.22),dk,0,y+h/2,0,g);for(let i=0;i<3;i++)add(box(.26,y+.3,.26),dk,(i-1)*w/2.3,y/2,-.1,g);for(let i=0;i<4;i++){const x=(i-1.5)*w/4;add(box(.08,.08,.7),dk,x,y+h+.26,.3,g);add(box(.8,.16,.26),lamp,x,y+h+.25,.66,g)}return g};
-const brdB=brdAt(1,14.4,6.7,3),brdK=brdAt(-1,14.4,1.55,3);
-/* painted on the grass, each one the right way up for the camera that looks at it */
-for(const[z,r]of[[32,PI_],[-12,0]]){const o=add(new THREE.PlaneGeometry(10.5,5.2),nitG,0,.02,z-9,HRD);o.rotation.set(-PI_/2,0,r);o.renderOrder=1}
-/* the village has no sight screen, so its hoarding stands lower */
-const brdFit=(s,t)=>{brdB.position.y=s===5?-3.6:0;nitM.color.set(t===0?"#eeeeee":"#ffffff")};
+/* a hoarding as at a real ground: it stands on steel posts beside the sight screen, never above it or in line with the pitch. s: 1 the bowler's end, -1 the batter's end, a: how far round */
+const brdAt=(s,a,w,y,h)=>{const g=new THREE.Group(),st=mat("#7d858f"),dk=mat("#23272e"),t=(s>0?0:PI_)+a,r=R+5.5;g.position.set(Math.sin(t)*r,0,Math.cos(t)*r);g.rotation.y=t+PI_;HRD.add(g);add(new THREE.PlaneGeometry(w,h),nitM,0,y+h/2,.12,g);add(box(w+.24,h+.24,.18),dk,0,y+h/2,0,g);for(let i=0;i<4;i++){const x=(i-1.5)*w/3.5;add(box(.18,y+h,.18),st,x,(y+h)/2,-.2,g);const b=add(box(.12,y+h*.8,.12),st,x,(y+h*.7)/2,-.95,g);b.rotation.x=.38}add(box(w*.9,.12,.12),st,0,y*.55,-.2,g);return g};
+/* the second sight screen, behind the batter */const sight2=add(box(11,5.6,.4),sight.material,0,3.2,-R-5.5,G);
+/* on the right as you look at it, at both ends */const brdB=brdAt(1,-.187,12,1.9,3),brdK=brdAt(-1,-.187,12,1.9,3);
+/* painted on the grass behind the batter, for the cameras at the bowler's end */{const o=add(new THREE.PlaneGeometry(10.5,9),nitG,0,.02,-11.5-9,HRD);o.rotation.set(-PI_/2,0,0);o.renderOrder=1}
+const brdFit=(s,t)=>{sight2.visible=s!==5;nitM.color.set(t===0?"#eeeeee":"#ffffff")};
