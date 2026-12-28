@@ -90,9 +90,9 @@ const audOpt=()=>{voxUi();$("omus").textContent=`Music: ${store.mus===0?"off":"o
 $("omus").onclick=()=>{store.mus=store.mus===0?1:0;keep();audOpt()};$("ocom").onclick=()=>{store.com=((store.com??2)+2)%3;hush();keep();audOpt();if(store.com===2)com(comLine("hello"),1)};
 /* ---- starting the sound ----
    The apps may play straight away. Browsers stay silent until the first touch, so there the game opens on a "Tap to play" screen and the music starts with the menu. */
-let tapOn=0,touched=0;const tapIn=on=>{tapOn=on;$("tapin").hidden=!on;document.body.classList.toggle("tapw",!!on)};
-const tapQ=()=>{if(scr==="menu"&&ac&&ac.state!=="running"&&store.snd&&store.mus!==0&&!window.CricketApp&&!window.webkit?.messageHandlers?.orient){tapIn(1);$("tapin").lastElementChild.focus({preventScroll:true})}};
+/* tapT: when it was tapped. The camera then glides from the batter down to where the menu has it, see camera() */let tapOn=0,tapT=-9,touched=0;const tapIn=on=>{if(on)camSnap=true;else if(tapOn)tapT=clock;tapOn=on;$("tapin").hidden=!on;const c=document.body.classList;c.toggle("tapw",!!on);if(!on){c.add("tapo");setTimeout(()=>c.remove("tapo"),1100)}};
+const tapQ=()=>{if(scr==="menu"&&ac&&ac.state!=="running"&&store.snd&&store.mus!==0&&!window.CricketApp&&!window.webkit?.messageHandlers?.orient){tapIn(1);$("tapin").querySelector("button").focus({preventScroll:true})}};
 for(const k of["pointerdown","pointerup","touchend","mousedown","keydown"])addEventListener(k,()=>{touched=1;if(store.snd)wake()},{capture:true,passive:true});
-{const l=document.querySelector("#menu .logo").cloneNode(true);l.querySelector("defs").remove();$("tapin").prepend(l)}
+{const l=document.querySelector("#menu .logo").cloneNode(true);l.querySelector("defs").remove();$("tapin").prepend(l);/* the maker's name under the button */const n=document.createElement("p");n.className="tby";n.setAttribute("role","img");n.setAttribute("aria-label","Nits Gaming");n.append(...(window.NITSA||[]).map(e=>e.cloneNode(true)));$("tapin").append(n)}
 $("tapin").addEventListener("click",()=>tapIn(0));
 if(store.snd){wake();if(ac)ac.onstatechange=()=>{if(ac.state==="running"&&tapOn)/* let the tap finish first, so it can't land on a menu button */setTimeout(()=>tapIn(0),touched?500:0)}}
