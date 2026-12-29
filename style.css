@@ -471,3 +471,5 @@ html[lang=hi] :is(h2,h3,.go,.play,.modes button b,.minis b,#hdr b,#hdr h2,#hdr s
 @media(orientation:landscape){#tapin{align-items:flex-start;justify-content:center;padding:0 0 0 max(7vw,env(safe-area-inset-left));background:linear-gradient(90deg,#2a0710eb 0,#2a071099 34%,#2a071000 62%)}#tapin button{margin-top:max(20px,6vh)}#tapin .tby{margin-top:max(18px,4.5vh)}}
 /* the menu comes in while the camera glides */
 @media(prefers-reduced-motion:no-preference){.tapo #menu{animation:tapm .75s .12s cubic-bezier(.2,.7,.3,1) both}}@keyframes tapm{from{opacity:0;transform:translateY(46px)}}
+/* a score card for every level of the career */
+.lvc{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 0 9px}.lvc::-webkit-scrollbar{display:none}.lvc button{flex:none;min-height:38px;font-size:15px}.lvn b{color:var(--red)}

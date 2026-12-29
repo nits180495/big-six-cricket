@@ -1,6 +1,6 @@
 /* television: a card for whoever walks in or takes the ball, how a batter got out, and the score after each over. Loaded after play.js, used from game.js */
 const tvOn=()=>store.cuts===2&&store.intro!==0&&!!M&&(!!M.overs||!!M.tst)&&M.mode!=="nets";
-const careerOf=p=>p.id==="me"?careerSum():addSt(pastOf(p),Object.values(store.rec||{}).find(s=>s.n===p.n));
+/* your own player: the numbers of the level this match is played at, all of them before the first match there */const lvKey=()=>M&&M.mode==="career"&&C?M.tst?"t":String(STK[C.lv]):"",careerOf=p=>p.id==="me"?careerSum(C.st[lvKey()]?.m?lvKey():""):addSt(pastOf(p),Object.values(store.rec||{}).find(s=>s.n===p.n));
 const seasonOf=p=>{const st=M.mode==="league"?lSt():M.mode==="cup"&&K?fixS(K.st||{}):M.mode==="career"?fixS(C.sst||{}):{},s=Object.values(st).find(x=>x.n===p.n);return s&&s.m?s:null};
 const seasonW=()=>M.mode==="cup"?"This tournament":"This season";
 const per=(a,b,d=1,k=1)=>b?(a/b*k).toFixed(d):"-";

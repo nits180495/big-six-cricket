@@ -3202,7 +3202,20 @@ Tired arms, no distance=थकी बाँहें, दूरी नहीं 
 Caught at {}. Tired arms, no distance={1} पर कैच। थकी बाँहें, दूरी नहीं मिली
 A tired batter times the ball worse, hits it much less far and runs more slowly: a worn-out batter rarely hits a six=थका हुआ बल्लेबाज़ टाइमिंग में चूकता है, गेंद को बहुत कम दूर मारता है और धीमा दौड़ता है: बहुत थका बल्लेबाज़ शायद ही छक्का मारता है
 Energy comes back slowly while a player is not bowling or on strike, so take a single and let the partner hit for a while=जब खिलाड़ी गेंदबाज़ी नहीं कर रहा या स्ट्राइक पर नहीं है, तो ऊर्जा धीरे-धीरे लौटती है, इसलिए एक रन लें और थोड़ी देर साथी को मारने दें
-It also comes back at the innings break, and at the drinks break halfway through matches of 10 overs or more=यह पारी के ब्रेक में और 10 या ज़्यादा ओवर के मैच में बीच के ड्रिंक्स ब्रेक में भी लौटती है`;
+It also comes back at the innings break, and at the drinks break halfway through matches of 10 overs or more=यह पारी के ब्रेक में और 10 या ज़्यादा ओवर के मैच में बीच के ड्रिंक्स ब्रेक में भी लौटती है
+At every level the bowling gets quicker, the batters better and the time for your shots shorter=हर स्तर पर गेंदबाज़ी तेज़ होती है, बल्लेबाज़ बेहतर होते हैं और आपके शॉट के लिए समय कम होता है
+Club cricket: level # of 6=क्लब क्रिकेट: 6 में से स्तर #
+District cricket: level # of 6=ज़िला क्रिकेट: 6 में से स्तर #
+State cricket: level # of 6=राज्य क्रिकेट: 6 में से स्तर #
+Big Six League: level # of 6=बिग सिक्स लीग: 6 में से स्तर #
+A team cricket: level # of 6=ए टीम क्रिकेट: 6 में से स्तर #
+International: level # of 6=अंतरराष्ट्रीय: 6 में से स्तर #
+No matches at this level yet=इस स्तर पर अभी कोई मैच नहीं
+Every level is harder than the one before, whatever difficulty you choose: club, district, state, the Big Six League, the A team, and international cricket is the hardest=आप कोई भी मुश्किल चुनें, हर स्तर पिछले से कठिन है: क्लब, ज़िला, राज्य, बिग सिक्स लीग, ए टीम, और अंतरराष्ट्रीय क्रिकेट सबसे कठिन है
+In your career, Scores shows your scores for each level=करियर में यह पेज हर स्तर के आपके स्कोर दिखाता है
+All=सभी
+# match(es), # run(s), average #, # wicket(s)=# मैच, # रन, औसत #, # विकेट
+# match(es), # run(s), average #=# मैच, # रन, औसत #`;
 let hiX=null,hiR=null,hiO=null;const hiC=new Map,hiN=new WeakMap,hiA=new WeakMap,HIAT=["aria-label","placeholder","label"];
 const hiOn=()=>store.lang==="hi";
 const hiMake=()=>{const num="(\\d[\\d,.]*\\d|\\d)";hiX=new Map;hiR=[];for(const l of HITX.split("\n")){const i=l.indexOf("=");if(i<1)continue;const k=l.slice(0,i),v=l.slice(i+1);
