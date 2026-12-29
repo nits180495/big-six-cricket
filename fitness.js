@@ -24,9 +24,9 @@ const fresh=()=>{const I=M.I,p=foeInn(),w=wx();if(M.mode==="nets")return;const l
 /* what one ball takes out of everybody, and what it does for their confidence. Called with the result, before the ends change */
 const work=(I,r,out,extra,ro,how)=>{if(!M||I!==M.I||M.mode==="nets")return;const w=wx(),b=bx(),j=I.cur;if(!I.bt){I.bt=w.map(()=>0);I.bc=w.map(()=>.5);I.bats.forEach(q=>{q.t=q.t||0;q.c=q.c||.5})}
  const k=legK(),A=I.bats[I.a],Z=I.bats[I.z],ran=extra==="wd"?0:extra==="nb"?r-1:r,bd=ran===4||ran===6,legs=bd?0:ran,tired=(q,p,x)=>{q.t=cl(q.t+x*k*staM(p),0,.85)},/* the nearer to either end, the less it moves */go=(c,x)=>cl(c+x*2*(x>0?1-c:c),.05,1),/* temperament: a bad ball knocks a calm player less */sure=(q,x)=>{q.c=go(q.c,x<0&&q.id==="me"?x*cl(1-(skill("tem")-56)*.014,.45,1.15):x)},ball=x=>{I.bc[j]=go(I.bc[j],x)};
- tired(A,b[I.a],(extra?0:.0055)+(bd?.008:0)+legs*.0125);if(Z)tired(Z,b[I.z],legs*.0125);
+ /* the big hits take the most, a six more than a four. Running takes less, and least from the partner, who only runs */tired(A,b[I.a],(extra?0:.0055)+(ran===6?.02:ran===4?.0115:0)+legs*.0075);if(Z)legs?tired(Z,b[I.z],legs*.005):Z.t=Math.max(0,Z.t-.004*k);/* the partner gets their breath back while nobody runs */
  I.bt=I.bt.map((t,i)=>i===j?cl(t+TIRE[w[i].k]*k*staM(w[i],1),0,.85):Math.max(0,t-.002*k));I.bats.forEach((q,i)=>{if(i!==I.a&&i!==I.z)q.t=Math.max(0,q.t-.002*k)});
- if(!extra&&(I.balls+1)%6===0){[A,Z].forEach(q=>{if(q)q.t=Math.max(0,q.t-.01*k)});const o=(I.ov[I.balls/6|0]||0)+r;ball(o<=4?.05:o>=12?-.06:0);if(drinksAt(I.balls+1)){I.bt=I.bt.map(t=>Math.max(0,t-.1));I.bats.forEach(q=>{q.t=Math.max(0,q.t-.1)})}}
+ if(!extra&&(I.balls+1)%6===0){[A,Z].forEach(q=>{if(q)q.t=Math.max(0,q.t-.014*k)});const o=(I.ov[I.balls/6|0]||0)+r;ball(o<=4?.05:o>=12?-.06:0);if(drinksAt(I.balls+1)){I.bt=I.bt.map(t=>Math.max(0,t-.1));I.bats.forEach(q=>{q.t=Math.max(0,q.t-.1)})}}
  sure(A,ran===6?.13:ran===4?.09:ran>0?.03:extra?0:-.03);if([50,100].some(x=>A.r<x&&A.r+ran>=x))sure(A,.15);if(how==="Missed")sure(A,-.04);if(how==="Dropped!")sure(A,-.07);
  ball(extra?-.05:ran===6?-.11:ran===4?-.07:ran?0:.03);if(how==="Missed")ball(.03);if(how==="Dropped!")ball(-.03);if(out){ball(out==="run out"?.04:.17);const s=ro&&!ro.st?A:Z;if(s)sure(s,-.05)}};
 const drinksAt=n=>M.overs>=10&&n===M.overs*3;
@@ -34,6 +34,10 @@ const drinksAt=n=>M.overs>=10&&n===M.overs*3;
 /* ---- what it does to the cricket ---- */
 /* batters: room for a mistimed shot, power, and legs between the wickets */
 /* a tired bowler is easier to time, and one full of confidence is harder */const foe=()=>{const f=bowF();return(1+f.d*.2-(f.c-.5)*.17)*hFoe()},fitWin=()=>{const f=batF();return(1+(f.c-.5)*.24)*(1-.22*f.d*mercy())*foe()},fitPow=()=>{const f=batF(),p=bx()[M.I.a].pow??67;return p+hPow()+(f.c-.5)*24-f.d*75*(mineBats()?mercy():1)},/* a career player's own speed counts whichever end they are at */runT=()=>{const I=M.I,me=M.mode==="career"&&[I.a,I.z].some(i=>bx()[i]?.id==="me");return(1+.07*(batF().d+batF(I.z).d))*(me?cl(1-(skill("spd")-55)*.0035,.85,1.06)*hRun():1)};
+/* tired arms: what a good hit keeps of its speed. A worn-out batter rarely clears the rope, though now and then one comes off all the same. Kinder on the easy levels, and to the computer's batters */
+const tireK=()=>{const d=batF().d;return d<=0?1:1-.185*d**1.05*(mineBats()?[.72,.82,1,1.08,1.12,1.15][diffNow()]??1:.6)*(Math.random()<.14?rnd(0,.45):rnd(.8,1.2))},tireHit=S=>{if(!S||!S.v||S.edge||S.block||S.miss)return S;let k=tireK();/* along the ground it costs less */if(S.v[1]<4.5)k=1-(1-k)*.55;if(k<1)S.v=S.v.map(v=>v*k);if(k<.91&&S.q>=.55)S.tir=1;return S};
+/* told once when the batter gets tired, and once more when they are worn out */
+const tireSay=()=>{if(!M||!mineBats()||isDu()||M.gd||M.tr||M.mode==="nets"||!M.I.bt)return false;const q=M.I.bats[M.I.a],d=batF().d,k=d>.8?2:d>.45?1:0;if(!q||!k||(q.ty||0)>=k)return false;q.ty=k;holdT=Math.max(holdT,1.9);say(k===2?"Worn out":"Tired",k===2?"Sixes are hard now. Take ones and twos":"Shots lose power. Standing at the other end gives energy back");return true};
 /* bowlers: pace, movement and control */
 const fitGreen=()=>{const f=bowF();return(1+(f.c-.5)*.3)*(1-.36*f.d*mercy())},fitBowl=()=>{const f=bowF();return(f.c-.5)*14-f.d*26*mercy()},fitLoose=()=>bowF().d*.16*mercy(),fitLv=()=>{const f=bowF();return(f.c-.5)*2.4-f.d*3.2};
 const fitSim=(p,f)=>p+(f.c-.5)*16-f.d*14;
