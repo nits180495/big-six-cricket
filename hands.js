@@ -36,7 +36,7 @@ const fcRun=dt=>{if(stLive())return stRun(dt);if(ph!=="play"||!O||!O.fm)return n
  else{if(duBowls())du.held=0;if(f.u>=1)fcDo(-1)}
  return f.done?null:Math.max(1e-4,Math.min(dt*1.2,(f.b-T)*dt/Math.max(dt,f.s*(1-f.u))))};
 /* the player's press: e is the end to throw to, -1 when time ran out */
-const fcDo=e=>{if(stLive())return stDo();const f=O&&O.fc;if(!f||f.done||mineBats()||e>=0&&f.u<.12)return;const q=e<0?0:fcGrade(f.u),ok=q===2||q===1&&Math.random()<fcSure(fcWho(),f.k),to=e<0?endOf(O.pts[O.end]):e;f.late=f.u>FSW;if(isDu())duSend({t:"fd",n:duN(),k:f.k,q,ok,e:to});fcSet(q,ok,to)};
+const fcDo=e=>{if(stLive())return stDo();const f=O&&O.fc;if(!f||f.done||mineBats()||e>=0&&(f.u<.12||gdEarly(f.u>=FSW-.08)))return;const q=e<0?0:fcGrade(f.u),ok=q===2||q===1&&Math.random()<fcSure(fcWho(),f.k),to=e<0?endOf(O.pts[O.end]):e;f.late=f.u>FSW;if(isDu())duSend({t:"fd",n:duN(),k:f.k,q,ok,e:to});fcSet(q,ok,to)};
 const fcSet=(q,ok,e)=>{const f=O.fc;f.done=1;f.q=q;f.at=clock;tone(...q===2?[720,1080,.14,.14]:q?[560,620,.12,.09]:[250,150,.14,.2]);
  if(f.k==="t"){O.th={ok,e,f:q?.92:1.9};f.hot=f.sh[e]>-.35;if(!q&&!duBowls()&&!O.rn.man&&!O.rn.scr&&fcSteal(e)){O.rn.want++;f.more=1}return}
  if(ok)return;/* put down: the ball is live again */const j=O.jobs&&O.jobs[O.k];O.out=false;O.drop=1;O.runs=O.dr|0;D.ap=undefined;O.dived=!!(j&&j.dive);if(j&&j.up&&O.k<9)O.fum=.6};
