@@ -2,7 +2,7 @@
    O.fm: 2 catch and throw, 1 catch only, 0 the game does it. O.fc is the moment on screen: {k: "c" catch or "t" throw, u: how far along the bar, s: seconds the bar takes, b: the match time it may not pass}
    In a two-player match the batter's phone says when a moment starts, and the bowler's phone answers with what happened. */
 const FCN=["automatic","you catch","you catch and throw"],FSW=.8,FEND=["Keeper's end","Bowler's end"];
-const fcMode=()=>!M||M.mode==="nets"?M?.gd?2:M?.tr?.k==="cat"?1:0:!mineBats()?cl(store.fld??2,0,2):isDu()&&du.set&&du.set.n===duN()?cl(du.set.fm|0,0,2):0;
+const fcMode=()=>!M||M.mode==="nets"?M?.gd?gdK("catch","throw")?2:0:M?.tr?.k==="cat"?1:0:!mineBats()?cl(store.fld??2,0,2):isDu()&&du.set&&du.set.n===duN()?cl(du.set.fm|0,0,2):0;
 /* how good a player's hands are, 55 to 96 */
 const fieldR=(p,k)=>p.id==="me"?cl(skill(k==="t"?"thr":"agi"),50,96):cl(58+hash(p.n+"hands")%27+(p.role==="WK"?11:p.role==="AR"?4:0),55,96);
 const fcWho=()=>{if(M.tr)return heroP();const q=posts();return(O.k===9?q.k:O.k===10?q.b:q.rest[O.k])||q.b},/* from Hard up catching and throwing are a real test: a quicker bar, less green, and yellow is less often good. 0 up to Medium, 1 Hard, 2 Expert, 3 Legend. Practice stays as it is */fcHard=()=>M&&!M.tr&&!M.gd&&M.mode!=="nets"?cl(diffNow()-2,0,3):0,fcSure=(p,k)=>.6+.1*cl((fieldR(p,k)-55)/40)-[0,.1,.18,.25][fcHard()];
@@ -16,7 +16,7 @@ const fcOn=()=>stLive()&&!mineBats()&&!paused&&scr===null||!!O&&!!O.fc&&!O.fc.do
 /* ---- running while someone may throw ---- */
 /* one of the two batters is a little quicker, so the ends are not the same */
 const lead_=w=>Math.min(1,w+.1*Math.min(1,w*6)),fastU=(u,n)=>{const l=Math.min(Math.max(0,u|0),n-1);return l+lead_(cl(u-l))};
-const fcRuns=()=>{let n=O.out?O.dr:O.runs;if(O.k>8||!live_())return;const rt=2.5*runT(),e=O.pts[O.end],in_=throwAt()+flyT(e,endOf(e))*.92;/* sensible batters often settle for one fewer when it is tight */if(n&&!D.nb&&.62+rt*n-in_>(M.tst?-.1:.15)&&Math.random()<(M.tst?.94:.7))n--;const late=.62+rt*(n+1)-in_,more=O.fm>1&&!O.out&&n<3&&late>-.6&&late<.9&&Math.random()<(late<.45?.2:.07)*(M.tst?.3:1)?1:0;
+const fcRuns=()=>{let n=O.out?O.dr:O.runs;if(O.k>8||!live_()&&!gdK("throw"))return;const rt=2.5*runT(),e=O.pts[O.end],in_=throwAt()+flyT(e,endOf(e))*.92;/* sensible batters often settle for one fewer when it is tight */if(n&&!D.nb&&.62+rt*n-in_>(M.tst?-.1:.15)&&Math.random()<(M.tst?.94:.7))n--;const late=.62+rt*(n+1)-in_,more=O.fm>1&&!O.out&&n<3&&late>-.6&&late<.9&&Math.random()<(late<.45?.2:.07)*(M.tst?.3:1)?1:0;
  if(n+more){O.rn={done:0,u:0,dir:0,want:n+more,rt,from:.62,sl:Math.random()<.62?0:1};if(more&&O.view!==3)O.view=0}};
 /* seconds by which each end would be short of home if a good throw went there; below 0 they are in */
 const fcShort=()=>{const R=O.rn,e=O.pts[O.end],p=R.done+R.u,th=throwAt();if(R.scr)return[0,1].map(end=>2*R.scr-R.from-th-flyT(e,end)*.92);return[0,1].map(end=>{const at=th+flyT(e,end)*.92,g=Math.min(R.want,p+Math.max(0,at-Math.max(T,R.from))/R.rt),l=Math.min(R.want-1,Math.floor(g)),w=g-l,far=l%2===0?1:0,slow=(far===end)===(R.sl===0);
@@ -29,7 +29,7 @@ const fcOpen=()=>{if(O.fc&&!O.fc.done)return;
  if(duBowls()){const m=du.fo;if(!m||m.n!==duN()||T<m.T-.02)return;du.fo=null;if(m.k==="t"?O.rn:O.out){fcStart(m.k==="t"?"t":"c",+m.b)}return}
  const tE=O.end*.02,th=throwAt();
  if(O.out){if(!O.fcC&&!D.nb&&!M.I.free&&T>=tE-Math.min(.62,tE*.62)){O.fcC=1;fcStart("c",Math.max(.01,tE-.02))}}
- else if(O.fm>1&&!O.fcT&&thrown()&&O.rn&&!O.rn.dead&&T>=th-.4&&T<th-.03){O.fcT=1;/* only when the throw can change something */const s=fcShort();if(Math.max(...s)>-.45||!O.rn.man&&!O.rn.scr&&Math.random()<.4&&(fcSteal(0)||fcSteal(1)))fcStart("t",th-.02)}};
+ else if(O.fm>1&&!O.fcT&&thrown()&&O.rn&&!O.rn.dead&&T>=th-.4&&T<th-.03){O.fcT=1;/* only when the throw can change something */const s=fcShort();if(gdK("throw")||Math.max(...s)>-.45||!O.rn.man&&!O.rn.scr&&Math.random()<.4&&(fcSteal(0)||fcSteal(1)))fcStart("t",th-.02)}};
 /* how far the match moves on in this frame; null at normal speed */
 const fcRun=dt=>{if(stLive())return stRun(dt);if(ph!=="play"||!O||!O.fm)return null;fcOpen();const f=O.fc;if(!f||f.done)return null;f.u+=dt/f.s;
  if(duBats()){const m=du.fg;if(m&&m.n===duN()&&m.k===f.k){du.fg=null;fcSet(cl(m.q|0,0,2),!!m.ok,m.e?1:0);return null}if(du.him.pz)f.u=Math.min(f.u,1);if(f.u>7)fcSet(0,false,endOf(O.pts[O.end]))}

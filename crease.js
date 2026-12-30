@@ -19,7 +19,7 @@ const shOf=(n,f)=>/leave|duck/.test(n)?0:mvSelf()?cl(f.dx*.85,-.12,.12):cl(f.dx*
 for(const b of $("mvb").children){const on=e=>{e.preventDefault();e.stopPropagation();wake();bmB=+b.dataset.m;b.classList.add("on");try{b.setPointerCapture(e.pointerId)}catch(x){}},off=()=>{if(bmB===+b.dataset.m)bmB=0;b.classList.remove("on")};b.addEventListener("pointerdown",on);for(const t of["pointerup","pointercancel","lostpointercapture"])b.addEventListener(t,off);b.addEventListener("contextmenu",e=>e.preventDefault());b.addEventListener("click",e=>{if(e.detail===0&&mvCan())bmx=cl(bmx+b.dataset.m*LH*camSd()*.1,-.42,.34)})}
 
 /* bowling without touching the screen: k is "sp" for speed or "mv" for swing or turn */
-const tuneStep=(k,d)=>{if(!M||ph!=="aim"||paused||scr!==null||mineBats()||!advOn()||M.gd||M.tr)return;tuneAt();aim[k]=cl(Math.round((aim[k]+d*.5)*2)/2,-3,3);spdUi()};
+const tuneStep=(k,d)=>{if(!M||ph!=="aim"||paused||scr!==null||mineBats()||!advOn()||M.gd&&!gdK("types")||M.tr)return;tuneAt();aim[k]=cl(Math.round((aim[k]+d*.5)*2)/2,-3,3);spdUi()};
 const ballPick=i=>{if(!M||ph!=="aim"||paused||scr!==null||mineBats())return;const n=types().length;if(i<0||i>=n)return;wake();aim.ty=i;ui()},ballNext=d=>{if(M&&ph==="aim"&&!mineBats())ballPick((aim.ty+d+types().length)%types().length)};
 {const nk=e=>({"<":",",">":".","_":"-","=":"+"})[e.key]||e.key,clear=()=>{bmK[","]=bmK["."]=0};
  addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||scr!==null||!M||paused||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)&&e.target.type!=="range")return;const k=nk(e);if(mineBats()){if(k===","||k==="."){if(!e.repeat)bmK[k]=1;if(mvOn())e.preventDefault()}return}

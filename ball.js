@@ -15,7 +15,7 @@ const ballMove=(d,both)=>{const f=ballFacts(d),a=Math.abs(f.swing),b=Math.abs(f.
 const spdH=(d,both,pre="")=>{const[t,g]=ballMove(d,both);return`<b>${pre}${ballFacts(d).kmh} km/h</b><span>${t}${g?" ":""}</span>${g?`<i>${g}</i>`:""}`};
 /* after a ball it stands under the field map, and as "Last ball" until the next one has been played. Before you bowl, what the chosen ball will do stands next to the length */
 let spdK="",spdA="",spdL=null;const spdUi=()=>{const on=!!(M&&spdL&&spdL.I===M.I&&!M.gd&&!/show|review|off/.test(ph)),k=on?(D===spdL.d&&/play|miss|done/.test(ph)?"":"<small>Last</small>")+spdL.h:"";if(k!==spdK){spdK=k;$("spd").innerHTML=k;$("spd").hidden=!k}
- const w=advOn()&&M&&ph==="aim"&&!mineBats()&&!M.gd&&!M.tr?[aim.ty,aim.z.toFixed(1),aim.x.toFixed(1),M.I.cur,M.I.a,LH,bwl.mx,aim.sp,aim.mv].join():"";if(w===spdA)return;spdA=w;$("bsp").hidden=!w;if(!w)return;
+ const w=advOn()&&M&&ph==="aim"&&!mineBats()&&(!M.gd||gdK("types"))&&!M.tr?[aim.ty,aim.z.toFixed(1),aim.x.toFixed(1),M.I.cur,M.I.a,LH,bwl.mx,aim.sp,aim.mv].join():"";if(w===spdA)return;spdA=w;$("bsp").hidden=!w;if(!w)return;
  const b=bowler(),t=types()[aim.ty]||types()[0],d=aimed(b.k,tuned(t),aim.x,aim.z,(b.id==="me"?skill("pace"):b.bowl)+hPace()+fitBowl(),1),[mt,mg]=ballMove(d,!!t[4]?.r),z=straight_(t),wd=Math.abs(where(d,d.D*PAST)[0]-.05)>.84,put=(k,h)=>{const e=$("bsp").querySelector(`[data-tn="${k}"]`),i=e.lastElementChild;e.firstElementChild.innerHTML=h;i.value=aim[k];i.style.setProperty("--v",(aim[k]+3)/6)};
  put("sp",`<b>${ballFacts(d).kmh} km/h</b>`);put("mv",`<span>${mt}</span>${mg?` <i>${mg}</i>`:""}${wd?" <u>Wide</u>":""}`)};
 /* two bars to drag, one for speed and one for swing or turn. The middle is what the ball does by itself, and the bar holds on to it a little */

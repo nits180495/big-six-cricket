@@ -1,6 +1,6 @@
 /* running between the wickets, run outs, free hits and umpire reviews. Loaded before game.js */
 /* ---- running: rn holds the runs finished, how far through this one, and which way they are going ---- */
-const manRun=()=>store.run==="man"&&batting(),live_=()=>M.mode!=="nets";
+const manRun=()=>(store.run==="man"||gdK("run"))&&batting(),live_=()=>M.mode!=="nets";
 const endOf=e=>Math.hypot(e[0],e[2])<=Math.hypot(e[0],e[2]-18)?0:1,flyT=(e,end)=>Math.max(O?.bt!=null?.2:.35,Math.hypot(e[0],e[2]-end*18)/29);
 /* hit straight back to the bowler: the batters have set off for a quick single and have to turn round, while the bowler snatches the ball up and throws at the stumps, at their own end or to the keeper (bt: which end).
    Who wins is settled here: tH is when the batters are home, tA when the ball gets there. When you do the fielding yourself they are more often in trouble, but only a good throw to the right end gets there in time.
