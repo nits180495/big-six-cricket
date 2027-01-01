@@ -9,6 +9,8 @@ const staR=p=>p.id==="me"?skill("sta"):cl(56+hash(p.n+"lungs")%30+(p.role==="AR"
 const legK=()=>(M.tst?tLen().k:M.overs?cl(Math.sqrt(20/M.overs),1,2.2):.8)*(!M.cd?1:M.cd.t===2?.92:M.cd.t===0&&M.cd.w===0?1.12:1);
 /* the first bit of tiredness costs nothing. After that it goes from 0 to 1 */
 const drain=t=>cl(((t||0)-.12)/.65);
+/* from here on a player is called tired: about half of the energy is gone */
+const TIRD=.56;
 const NOFIT={t:0,c:.5,d:0},fitI=(t,c)=>({t:t||0,c:c??.5,d:drain(t)});
 const batF=(i=M.I.a)=>{const q=M.I.bats[i];return M.mode==="nets"||!q||!M.I.bt?NOFIT:fitI(q.t,q.c)},bowF=(i=M.I.cur)=>M.mode==="nets"||!M.I.bt||i==null?NOFIT:fitI(M.I.bt[i],M.I.bc[i]);
 /* easier levels are kinder to the player */
@@ -25,7 +27,7 @@ const form=(p,bowl)=>{if(isDu())return .5;if(p.id==="me")return cl(formMe()+(!bo
 let byHand=0;/* 1 while the result of a ball played by hand is booked */
 const mineF=()=>!!M&&!!M.I&&M.mode!=="nets"&&!isDu()&&!M.gd&&!M.tr&&mineBats(),byLv=l=>l[diffNow()]??l[2];
 /* a big hit takes a lot, a special shot most of all, one along the ground nothing. A block and a ball left alone give something back */
-const SHC={none:-.006,block:-.016,ground:0,loft:.023,special:.038},shotK=()=>!byHand||!mineF()?"":!pressed?"none":pressed.sp?"special":pressed.s===9?"block":pressed.g?"ground":"loft";
+const SHC={none:-.006,block:-.014,ground:0,loft:.015,special:.027},shotK=()=>!byHand||!mineF()?"":!pressed?"none":pressed.sp?"special":pressed.s===9?"block":pressed.g?"ground":"loft";
 /* confidence comes from the middle of the bat. A mishit, an edge or a miss takes it away */
 const midK=k=>{if(k==="none")return 0;const a=Math.abs(pressed.a||0),x=S?.miss?-.07:S?.edge?-.06:a<.02?.06:a<.045?.042:a<.08?.014:a<.12?-.015:-.04,w=x>0?byLv([1.3,1.15,1,.92,.86,.8]):byLv([.5,.7,1,1.15,1.25,1.35]);return x*w*(k==="block"?.5:1)*(x>0&&S&&!S.block&&S.q<.5?.4:1)};
 /* a batter is not settled before the first good shots */
@@ -37,11 +39,11 @@ const confHit=S=>{if(!S||!S.v||S.edge||S.block||S.miss||!mineF())return S;const 
 const wrongK=(s,x,d,ground,mv,ft)=>{if(!mineF()||s===9)return 0;const w=mv?ft?0:.9:Math.max(s<0?cl((x-.14)/.3):s>0?cl((.06-x)/.26):Math.max(cl((Math.abs(x-.12)-.26)/.3),d.len==="short"?.5:0),!ground&&d.len==="yorker"?.8:0);return w*byLv([0,.1,.32,.9,1.1,1.3])},
 /* poor timing finds the edge more often on the hard levels */lateK=()=>mineF()?byLv([.8,.9,1.05,1.35,1.5,1.65]):1;
 
-const fresh=()=>{const I=M.I,p=foeInn(),w=wx();if(M.mode==="nets")return;const l0=p?0:legs0(),me=x=>x.id==="me"?l0:0;I.bats.forEach((q,i)=>{q.t=p?.bt?(p.bt[i]||0)*.75:me(bx()[i]);q.c=newC(form(bx()[i],0))});I.bt=w.map((x,i)=>p?(p.bats[i]?.t||0)*.75:me(x));I.bc=w.map(x=>form(x,1))};
+const fresh=()=>{const I=M.I,p=foeInn(),w=wx();if(M.mode==="nets")return;const l0=p?0:legs0(),me=x=>x.id==="me"?l0:0;I.bats.forEach((q,i)=>{q.t=p?.bt?(p.bt[i]||0)*(mineF()?.3:.75):me(bx()[i]);q.c=newC(form(bx()[i],0))});I.bt=w.map((x,i)=>p?(p.bats[i]?.t||0)*.75:me(x));I.bc=w.map(x=>form(x,1))};
 /* what one ball takes out of everybody, and what it does for their confidence. Called with the result, before the ends change */
 const work=(I,r,out,extra,ro,how)=>{if(!M||I!==M.I||M.mode==="nets")return;const w=wx(),b=bx(),j=I.cur;if(!I.bt){I.bt=w.map(()=>0);I.bc=w.map(()=>.5);I.bats.forEach(q=>{q.t=q.t||0;q.c=q.c||.5})}
  const k=legK(),A=I.bats[I.a],Z=I.bats[I.z],ran=extra==="wd"?0:extra==="nb"?r-1:r,bd=ran===4||ran===6,legs=bd?0:ran,tired=(q,p,x)=>{q.t=cl(q.t+x*k*staM(p),0,.85)},/* the nearer to either end, the less it moves */go=(c,x)=>cl(c+x*2*(x>0?1-c:c),.05,1),/* temperament: a bad ball knocks a calm player less */sure=(q,x)=>{q.c=go(q.c,x<0&&q.id==="me"?x*cl(1-(skill("tem")-56)*.014,.45,1.15):x)},ball=x=>{I.bc[j]=go(I.bc[j],x)};
- const sk=shotK(),t0=A.t,c0=A.c;I.fx=null;if(sk){const x=SHC[sk]+(bd&&sk!=="ground"?ran===6?.007:.003:0),e=byLv([.75,.85,1,1.1,1.18,1.25])*(M.mode==="slog"?.6:1);if(x<0)A.t=Math.max(0,A.t+x*k/e);tired(A,b[I.a],Math.max(0,x)*e+legs*.004)}
+ const sk=shotK(),t0=A.t,c0=A.c;I.fx=null;if(sk){const x=SHC[sk]+(bd&&sk!=="ground"?ran===6?.004:.002:0),e=byLv([.7,.8,1,1.12,1.22,1.3])*(M.mode==="slog"?.6:1);if(x<0)A.t=Math.max(0,A.t+x*k/e);tired(A,b[I.a],Math.max(0,x)*e+legs*.004)}
  /* the big hits take the most, a six more than a four. Running takes less, and least from the partner, who only runs */else tired(A,b[I.a],(extra?0:.0055)+(ran===6?.02:ran===4?.0115:0)+legs*.0075);if(Z)legs?tired(Z,b[I.z],legs*.005):Z.t=Math.max(0,Z.t-.004*k);/* the partner gets their breath back while nobody runs */
  I.bt=I.bt.map((t,i)=>i===j?cl(t+TIRE[w[i].k]*k*staM(w[i],1),0,.85):Math.max(0,t-.002*k));I.bats.forEach((q,i)=>{if(i!==I.a&&i!==I.z)q.t=Math.max(0,q.t-.002*k)});
  if(!extra&&(I.balls+1)%6===0){[A,Z].forEach(q=>{if(q)q.t=Math.max(0,q.t-.014*k)});const o=(I.ov[I.balls/6|0]||0)+r;ball(o<=4?.05:o>=12?-.06:0);if(drinksAt(I.balls+1)){I.bt=I.bt.map(t=>Math.max(0,t-.1));I.bats.forEach(q=>{q.t=Math.max(0,q.t-.1)})}}
@@ -55,7 +57,7 @@ const drinksAt=n=>M.overs>=10&&n===M.overs*3;
 /* tired arms: what a good hit keeps of its speed. A worn-out batter rarely clears the rope, though now and then one comes off all the same. Kinder on the easy levels, and to the computer's batters */
 const tireK=()=>{const d=batF().d;return d<=0?1:1-.185*d**1.05*(mineBats()?[.72,.82,1,1.08,1.12,1.15][diffNow()]??1:.6)*(Math.random()<.14?rnd(0,.45):rnd(.8,1.2))},tireHit=S=>{if(!S||!S.v||S.edge||S.block||S.miss)return S;let k=tireK();/* along the ground it costs less */if(S.v[1]<4.5)k=1-(1-k)*.55;if(k<1)S.v=S.v.map(v=>v*k);if(k<.91&&S.q>=.55)S.tir=1;return S};
 /* told once when the batter gets tired, and once more when they are worn out */
-const tireSay=()=>{if(!M||!mineBats()||isDu()||M.gd||M.tr||M.mode==="nets"||!M.I.bt)return false;const q=M.I.bats[M.I.a],d=batF().d,k=d>.8?2:d>.45?1:0;if(!q||!k||(q.ty||0)>=k)return false;q.ty=k;holdT=Math.max(holdT,1.9);say(k===2?"Worn out":"Tired",k===2?"Sixes are hard now. Take ones and twos":"Big shots lose power. A block or a single gives energy back");return true};
+const tireSay=()=>{if(!M||!mineBats()||isDu()||M.gd||M.tr||M.mode==="nets"||!M.I.bt)return false;const q=M.I.bats[M.I.a],d=batF().d,k=d>.8?2:d>TIRD?1:0;if(!q||!k||(q.ty||0)>=k)return false;q.ty=k;holdT=Math.max(holdT,1.9);say(k===2?"Worn out":"Tired",k===2?"Sixes are hard now. Take ones and twos":"Big shots lose power. A block or a single gives energy back");return true};
 /* the same for confidence: low once, and again after it has been good. And once when it is full */
 const confSay=()=>{if(!mineF()||!M.I.bt||isDu())return false;const q=M.I.bats[M.I.a],c=batF().c;if(!q)return false;if(c>.5)q.cl=0;const k=c<byLv([.33,.33,.31,.29,.27,.25])&&!q.cl?1:c>=.8&&!q.ch?2:0;if(!k)return false;k===1?q.cl=1:q.ch=1;holdT=Math.max(holdT,1.7);say(k===1?"Low on confidence":"Full of confidence",k===1?"Time a few along the ground before you go big":"Your big shots go further now");return true};
 /* why a shot went wrong, added to what happened. Only for the player's own batter */
@@ -67,10 +69,10 @@ const fitSim=(p,f)=>p+(f.c-.5)*16-f.d*14;
 /* ---- on the screen ---- */
 const pc=x=>Math.round(x*100),fitC=(x,k)=>k?x<.35?"r":x<.6?"y":"g":x<.3?"r":x<.62?"y":"g";
 const fitBar=(n,x,k,d=0)=>`<span${Math.abs(d)>.012?` class="${d>0?"fup":"fdn"}"`:""}>${n}<i class="${fitC(x,k)}" role="img" aria-label="${pc(x)} percent"><b style="width:${pc(x)}%"></b></i></span>`;
-/* x: what the last ball did to this batter, shown as a small arrow */const fitRow=(f,x)=>M.mode==="nets"||!M.I.bt?"":fitBar("Energy",1-f.t,1,x?.[0])+fitBar("Confidence",f.c,0,x?.[1]),tiredTag=f=>f.d>.45?` <em class="tg">${f.d>.8?"Worn out":"Tired"}</em>`:"";
+/* x: what the last ball did to this batter, shown as a small arrow */const fitRow=(f,x)=>M.mode==="nets"||!M.I.bt?"":fitBar("Energy",1-f.t,1,x?.[0])+fitBar("Confidence",f.c,0,x?.[1]),tiredTag=f=>f.d>TIRD?` <em class="tg">${f.d>.8?"Worn out":"Tired"}</em>`:"";
 /* balls this bowler faced when their side batted */
 const faced=i=>foeInn()?.bats[i]?.b||0;
-const moodT=(f,why)=>[f.d>.8?`Worn out${why}`:f.d>.45?`Tired${why}`:f.d>.2?`Getting tired${why}`:"",f.c>=.75?"Full of confidence":f.c<=.3?"Low on confidence":""];
+const moodT=(f,why)=>[f.d>.8?`Worn out${why}`:f.d>TIRD?`Tired${why}`:f.d>.2?`Getting tired${why}`:"",f.c>=.75?"Full of confidence":f.c<=.3?"Low on confidence":""];
 /* the panel on a player's page during a match */
 const nowV=p=>{if(!M||ph==="off"||M.mode==="nets"||!M.I.bt)return"";let i=bx().findIndex(q=>q.n===p.n),b=1;if(i<0){i=wx().findIndex(q=>q.n===p.n);b=0}if(i<0||b&&M.I.bats[i]?.o)return"";const f=b?batF(i):bowF(i),was=!b&&faced(i)&&f.t>.1?" after batting":b&&(foeInn()?.bw[i]?.b)&&f.t>.1?" after bowling":"",m=moodT(f,was).filter(Boolean);
  return`<div class="panel now_"><h3>Right now</h3>${bar("Energy",pc(1-f.t))}${bar("Confidence",pc(f.c))}<p class="sub">${m.length?m.join(". "):"Fresh and settled"}.${f.d>.2?b?" Shots have less power and are harder to time.":" The ball comes out slower and is harder to control.":""}</p></div>`};
