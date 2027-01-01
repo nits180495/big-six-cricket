@@ -18,7 +18,7 @@ const fwFrame=dt=>{if(!fw.p?.visible)return;let live=0;if(fw.t>0){fw.t-=dt;live=
  const g=fw.p.geometry.attributes;g.position.needsUpdate=g.color.needsUpdate=true;if(!live)fw.p.visible=false};
 /* ---- the big words ---- */
 const celOn=(big,name,line)=>{const e=$("cel");e.innerHTML=`<b class="big">${big}</b><p><b>${esc(name)}</b>${line?`<span>${line}</span>`:""}</p>`;e.classList.remove("lite");e.hidden=false;clearTimeout(celOn.t)};const celOff=()=>{$("cel").hidden=true};
-const milT=b=>{const q=M.I.bats.find(x=>x.n===b.n&&x.r===b.runs)||{f:0,s:0};return[plur(b.balls,"ball"),q.f?plur(q.f,"four"):"",q.s?plur(q.s,"six","sixes"):""].filter(Boolean).map(t=>`<i>${t}</i>`).join(" ")};
+const milT=b=>{const q=M.I.bats.find(x=>x.n===b.n&&x.r===b.runs)||{f:0,s:0};return[{200:"Double century",300:"Triple century"}[b.mile]||"",plur(b.balls,"ball"),q.f?plur(q.f,"four"):"",q.s?plur(q.s,"six","sixes"):""].filter(Boolean).map(t=>`<i>${t}</i>`).join(" ")};
 /* ---- how they move ---- */
 /* running with the arms out like an aeroplane */
 const PLANE=t=>{const l=Math.sin(t*2.6)*.16;return p=>{armTo(p,0,96+l*90,80,.62);armTo(p,1,96-l*90,80,.62);p.eL=[0,-1,-.2];p.eR=[0,-1,-.2];p.fg=[.05,.05,0];p.nod=[.18,0,0];p.neck=[p.neck[0]+l*.4,p.neck[1],p.neck[2]]}};
@@ -34,7 +34,7 @@ const benchShot=(team,skip,d,ms)=>{let F;const Z=9+R-7;return{d,grp:"cel",init()
  act:t=>F.forEach((f,i)=>{f.mood=1;i%3===1?f.go("cl",CLAP(t+i*.2),9):f.go("c"+i%2,CHEER(t+i*.17,i%4),9)}),cam:t=>[[2.6-t*1.3,1.35,Z-(portrait()?5.6:5)],[.5-t*.45,1.3,Z],portrait()?46:42]}};
 /* the whole ground, with the fireworks behind the far stand: when a cup or a series is won */
 const skyShot=(d,yy)=>({d,grp:"win",init(){tvClear();yay(d,yy,2);fwGo(d+.6,PI*.86,.75);roar(.8,[1,2,3])},act(){},cam:t=>{const a=-.5+t*.07;return[[Math.sin(a)*13,2.4+t*.9,9+Math.cos(a)*16],[Math.sin(PI*.86)*(R+20),portrait()?15:/^[16]$/.test(M?.cd?.s)?29:21,9+Math.cos(PI*.86)*(R+20)],portrait()?54:/^[16]$/.test(M?.cd?.s)?58:54]}});
-const mileScenes=b=>{const t=M.T[M.side],mine=M.side===0,ton=b.mile===100,L_=[],x=-.6,z=4,say_=()=>{const w=cmtr();com(comLine(ton?"hundred":"fifty",w),2,1);if(ton)com(comLine("hundred",CMTR[voxOf()]?w:1-w),1,1)};
+const mileScenes=b=>{const t=M.T[M.side],mine=M.side===0,ton=b.mile%100===0,L_=[],x=-.6,z=4,say_=()=>{const w=cmtr();com(milLine(b.mile,w),2,1);if(b.mile===100)com(comLine("hundred",CMTR[voxOf()]?w:1-w),1,1)};
  const start=()=>{celOn(b.mile,b.n,milT(b));tune(ton?"ton":"fifty",mine?.95:.5);say_()};
  const who=(f,p,o)=>{f.kit(t,o?{...p,...o}:p);f.g.visible=true};
  /* the jump and the raised bat, with the partner coming to join */
@@ -53,4 +53,4 @@ const hatScenes=()=>{const s=1-M.side,t=M.T[s],mine=s===0,I=M.I,p=bowler_(),L_=[
   act(q){bwl.mood=1;q<1.5?bwl.go("ro",ROAR(q),10):bwl.go("ce0",CHEER(q),9);F.forEach((f,i)=>{f.mood=1;const o=this.to[i],d=f.seek(o[0],o[1],4.8,9);f.turnTo(d>.4?o[0]:c[0],d>.4?o[1]:c[1],10);f.move("ch"+i%3,CHEER(q+i*.13,i%4),10)})},cam(q){const a=PI*.86+PI+.35-q*.22;return[[c[0]+Math.sin(a)*(6.4-q*.3),.9+q*.55,c[1]+Math.cos(a)*(6.4-q*.3)],[c[0],1.75,c[1]],portrait()?60:50]}});
  L_.at(-1).end=1;return L_};
 /* without cut scenes: the words, the crowd and the voice, while the game goes on */
-const celLite=b=>{const hat=b.hat===3;if(!hat&&!b.mile)return;const mine=hat?M.side===1:M.side===0;hat?celOn("Hat-trick!",bowler_().n,""):celOn(b.mile,b.n,milT(b));$("cel").classList.add("lite");celOn.t=setTimeout(celOff,2600);tune(hat?"hat":b.mile===100?"ton":"fifty",mine?.85:.45);com(comLine(hat?"hat":b.mile===100?"hundred":"fifty"),2,1)};
+const celLite=b=>{const hat=b.hat===3;if(!hat&&!b.mile)return;const mine=hat?M.side===1:M.side===0;hat?celOn("Hat-trick!",bowler_().n,""):celOn(b.mile,b.n,milT(b));$("cel").classList.add("lite");celOn.t=setTimeout(celOff,2600);tune(hat?"hat":b.mile%100===0?"ton":"fifty",mine?.85:.45);com(hat?comLine("hat"):milLine(b.mile),2,1)};

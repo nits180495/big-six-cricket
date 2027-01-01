@@ -45,27 +45,44 @@ let talk=0,talkH=0,comT=0,comQ=[],talkEnd=0,talkId=0,nearI=null;
 const hush=()=>{comQ=[];talk=0;talkId++;sayStop()};
 const speak=l=>{if(!auOn()||!au||(store.com??2)!==2||l.a===undefined)return;const id=++talkId;sayStop();talk=1;talkEnd=performance.now()+l.d*1000+900;sayIt(l,end=>{if(id!==talkId)return false;if(end)talk=0;return true})};
 /* hype 0 chat, 1 lively, 2 shouting; quiet lines give way to anything already being said */
-const com=(l,hype=0,wait=0)=>{if((store.com??2)===0||!l)return;if(wait&&(talk||comQ.length||comT>0)){if(comQ.length<2)comQ.push([l,hype,clock]);return}if(!hype&&talk)return;{const b=document.createElement("b");b.textContent=CMTR[l.w].n.split(" ")[0]+": ";$("cmt").replaceChildren(b,l.s)}$("cmt").classList.add("on");comT=Math.max(1.7,l.d+.5);talkH=hype;speak(l)};
+const com=(l,hype=0,wait=0)=>{if((store.com??2)===0||!l)return;if(wait&&(talk||comQ.length||comT>0)){if(comQ.length<2)comQ.push([l,hype,clock]);return}if(!hype&&talk)return;{const b=document.createElement("b");b.textContent=CMTR[l.w].n.split(" ")[0]+": ";$("cmt").replaceChildren(b,l.s)}$("cmt").classList.add("on");comT=Math.max(1.7,l.d+.5,l.h||0);talkH=hype;speak(l)};
 /* seconds left of a line that is being shouted: the bowler waits for the end of it */const shoutLeft=()=>talk&&talkH===2?Math.max(0,(talkEnd-900-performance.now())/1000):0;
 /* lines that were not recorded: words on the screen only */const txtLine=l=>({w:cmtr(),s:pick(l),d:2});
 /* who bowled the ball that is in the book: after the last ball of an over nobody holds the ball */const bowler_=()=>wx()[M.I.cur??M.I.last];
 const outLine=()=>S&&S.edge==="top"?"topc":O&&O.k===9?"behind":S&&S.edge&&O&&O.k<9&&O.end<65?"slipc":"caught";
 /* the n balls before this one, latest first; done: this ball is already in the book */
 const past_=(n,done)=>(M.I.bl||[]).flat().reverse().slice(done?1:0,(done?1:0)+n);
-const hitLine=(r,done)=>{const p=past_(1,done)[0];return r===6?p===6?"six2":"six":S&&S.edge?"edge4":p===4||p===6?"bd2":"four"};
-const callBall=()=>{if(M.tr)return;const b=lastB,said=D&&D.cm,I=M.I,two_=k=>Math.random()<k;if(!said){if(b.told&&!b.out)com(comLine("notout"),1);else if(b.out&&b.p?.rv&&!mineBats())com(txtLine(["That's the big one! The rival is gone!","Oh, they wanted that wicket more than any other!"]),2);else if(b.out&&b.p?.id==="me"&&bowler_()?.rv)com(txtLine(["The rival gets the big wicket!","Of all the bowlers to get out to!"]),2);
+const hitLine=r=>{const p=past_(1,1)[0];return S&&S.edge?"edge4":p===4||p===6?"bd2":"four"};
+/* ---- the over so far ----
+   the balls of the over the last ball belongs to, and how many of the same came in a row, wides left out */
+const ovNow=()=>{const I=M.I;return(I.bl||[])[lastB.extra?I.balls/6|0:Math.max(0,I.balls-1)/6|0]||[]},runIn=v=>{const l=(M.I.bl||[]).flat().filter(x=>x!=="wd");let n=0;while(n<l.length&&l[l.length-1-n]===v)n++;return n},
+ /* words added to what the voice says */more=(l,x)=>x&&l?{...l,s:`${l.s} ${x}`,h:3.4}:l,
+ /* a recording of this kind, if there is one */recd=(k,w=cmtr())=>VO[w].say[k]?comLine(k,w):null;
+const ovSay=b=>{const o=ovNow(),runs=M.I.ov[lastB.extra?M.I.balls/6|0:Math.max(0,M.I.balls-1)/6|0]||0,full=o.length===6,six=runIn(6),four=runIn(4),n6=o.filter(x=>x===6).length,w=o.filter(x=>x==="W").length,z=runIn(0);
+ if(b.out)return w>1&&!(b.hat>1)?`${w} wickets in this over!`:"";if(b.extra)return"";
+ if(b.r===6)return full&&n6===6?"Six sixes in the over! 36 runs!":six>2?`${six} sixes in a row!`:n6>2?`${n6} sixes in this over!`:!full&&runs>=14?`${runs} off this over already!`:"";
+ if(b.r===4)return four>2?`${four} fours in a row!`:!full&&runs>=14?`${runs} off this over already!`:"";
+ return b.r===0&&o.length===5&&z>4&&runs===0?"Five dots in a row. One more for a maiden.":""};
+/* two sixes in a row have lines of their own. After that only the ones that are true for any number */
+const sixLine=()=>{const n=runIn(6);return n<2?comLine("six"):n===2?comLine("six2",cmtr(),[[0],[1]]):recd("six"+n)||(n%2?comLine("six2",cmtr(),[[1],[0]]):comLine("six"))};
+/* every fifty and every hundred. From 150 on there are words on the screen until somebody records them */
+const MILT={150:["One hundred and fifty! What an innings this is!","A hundred and fifty up! Nobody can stop this!"],200:["Two hundred! A double century! Take a bow!","A double hundred! That is very, very special!"],250:["Two hundred and fifty! This is one for the record books!","Two fifty up! You don't see this often!"],300:["Three hundred! A triple century! What a day!","A triple hundred! We will talk about this for years!"]};
+const milLine=(m,w=cmtr())=>m===50?comLine("fifty",w):m===100?comLine("hundred",w):recd("m"+m,w)||{...txtLine(MILT[m]||[`${m} runs! We may never see this again!`]),w,d:3.2};
+/* how the whole over went, ball by ball */const ovSum=r=>{const l=ovNow();return l.length<6?"":l.every(x=>x===0)?"A maiden over!":`This over: ${l.map(x=>x==="wd"?"wide":x==="nb"?"no ball":x).join(", ")}. ${plur(r,"run")}.`};
+const callBall=()=>{if(M.tr)return;const b=lastB,said=D&&D.cm,I=M.I,two_=k=>Math.random()<k;const x_=two()||M.mode==="slog"?ovSay(b):"";if(!said){if(b.told&&!b.out)com(comLine("notout"),1);else if(b.out&&b.p?.rv&&!mineBats())com(txtLine(["That's the big one! The rival is gone!","Oh, they wanted that wicket more than any other!"]),2);else if(b.out&&b.p?.id==="me"&&bowler_()?.rv)com(txtLine(["The rival gets the big wicket!","Of all the bowlers to get out to!"]),2);
   else if(b.out==="stumped")com(txtLine(["Stumped! Miles out of the crease!","Quick hands from the keeper, and that's stumped!","Down the track, beaten, and the bails are off!"]),2);else if(O?.ow)com(txtLine(O.ow.rope?["It runs all the way to the rope! Five runs!"]:["Overthrow! An extra run for free.","Nobody backing up, and they take another."]),1);
-  else if(b.out)com(comLine(b.out==="run out"?"runout":b.out==="caught behind"?"behind":b.out==="bowled"?S&&S.on?"ownw":"bowled":b.out==="lbw"?"lbw":outLine()),2);
-  else if(b.extra==="wd")com(comLine("wide"),0);else if(D.nb)com(comLine("nb"),1),com(comLine("free"),1,1);else if(b.r===6||b.r===4)com(comLine(hitLine(b.r,1)),2);
+  else if(b.out)com(more(comLine(b.out==="run out"?"runout":b.out==="caught behind"?"behind":b.out==="bowled"?S&&S.on?"ownw":"bowled":b.out==="lbw"?"lbw":outLine()),x_),2);/* hit, but not out: a free hit, or the nets */else if(b.sv==="free")com(more(comLine("notout"),"It was a free hit."),1);else if(b.sv==="nets"&&D.how==="b")com(comLine("bowled",cmtr(),[[0,1,2],[0,1]]),1);
+  else if(b.extra==="wd")com(comLine("wide"),0);else if(D.nb)com(comLine("nb"),1),com(comLine("free"),1,1);else if(b.r===6||b.r===4)com(more(b.r===6?sixLine():comLine(hitLine(b.r)),x_),2);
   else if(O&&O.drop){sfx.ooh();com(comLine("drop"),2)}else if(O&&S&&S.edge&&b.r<4&&!b.extra)com(comLine("edged"),1);else if(b.r)com(comLine("r"+Math.min(3,b.r)),b.r===3?1:0);
-  else if(past_(2,1).join()==="0,0"&&!b.extra&&two_(.6))com(comLine("dot3"));
+  else if(past_(2,1).join()==="0,0"&&!b.extra&&two_(.6))com(more(comLine("dot3"),x_));
   else if(ph==="miss"&&pressed){sfx.ooh();com(comLine("miss"),1)}else if(ph==="miss")com(comLine("leave"));else if(S&&S.block){if(two_(.6))com(comLine("block"))}else if(two_(.75))com(comLine("dot"))}
- if(M.mode==="nets")return;/* with cut scenes on, the celebration brings its own music and words */if(b.mile&&isDu()){tune(b.mile===100?"ton":"fifty");com(comLine(b.mile===100?"hundred":"fifty"),2,1)}else if(b.mile||b.hat===3){if(store.cuts!==2)celLite(b)}
+ /* the catch was called before it was in the book */if(said&&b.out&&x_)com(txtLine([x_]),1,1);
+ if(M.mode==="nets")return;/* with cut scenes on, the celebration brings its own music and words */if(b.mile&&isDu()){tune(b.mile%100===0?"ton":"fifty");com(milLine(b.mile),2,1)}else if(b.mile||b.hat===3){if(store.cuts!==2)celLite(b)}
  else if(b.hat===2&&!M.over_)com(comLine("hatb",cmtr2()),1,1);
  /* a quick word from the other commentator */
  else if(b.out&&!b.runs)com(comLine("duck",cmtr2()),1,1);else if(b.out&&b.out!=="run out"&&two_(.5))com(comLine("cwkt",cmtr2()),0,1);else if(b.r===6&&two_(.4))com(comLine("csix",cmtr2()),0,1);else if(b.r===4&&S&&!S.edge&&two_(.3))com(comLine("cfour",cmtr2()),0,1);else if(O&&O.drop&&two_(.6))com(comLine("cdrop",cmtr2()),0,1);
  if(M.over_)return;const need=M.target-I.runs,left=bLeft(),close_=two()&&M.target&&need>0&&need<=6&&nearI!==I;
- if(!b.extra&&I.balls%6===0&&I.balls&&(M.overs||M.tst)){const o=I.ov[I.balls/6-1]||0;if(!b.mile&&b.hat!==3)playB(buf.clap,.2);com(comLine(left===6?"last":o>=12?"eovg":o<=3?"eovb":!M.target||two_(.35)?"eov":need/left<1?"easy":need/left>2?"hard":"eov"),left===6?1:0,1)}
+ if(!b.extra&&I.balls%6===0&&I.balls&&(M.overs||M.tst)){const o=I.ov[I.balls/6-1]||0;if(!b.mile&&b.hat!==3)playB(buf.clap,.2);com(more(comLine(left===6?"last":o>=12?"eovg":o<=3?"eovb":!M.target||two_(.35)?"eov":need/left<1?"easy":need/left>2?"hard":"eov"),ovSum(o)),left===6?1:0,1)}
  else if(close_){nearI=I;com(comLine("near"),1,1)}};
 /* watches the match each frame and makes the right noise; the rules never need to know */
 let wasPh="",wasB=null,wasM=null,wasI=null,wasScr="",stepT=0,ambT=0;
@@ -74,7 +91,7 @@ const audFrame=dt=>{if(ac&&!au&&store.snd)try{auInit()}catch(e){au=null}
  /* quiet, please: nobody talks about an old ball while the new one is on its way */if(ph!==wasPh){if(ph==="fly"&&(talk||comQ.length)){comQ=[];talk=0;talkId++;sayStop(.09);comT=Math.min(comT,.3)}wasPh=ph}
  if(scr==="end"&&wasScr!=="end"){comQ=[];const t=enTx($("etitle")),k=/tied|drawn/.test(t)?"tie":/won/.test(t)?"win":/lost/.test(t)?"lose":"";if(k){k==="win"?tune("win",.7):sfx.clap();com(comLine(k),k==="lose"?0:2)}}if(scr==="paused"&&wasScr!==scr)hush();if(scr==="menu"&&wasScr==="end")hush();wasScr=scr;
  if(M){if(!paused&&M.I!==wasI&&ph!=="off"){if(M.mode!=="nets"&&M.I.balls===0&&!(M.tst&&M.inn.length&&!M.target))com(comLine(M.target&&M.mode!=="slog"?"chase":"start"),1);wasI=M.I;wasB=lastB}
-  /* the crowd first, then the voice, a moment later. A four or a six is called when it is in the book, just after the rope */if(!paused&&ph==="play"&&O&&O.out&&O.snd&&T>=O.end*.02+.22&&D&&!D.cm){D.cm=1;com(comLine(outLine()),2);if(D.nb)D.cm=0,comT=.5}
+  /* the crowd first, then the voice, a moment later. A four or a six is called when it is in the book, just after the rope */if(!paused&&ph==="play"&&O&&O.out&&O.snd&&T>=O.end*.02+.22&&D&&!D.cm&&!(M.I.free&&!D.nb)){D.cm=1;com(comLine(outLine()),2);if(D.nb)D.cm=0,comT=.5}
   if(lastB!==wasB){wasB=lastB;if(D&&lastB.n)callBall()}
   if(!paused&&ph==="run"){const v=isSpin(bowler().k)?.3:.17;if((stepT+=dt)>v){stepT=0;sfx.step(isSpin(bowler().k)?.5:1)}}
   if(!paused&&ph==="miss"&&D&&D.tm&&T>=D.tm&&!D.gl&&D.how!=="b"&&D.how!=="l"){D.gl=1;sfx.glove()}

@@ -6,7 +6,7 @@ const cmtr=()=>{const v=voxOf();if(CMTR[v])return+v;return M&&M.cd?((M.cd.a*100|
 /* the other one, for a quick word after a big moment */
 const cmtr2=()=>CMTR[voxOf()]?+voxOf():1-cmtr();
 /* every line of a kind is used before any comes round again */
-const bag={};const comLine=(k,w=cmtr())=>{const l=VO[w].say[k],id=w+k,was=bag[id]?.was;if(!bag[id]?.q.length){const q=l.map((_,i)=>[Math.random(),i]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);if(q.length>1&&q[q.length-1]===was)q.reverse();bag[id]={q}}const i=bag[id].q.pop();bag[id].was=i;return{w,s:l[i][0],a:l[i][1],z:l[i][2],d:l[i][3]}};
+/* ok: only these lines of the kind fit, for each commentator */const bag={};const comLine=(k,w=cmtr(),ok)=>{const l=VO[w].say[k],id=w+k+(ok?"*"+ok[w].join(""):""),was=bag[id]?.was;if(!bag[id]?.q.length){const q=(ok?ok[w]:l.map((_,i)=>i)).map(i=>[Math.random(),i]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);if(q.length>1&&q[q.length-1]===was)q.reverse();bag[id]={q}}const i=bag[id].q.pop();bag[id].was=i;return{w,s:l[i][0],a:l[i][1],z:l[i][2],d:l[i][3]}};
 /* the recordings: one file each, fetched once, and a line is unpacked only when it is needed */
 const sayF={};const sayGet=w=>sayF[w]=sayF[w]||fetch(`snd/say${w}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{sayF[w]=null;return null});
 const unpack=d=>new Promise((y,x)=>{const p=ac.decodeAudioData(d,y,x);p?.catch?.(()=>{})});

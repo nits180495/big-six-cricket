@@ -3389,7 +3389,32 @@ Choose low when the game is not smooth or the phone gets warm=गेम अट�
 The short films between the balls. Off makes matches quicker=गेंदों के बीच की छोटी फ़िल्में। बंद करने से मैच जल्दी होते हैं
 The card with a player's numbers when they walk in=खिलाड़ी के आने पर उसके आँकड़ों का कार्ड
 During a match, the camera button at the top changes the view=मैच के दौरान ऊपर का कैमरा बटन दृश्य बदलता है
-Look at the settings=सेटिंग्स देखें`;
+Look at the settings=सेटिंग्स देखें
+If the other device has the app, open Two players there, choose {} and tap this name:=दूसरे फ़ोन पर ऐप हो तो वहाँ दो खिलाड़ी खोलें, {1} चुनें और यह नाम दबाएँ:
+Nets practice. Out # time(s)=नेट्स अभ्यास. {1} बार आउट
+# overs of practice. Nobody gets out in the nets, and nobody gets tired=# ओवर का अभ्यास. नेट्स में कोई आउट नहीं होता और कोई थकता नहीं
+Times out=बार आउट
+# sixes in a row!=लगातार # छक्के!
+# sixes in this over!=इस ओवर में # छक्के!
+# fours in a row!=लगातार # चौके!
+# off this over already!=इस ओवर में अभी तक # रन!
+# wickets in this over!=इस ओवर में # विकेट!
+Six sixes in the over! 36 runs!=ओवर में छह छक्के! 36 रन!
+Five dots in a row. One more for a maiden=लगातार पाँच डॉट बॉल. एक और, तो मेडन ओवर
+A maiden over!=मेडन ओवर!
+This over: {}. # run(s)=यह ओवर: {1}. # रन
+It was a free hit=यह फ़्री हिट थी
+One hundred and fifty! What an innings this is!=डेढ़ सौ! क्या पारी है!
+A hundred and fifty up! Nobody can stop this!=150 पूरे! इन्हें कोई नहीं रोक सकता!
+Two hundred! A double century! Take a bow!=दो सौ! दोहरा शतक! सलाम!
+A double hundred! That is very, very special!=दोहरा शतक! यह बहुत ख़ास है!
+Two hundred and fifty! This is one for the record books!=ढाई सौ! यह रिकॉर्ड बुक में जाएगा!
+Two fifty up! You don't see this often!=250 पूरे! ऐसा रोज़ नहीं दिखता!
+Three hundred! A triple century! What a day!=तीन सौ! तिहरा शतक! क्या दिन है!
+A triple hundred! We will talk about this for years!=तिहरा शतक! लोग इसे सालों याद रखेंगे!
+# runs! We may never see this again!=# रन! ऐसा शायद फिर कभी न दिखे!
+Double century=दोहरा शतक
+Triple century=तिहरा शतक`;
 let hiX=null,hiR=null,hiO=null;const hiC=new Map,hiN=new WeakMap,hiA=new WeakMap,HIAT=["aria-label","placeholder","label"];
 const hiOn=()=>store.lang==="hi";
 const hiMake=()=>{const num="(\\d[\\d,.]*\\d|\\d)";hiX=new Map;hiR=[];for(const l of HITX.split("\n")){const i=l.indexOf("=");if(i<1)continue;const k=l.slice(0,i),v=l.slice(i+1);
