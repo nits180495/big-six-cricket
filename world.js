@@ -48,6 +48,8 @@ const soil=tex(128,512,(g,w,h)=>{g.fillStyle="#dcbd84";g.fillRect(0,0,w,h);for(l
 flat(new THREE.PlaneGeometry(3.1,22.6),mat("#fff",{map:soil}),.012,9);
 const chalk=new THREE.MeshBasicMaterial({color:"#fffdf5"}),line=(w,d,x,z)=>{const o=flat(new THREE.PlaneGeometry(w,d),chalk,.02,z);o.position.x=x};
 for(const [z,s] of [[0,1],[18,-1]]){line(2.7,.06,0,z);line(3.1,.06,0,z+1.25*s);line(.06,2.2,1.32,z+.3*s);line(.06,2.2,-1.32,z+.3*s)}
+/* the wide lines, at both ends: a ball that passes the stumps outside them is a wide, see beatBat in play.js. WDL: the middle and how far to each side. One lights up when a ball goes outside it */
+const WDL=[.05,.92],wideL=[-1,1].map(k=>[0,18].map(z=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(.05,1.19),new THREE.MeshBasicMaterial({color:new THREE.Color("#bfe6ff").convertSRGBToLinear()}));o.rotation.x=-Math.PI/2;o.position.set(WDL[0]+k*WDL[1],.021,z?16.625+.75:.625);W.add(o);return o})),wideLit=x=>wideL.forEach((l,i)=>{const on=x!==undefined&&(x>WDL[0]?1:0)===i;l[0].material.color.set(on?"#ff3b2f":"#bfe6ff").convertSRGBToLinear();l[0].scale.x=on?2.2:1});
 const rope=add(new THREE.TorusGeometry(R,.17,6,120),mat("#fffaf0"),0,.15,9);rope.rotation.x=Math.PI/2;
 /* ring pieces are centred on the middle of the ground */
 const G=new THREE.Group();G.position.z=9;sc.add(G);

@@ -3456,7 +3456,9 @@ When it is low, big shots don't go as far and can be caught=यह कम हो
 Start along the ground, then go big=पहले ज़मीन पर खेलें, फिर बड़े शॉट मारें
 The right shot=सही शॉट
 Hit the ball where it is: leg side for a ball at the legs, off side for a wide one=गेंद जहाँ है वहाँ मारें: पैरों की गेंद लेग साइड में, बाहर की गेंद ऑफ़ साइड में
-The wrong shot can find the edge, most of all from Hard up=ग़लत शॉट से एज लग सकता है, सबसे ज़्यादा हार्ड से ऊपर`;
+The wrong shot can find the edge, most of all from Hard up=ग़लत शॉट से एज लग सकता है, सबसे ज़्यादा हार्ड से ऊपर
+Outside the off side line=ऑफ़ साइड की लाइन से बाहर
+Outside the leg side line=लेग साइड की लाइन से बाहर`;
 let hiX=null,hiR=null,hiO=null;const hiC=new Map,hiN=new WeakMap,hiA=new WeakMap,HIAT=["aria-label","placeholder","label"];
 const hiOn=()=>store.lang==="hi";
 const hiMake=()=>{const num="(\\d[\\d,.]*\\d|\\d)";hiX=new Map;hiR=[];for(const l of HITX.split("\n")){const i=l.indexOf("=");if(i<1)continue;const k=l.slice(0,i),v=l.slice(i+1);

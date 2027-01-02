@@ -20,7 +20,7 @@ const stDo=late=>{const f=D.stf;if(!f||f.done||!late&&f.u<.12)return;const d=Mat
 const REACH=pose({hip:[0,.7,-.16],neck:[.04,1.12,-.36],nod:[-.25,0,0],yaw:[.1,-.5,0],fL:[-.12,0,.36],fR:[.13,0,-.42],hL:[-.34,.86,-.1],eL:[-1,0,-.3],hR:[.16,.62,-.66],eR:[.9,.1,-.2],tip:[.2,.02,-1.3],wr:[0,0,0],heel:[.4,0,0]});
 /* everyone at the stumps during it. Returns true until it is over */
 const stStep=()=>{const s=D.st,k=D.kt,t=T-s.tk,g=kp.g.position,w=sm01(D.D*.98,s.tk-.02,T);g.x=mix(s.x0,s.x1,w);g.z=mix(s.z0,s.z1,w);kp.turnTo(t>.05?0:k.e[0],t>.05?.2:6,10);
- const out=sm01(D.D-.05,s.tk-.02,T),back=sm01(s.tk+.12,s.tb+(s.res===0?.0:.16),T);bat.g.position.z=s.b0+1.0*out-(s.res===0?.62:.4)*back;
+ const out=sm01(D.D-.05,s.tk-.02,T),back=sm01(s.tk+.12,s.tb+(s.res===0?.0:.16),T);bat.g.position.z=s.b0+1.0*out-(s.res===0?.62:.2)*back;
  if(back>0){bat.mood=s.res&&T>s.tb?-1:0;T>s.tb+.7?bat.go("st2",LEANB(clock),5):bat.go("st1",REACH,12)}else swingBat();
  const e=k.e,P=e[1]>.85?HIGH(e[1]):LOW;if(t<0){const q=lerp3(k.a,e,cl((T-k.t0)/k.tm));setBall(T<k.t0?where(D,T):q);kp.cup("tk",P,e,1,0,0,18)}
  else if(s.res===0){/* fumbled, or a moment late */const d=t<.12?0:t-.12,b=[e[0]+.1*d,Math.max(.045,e[1]+d*.7-d*d*5),e[2]+d*.25];if(D.stf&&D.stf.q===0||!D.stf&&s.fm===undefined?(s.fm??=Math.random()<.5):s.fm){setBall(t<.12?kp.grab():b);t<.12?kp.cup("tk",P,e,1,1,0,14):t<1?kp.go("lo",LOW,9):kp.go("ds",DESPAIR(t-1),7)}else stBreak(t,e)}
@@ -30,7 +30,7 @@ const stStep=()=>{const s=D.st,k=D.kt,t=T-s.tk,g=kp.g.position,w=sm01(D.D*.98,s.
  if(T>=s.tb&&!s.said&&s.res!==null){s.said=1;if(s.res){sfx.out();yay(1.8,1-M.side,2);say("Stumped!","")}else{sfx.ooh();say("Safe!",s.fm||D.stf&&D.stf.q===0?"The keeper can't hold it":"Back in the crease just in time")}}
  return T<s.tb+(s.res?1.05:.95)};
 /* the hands take the ball to the stumps and the bails come off */
-const stBreak=(t,e)=>{const s=D.st,u=cl(t/(s.tb-s.tk)),L=kp.local(e),to=kp.local([.04,.7,-.1]);if(t<.95||s.res===0){kp.cup("sb",HIGH(1),mixP(L,to,sm01(.15,1,u)),1,1,1,20)}else{kp.mood=1;kp.go("ce",{...CHEER(T,1),cup:[0,1,0]},9)}setBall(kp.grab(),1);if(u>=1&&!s.brk){s.brk=1;hitI=rec.length;breakAt(0)}};
+const stBreak=(t,e)=>{const s=D.st,u=cl(t/(s.tb-s.tk)),L0=kp.local(e);/* a step in, and both hands to the stumps */kp.g.position.z=mix(s.z1,-.66,sm01(.05,.9,u));const L=u<1?L0:null,to=kp.local([.02,.7,-.05]);if(t<.95||s.res===0){kp.cup("sb",LUNGE,L?mixP(L,to,sm01(.1,.95,u)):to,1,1,1,20)}else{kp.mood=1;kp.go("ce",{...CHEER(T,1),cup:[0,1,0]},9)}setBall(kp.grab(),1);if(u>=1&&!s.brk){s.brk=1;hitI=rec.length;breakAt(0)}};
 /* the ball goes in the book once the bails, or the chance, are gone */
 const stEnd=()=>{D.st.res?book(0,"stumped","Stumped!",mineBats()?"Down the pitch, and beaten by the turn":"Out of the crease, and the bails are off"):book(0,"","Missed",D.st.fm||D.stf&&D.stf.q===0?"A stumping chance goes down":"Back just in time");wrap()};
 const stCam=pt=>D?.st&&/miss|done/.test(ph)&&!O?[[5.6,1.35,-1],[.1,pt?.45:.7,.62],pt?60:34,9,9]:null;
